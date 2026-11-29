@@ -50,7 +50,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=9.8">
+    <link rel="stylesheet" href="styles.css?v=22.4">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -1031,7 +1031,7 @@
                 <div class="cart-title-icon-wrap">
                     <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <span>Your Food Cart</span>
+                <span>Your Order Bag</span>
                 <span class="cart-header-badge" id="cartHeaderBadge">0 items</span>
             </div>
             <button class="modal-close-btn" id="closeCartBtn" onclick="closeCart()" aria-label="Close Cart">
@@ -1060,10 +1060,47 @@
         </div>
 
         <div class="cart-footer" id="cartFooter" style="display: none;">
-            <button class="checkout-btn" id="proceedToPayBtn">
-                <span>PROCEED TO PAY</span>
-                <span id="cartCheckoutTotal">₹0</span>
-            </button>
+            <div class="cart-footer-split" id="cartFooterSplit">
+                <div class="cart-pay-selector-wrap" id="cartPaySelectorWrap">
+                    <div class="cart-pay-quick-menu" id="cartPayQuickMenu" style="display: none;">
+                        <button type="button" class="cart-pay-quick-option is-selected" data-pay-method="UPI / Online" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('UPI / Online');">
+                            <span class="cart-pay-opt-icon online"><i class="fa-solid fa-bolt"></i></span>
+                            <span class="cart-pay-opt-text">
+                                <strong>Online / UPI</strong>
+                                <small>Razorpay • GPay, Cards</small>
+                            </span>
+                        </button>
+                        <button type="button" class="cart-pay-quick-option" data-pay-method="Cash on Delivery" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Cash on Delivery');">
+                            <span class="cart-pay-opt-icon cod"><i class="fa-solid fa-money-bill-wave"></i></span>
+                            <span class="cart-pay-opt-text">
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay cash on arrival</small>
+                            </span>
+                        </button>
+                        <button type="button" class="cart-pay-quick-option is-disabled" data-pay-method="Chocowallet Card" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Chocowallet Card');">
+                            <span class="cart-pay-opt-icon wallet"><i class="fa-solid fa-wallet"></i></span>
+                            <span class="cart-pay-opt-text">
+                                <strong>ChocoWallet</strong>
+                                <small>Coming soon</small>
+                            </span>
+                        </button>
+                    </div>
+                    <button type="button" class="cart-pay-switch-pill" id="cartPaySelectorPill" onclick="if(typeof window.toggleCartPayQuickMenu==='function') window.toggleCartPayQuickMenu(event);" aria-expanded="false">
+                        <span class="cart-pay-switch-top">
+                            <span>PAY VIA</span>
+                            <i class="fa-solid fa-chevron-up" id="cartPaySelectorChevron"></i>
+                        </span>
+                        <span class="cart-pay-switch-val" id="cartPaySelectorLabel">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Razorpay • UPI</span>
+                        </span>
+                    </button>
+                </div>
+                <button class="checkout-btn cart-checkout-side-btn" id="proceedToPayBtn">
+                    <span>Proceed to Pay</span>
+                    <span id="cartCheckoutTotal">₹0</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1095,37 +1132,112 @@
     </div>
 
     <!-- Order Placed Success Confirmation Modal -->
-    <div class="modal-backdrop" id="trackingModalBackdrop">
-        <div class="tracking-card" style="max-width: 480px; text-align: center; padding: 28px 24px; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);">
-            <button class="modal-close-btn" id="closeTrackingModalBtn" style="position: absolute; top: 16px; right: 16px;" onclick="closeOrderSuccessModal()">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <!-- Success Icon -->
-            <div style="width: 68px; height: 68px; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 4px solid #d1fae5;">
-                <i class="fa-solid fa-check" style="color: #10b981; font-size: 30px;"></i>
+    <div class="modal-backdrop" id="trackingModalBackdrop" onclick="if(event.target === this) closeOrderSuccessModal()">
+        <div class="tracking-card order-placed-celebration">
+            <!-- Top Minimalist Architectural Route Map -->
+            <div class="oc-map-stage" id="ocMapStage">
+                <button type="button" class="oc-map-loc-pill" id="ocMapLocPill" onclick="window.focusOrderDeliveryPin && window.focusOrderDeliveryPin()" title="Center map on delivery location">
+                    <span class="oc-map-loc-dot"></span>
+                    <span class="oc-map-loc-text" id="ocMapLocText">Locating address...</span>
+                </button>
+                <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="oc-real-map" id="ocRealMap" aria-hidden="true"></div>
+                <svg class="oc-map-svg" viewBox="0 0 380 285" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect width="380" height="285" fill="#F4F3EC"/>
+                    <g transform="rotate(-32 190 142)">
+                        <rect x="-40" y="-10" width="96" height="44" rx="4" fill="#ECEADF"/>
+                        <rect x="-40" y="54" width="66" height="106" rx="4" fill="#E6E4D9"/>
+                        <rect x="44" y="64" width="46" height="34" rx="4" fill="#ECEADF"/>
+                        <rect x="44" y="108" width="46" height="44" rx="4" fill="#ECEADF"/>
+                        <path d="M56 172 H92 V264 H150 V284 H56 Z" fill="#E6E4D9"/>
+                        <path d="M108 -10 H122 V290 H108 Z" fill="#E8E6DC"/>
+                        <path d="M138 -30 H245 V38 H228 V-14 H154 V38 H138 Z" fill="#E6E4D9"/>
+                        <path d="M262 -10 H360 V68 H262 Z" fill="#ECEADF"/>
+                        <rect x="278" y="4" width="64" height="48" rx="4" fill="#F4F3EC"/>
+                        <g fill="#E1DFD4">
+                            <rect x="134" y="60" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="72" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="84" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="96" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="108" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="120" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="132" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="144" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="156" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="168" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="180" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="192" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="204" width="38" height="4.5" rx="2"/>
+                        </g>
+                        <circle cx="290" cy="148" r="24" fill="#E3E1D6"/>
+                        <circle cx="290" cy="148" r="14" fill="#F4F3EC"/>
+                        <g fill="#E7E5DA">
+                            <ellipse cx="290" cy="106" rx="9" ry="12"/>
+                            <ellipse cx="328" cy="126" rx="11" ry="9" transform="rotate(30 328 126)"/>
+                            <ellipse cx="328" cy="170" rx="11" ry="9" transform="rotate(-30 328 170)"/>
+                            <ellipse cx="290" cy="190" rx="9" ry="12"/>
+                            <ellipse cx="252" cy="170" rx="11" ry="9" transform="rotate(30 252 170)"/>
+                            <ellipse cx="252" cy="126" rx="11" ry="9" transform="rotate(-30 252 126)"/>
+                        </g>
+                    </g>
+                    <g opacity="0.92">
+                        <circle cx="62" cy="24" r="16" fill="rgba(130, 128, 118, 0.14)"/>
+                        <circle cx="62" cy="24" r="9.5" fill="rgba(130, 128, 118, 0.22)"/>
+                        <circle cx="62" cy="24" r="5" fill="#FFFFFF"/>
+                        <circle cx="62" cy="24" r="3" fill="#181817"/>
+                    </g>
+                    <path class="oc-map-route-glow" d="M 86 76 Q 116 58 134 86 L 266 232"/>
+                    <path class="oc-map-route-line" d="M 86 76 Q 116 58 134 86 L 266 232"/>
+                    <g>
+                        <circle cx="266" cy="232" r="20" fill="rgba(128, 126, 116, 0.16)"/>
+                        <circle cx="266" cy="232" r="12" fill="rgba(128, 126, 116, 0.28)"/>
+                        <circle cx="266" cy="232" r="6.5" fill="#FFFFFF"/>
+                        <circle cx="266" cy="232" r="4" fill="#141413"/>
+                    </g>
+                    <g class="oc-map-active-pin" id="ocMapActivePin" style="transform: translate(0px, 0px);">
+                        <circle class="oc-map-pin-halo" cx="86" cy="76" r="27" fill="rgba(94, 224, 138, 0.24)"/>
+                        <circle cx="86" cy="76" r="19.5" fill="rgba(94, 224, 138, 0.44)"/>
+                        <circle cx="86" cy="76" r="13.5" fill="#FFFFFF" stroke="rgba(16, 185, 129, 0.2)" stroke-width="1"/>
+                        <g transform="translate(79, 69)" fill="#1F1F1C">
+                            <rect x="1.5" y="4" width="6.5" height="8" rx="1.2"/>
+                            <path d="M3 4V3a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="#1F1F1C" stroke-width="1.2" stroke-linecap="round"/>
+                            <path d="M9.2 5.2h3.3l-.7 6.8h-2z"/>
+                            <path d="M11 5.2l.8-2.4" stroke="#1F1F1C" stroke-width="1.1" stroke-linecap="round"/>
+                        </g>
+                    </g>
+                </svg>
+                <div class="oc-map-fade-bottom"></div>
             </div>
 
-            <div class="track-header" style="margin-bottom: 18px;">
-                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
-                    <span id="trackOrderNumBadge" style="font-size: 12px; font-weight: 800; background: rgba(124, 92, 252, 0.1); color: var(--primary); padding: 4px 14px; border-radius: var(--radius-full); border: 1px solid rgba(124, 92, 252, 0.25);">Order #CL-...</span>
+            <!-- Bottom Minimalist Info Sheet -->
+            <div class="oc-minimal-sheet">
+                <div class="oc-heading-row">
+                    <svg class="oc-heading-bag-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M5 7.5A1.5 1.5 0 0 1 6.5 6h5A1.5 1.5 0 0 1 13 7.5v10A1.5 1.5 0 0 1 11.5 19h-5A1.5 1.5 0 0 1 5 17.5v-10Z"/>
+                        <path d="M7.2 6V5a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M14.8 9h4.6l-.9 10h-2.8L14.8 9Z"/>
+                        <path d="M17.3 9l1-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="track-status-title oc-minimal-title" id="trackStatusTitle">Baking your order! Delivery in 35–45 mins</h3>
                 </div>
-                <h3 class="track-status-title" id="trackStatusTitle" style="font-size: 22px; font-weight: 900; color: #0f172a; margin-bottom: 6px;">Order Placed Successfully! 🎉</h3>
-                <p class="track-subtext" id="trackSubtext" style="font-size: 13px; color: var(--text-muted); margin-bottom: 0;">Thank you for your order. Our master bakers are freshly crafting your delicious treats.</p>
-            </div>
-
-            <!-- Order Details Summary Card -->
-            <div id="orderSuccessDetailsCard" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; text-align: left;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 12px; font-weight: 700; color: #475569;">Order Status</span>
-                    <span style="font-size: 11px; background: #ecfdf5; color: #059669; font-weight: 700; padding: 2px 8px; border-radius: 4px;"><i class="fa-solid fa-circle-check"></i> Confirmed & Saved</span>
+                <p class="track-subtext oc-minimal-sub" id="trackSubtext">Freshly crafted upon order! We'll pack your treats carefully and deliver them right to your doorstep.</p>
+                <div class="oc-meta-strip">
+                    <span class="oc-order-chip" id="trackOrderNumBadge">Order #CL-...</span>
+                    <button type="button" class="oc-details-toggle" id="ocDetailsToggleBtn" onclick="window.toggleOrderDetailsDrawer()">
+                        <span id="orderSuccessEtaBadge">View details</span>
+                        <i class="fa-solid fa-chevron-down" id="ocDetailsChevron" style="font-size: 10px; transform: rotate(180deg);"></i>
+                    </button>
                 </div>
+                <div class="oc-receipt-drawer is-open" id="ocReceiptDrawer">
+                    <div class="oc-receipt-card" id="orderSuccessDetailsCard"></div>
+                </div>
+                <button type="button" class="oc-pill-close-btn" onclick="closeOrderSuccessModal()">
+                    <span class="oc-pill-check-dot"><i class="fa-solid fa-check"></i></span>
+                    <span>Close</span>
+                </button>
             </div>
-
-            <!-- Continue Shopping Button -->
-            <button onclick="closeOrderSuccessModal()" style="width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(124, 92, 252, 0.3);">
-                <i class="fa-solid fa-bag-shopping"></i> Continue Shopping
-            </button>
         </div>
     </div>
 
@@ -1551,7 +1663,7 @@
     <script src="data.js?v=6.6"></script>
     <script src="react-components.js?v=2.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
-    <script src="app.js?v=10.0"></script>
+    <script src="app.js?v=19.6"></script>
     <script src="pwa.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.0.24';
+const CACHE_NAME = 'chocoloom-cache-v1.0.41';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -87,7 +87,23 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Static Assets (CSS, JS, Images, Fonts): Cache first, fallback to network
+    // Core Stylesheets & Scripts: Network first so UI/logic updates show immediately, cache fallback offline
+    if (url.pathname.endsWith('.css') || url.pathname.endsWith('.js')) {
+        event.respondWith(
+            fetch(request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200 && request.url.startsWith(self.location.origin)) {
+                        const copy = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => caches.match(request))
+        );
+        return;
+    }
+
+    // Static Media/Images/Fonts: Cache first with background revalidation
     event.respondWith(
         caches.match(request).then((cachedResponse) => {
             if (cachedResponse) {
