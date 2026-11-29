@@ -891,7 +891,7 @@
                     </button>
                 </div>
 
-                <div class="loc-section-label">SAVED &amp; NEARBY AREAS</div>
+                <div class="loc-section-label">YOUR ADDRESSES (HOME &amp; WORK)</div>
 
                 <div id="locationsList" class="loc-list-wrap">
                     <!-- Locations populated via JS -->
@@ -926,23 +926,17 @@
                             <button type="button" class="loc-tag-chip" data-tag="WORK" onclick="setLocMapTag('WORK', this)">
                                 <i class="fa-solid fa-briefcase"></i> Work
                             </button>
-                            <button type="button" class="loc-tag-chip" data-tag="HOSTEL" onclick="setLocMapTag('HOSTEL', this)">
-                                <i class="fa-solid fa-bed"></i> Hostel
-                            </button>
-                            <button type="button" class="loc-tag-chip" data-tag="OTHER" onclick="setLocMapTag('OTHER', this)">
-                                <i class="fa-solid fa-bookmark"></i> Other
-                            </button>
                         </div>
                     </div>
 
                     <div class="loc-form-row">
-                        <label class="loc-form-label" for="customLocAddressInput">House / Flat / Hostel &amp; Street *</label>
+                        <label class="loc-form-label" for="customLocAddressInput">Door No. &amp; Street / Building *</label>
                         <input type="text" id="customLocAddressInput" class="loc-form-input"
-                            placeholder="e.g. Flat 204, Sri Sai Residency, JP Road" autocomplete="off">
+                            placeholder="e.g. D.No 20-1-6, Sri Sai Residency, JP Road" autocomplete="off">
                     </div>
 
                     <div class="loc-form-row">
-                        <label class="loc-form-label" for="customLocLandmarkInput">Landmark / Area (auto-filled from map)</label>
+                        <label class="loc-form-label" for="customLocLandmarkInput">Near Famous Landmark / Temple / College</label>
                         <input type="text" id="customLocLandmarkInput" class="loc-form-input"
                             placeholder="e.g. Near Mavullamma Temple, Bhimavaram" autocomplete="off">
                     </div>

@@ -623,13 +623,14 @@
 
     <!-- Floating Sticky Cart Preview Bar -->
     <div class="floating-cart-bar" id="floatingCartBar" onclick="openCart()">
-        <div>
-            <div style="font-weight: 800; font-size: 15px;" id="floatingItemCount">0 Items</div>
-            <div style="font-size: 12px; opacity: 0.9;" id="floatingItemTotal">View cart to checkout</div>
+        <div class="fcb-left">
+            <span class="fcb-count" id="floatingItemCount">0 Items</span>
+            <span class="fcb-sub" id="floatingItemTotal">Tap to view &amp; checkout</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px; font-weight: 800;">
-            <span>VIEW CART</span>
-            <i class="fa-solid fa-arrow-right"></i>
+        <div class="fcb-divider"></div>
+        <div class="fcb-right">
+            <span>View Cart</span>
+            <i class="fa-solid fa-chevron-right fcb-chevron"></i>
         </div>
     </div>
 
@@ -659,38 +660,114 @@
 
     <!-- Location Selector Modal -->
     <div class="modal-backdrop" id="locationModalBackdrop">
-        <div class="menu-modal-container" style="max-width: 500px; height: auto; max-height: 85vh;">
-            <div class="menu-header">
-                <h3 style="font-size: 18px; font-weight: 800;">Select Delivery Location</h3>
-                <button class="modal-close-btn" id="closeLocationModalBtn"><i class="fa-solid fa-xmark"></i></button>
+        <div class="loc-modal-sheet">
+            <div class="loc-modal-header">
+                <div class="loc-modal-handle"></div>
+                <div class="loc-modal-title-row">
+                    <div class="loc-modal-title-left">
+                        <button type="button" class="loc-back-btn" id="locMapBackBtn" style="display: none;"
+                            onclick="closeLocationMapPicker()" aria-label="Back to saved areas">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h3 class="loc-modal-title" id="locModalMainTitle">Delivery Location</h3>
+                            <p class="loc-modal-sub" id="locModalMainSub">Bhimavaram &amp; surroundings &middot; within 8 km</p>
+                        </div>
+                    </div>
+                    <button class="loc-modal-close" id="closeLocationModalBtn" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
-            <div style="padding: 20px;">
-                <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
-                    <i class="fa-solid fa-shield-halved" style="color: #059669; font-size: 16px;"></i>
-                    <div style="font-size: 12px; color: #065f46; font-weight: 700; line-height: 1.4;">
-                        Delivering exclusively in <strong>Bhimavaram & surroundings</strong> (SRKR, Vishnu, DNR & nearby within 8 km).
-                    </div>
+
+            <!-- VIEW 1: Saved Areas & Search -->
+            <div class="loc-modal-body" id="locPickerMainView">
+                <!-- Search Bar -->
+                <div class="loc-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass loc-search-icon"></i>
+                    <input type="text" id="locationSearchInput" class="loc-search-input"
+                        placeholder="Search area, campus, or landmark..." autocomplete="off">
                 </div>
 
-                <!-- Locate using GPS Button -->
-                <button class="use-gps-btn" id="useGpsLocationBtn" onclick="detectGPSLocation()">
-                    <div class="gps-btn-icon">
-                        <i class="fa-solid fa-crosshairs"></i>
-                    </div>
-                    <div style="text-align: left;">
-                        <div style="font-weight: 800; font-size: 14px; color: var(--primary);">Use Current Location</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">Using GPS for precise delivery address</div>
-                    </div>
-                    <i class="fa-solid fa-chevron-right" style="color: var(--primary); margin-left: auto;"></i>
-                </button>
+                <!-- Action Buttons: GPS + Pin on Map -->
+                <div class="loc-quick-actions">
+                    <button type="button" class="loc-gps-btn" id="useGpsLocationBtn" onclick="detectGPSLocation()">
+                        <div class="loc-gps-icon-wrap">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                        </div>
+                        <div class="loc-gps-text">
+                            <span class="loc-gps-title">Use Current Location</span>
+                            <span class="loc-gps-sub">Auto-detect via GPS</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right loc-gps-arrow"></i>
+                    </button>
 
-                <div class="location-divider-text"><span>OR SEARCH BHIMAVARAM AREA</span></div>
-
-                <div style="margin-bottom: 16px;">
-                    <input type="text" id="locationSearchInput" placeholder="Search Bhimavaram area, campus, or landmark..." style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 14px;">
+                    <button type="button" class="loc-map-trigger-btn" id="openLocMapBtn" onclick="openLocationMapPicker()">
+                        <div class="loc-map-trigger-icon">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div class="loc-gps-text">
+                            <span class="loc-map-trigger-title">Pin Exact Location on Map &amp; Add Address</span>
+                            <span class="loc-map-trigger-sub">Drop a pin using Latitude &amp; Longitude</span>
+                        </div>
+                        <i class="fa-solid fa-plus loc-map-trigger-plus"></i>
+                    </button>
                 </div>
-                <div id="locationsList" style="display: flex; flex-direction: column; gap: 10px;">
+
+                <div class="loc-section-label">YOUR ADDRESSES (HOME &amp; WORK)</div>
+
+                <div id="locationsList" class="loc-list-wrap">
                     <!-- Locations populated via JS -->
+                </div>
+            </div>
+
+            <!-- VIEW 2: Interactive Map + Create Custom Address -->
+            <div class="loc-modal-body loc-map-view" id="locMapPickerView" style="display: none;">
+                <div class="loc-map-box">
+                    <div id="locPickerMap" class="loc-picker-map"></div>
+                    <button type="button" class="loc-map-gps-fab" id="locMapSnapGpsBtn" onclick="snapLocMapToGPS()" title="Center on my GPS location">
+                        <i class="fa-solid fa-crosshairs"></i>
+                        <span>Locate Me</span>
+                    </button>
+                    <div class="loc-map-coords-bar">
+                        <span class="loc-coords-pill" id="locMapCoordsText">
+                            <i class="fa-solid fa-location-pin"></i> 16.54490, 81.52120
+                        </span>
+                        <span class="loc-zone-pill is-valid" id="locMapZoneStatus">
+                            <i class="fa-solid fa-circle-check"></i> Within 8 km zone
+                        </span>
+                    </div>
+                </div>
+
+                <div class="loc-custom-form">
+                    <div class="loc-form-row">
+                        <label class="loc-form-label">Save As</label>
+                        <div class="loc-tag-chips" id="locCustomTagChips">
+                            <button type="button" class="loc-tag-chip is-selected" data-tag="HOME" onclick="setLocMapTag('HOME', this)">
+                                <i class="fa-solid fa-house"></i> Home
+                            </button>
+                            <button type="button" class="loc-tag-chip" data-tag="WORK" onclick="setLocMapTag('WORK', this)">
+                                <i class="fa-solid fa-briefcase"></i> Work
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="loc-form-row">
+                        <label class="loc-form-label" for="customLocAddressInput">Door No. &amp; Street / Building *</label>
+                        <input type="text" id="customLocAddressInput" class="loc-form-input"
+                            placeholder="e.g. D.No 20-1-6, Sri Sai Residency, JP Road" autocomplete="off">
+                    </div>
+
+                    <div class="loc-form-row">
+                        <label class="loc-form-label" for="customLocLandmarkInput">Near Famous Landmark / Temple / College</label>
+                        <input type="text" id="customLocLandmarkInput" class="loc-form-input"
+                            placeholder="e.g. Near Mavullamma Temple, Bhimavaram" autocomplete="off">
+                    </div>
+
+                    <button type="button" class="loc-save-btn" id="saveCustomLocBtn" onclick="saveCustomMapLocation()">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Save &amp; Use This Location</span>
+                    </button>
                 </div>
             </div>
         </div>

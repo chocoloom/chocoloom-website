@@ -120,23 +120,33 @@ try {
     }
 } catch (e) { }
 
+const DEFAULT_BVRM_LOCATION = {
+    id: 'loc_bvrm_default',
+    tag: 'HOME',
+    name: 'Bhimavaram',
+    address: 'Add Home / Work Address',
+    city: 'Bhimavaram',
+    state: 'Andhra Pradesh',
+    lat: 16.5449,
+    lng: 81.5212
+};
+
 const savedLocationData = localStorage.getItem('chocoloom_location');
-let initialSelectedLoc = SWIGGY_DATA.locations[0];
+let initialSelectedLoc = SWIGGY_DATA.locations[0] || DEFAULT_BVRM_LOCATION;
 if (savedLocationData) {
     try {
         const parsedLoc = JSON.parse(savedLocationData);
-        // If parsed location is an old dummy non-Bhimavaram city or old SRKR default, reset it to HOME - 20-1-6, Gandhi Nagar
         const nonBvrmCities = ['bengaluru', 'bangalore', 'mumbai', 'delhi', 'hyderabad', 'pune', 'chennai'];
         const isOldDummy = parsedLoc && parsedLoc.city && nonBvrmCities.some(c => parsedLoc.city.toLowerCase().includes(c));
-        const isOldSrkrDefault = parsedLoc && (parsedLoc.id === 'loc_bvrm_1' || parsedLoc.name === 'S.R.K.R. Engineering College / Chinna Amiram');
+        const isOldSrkrDefault = parsedLoc && (parsedLoc.id === 'loc_bvrm_home' || parsedLoc.id === 'loc_bvrm_1' || parsedLoc.name === 'S.R.K.R. Engineering College / Chinna Amiram' || parsedLoc.name === 'Narasa Agraharam');
         if (parsedLoc && (parsedLoc.address || parsedLoc.name) && !isOldDummy && !isOldSrkrDefault) {
             initialSelectedLoc = parsedLoc;
-            if (!SWIGGY_DATA.locations.some(l => l.id === parsedLoc.id || (l.name === parsedLoc.name && l.city === parsedLoc.city))) {
+            if ((parsedLoc.isCustom || parsedLoc.isGPS) && !SWIGGY_DATA.locations.some(l => l.id === parsedLoc.id || (l.name === parsedLoc.name && l.city === parsedLoc.city))) {
                 SWIGGY_DATA.locations.unshift(parsedLoc);
             }
         } else {
-            initialSelectedLoc = SWIGGY_DATA.locations[0];
-            localStorage.setItem('chocoloom_location', JSON.stringify(SWIGGY_DATA.locations[0]));
+            initialSelectedLoc = SWIGGY_DATA.locations[0] || DEFAULT_BVRM_LOCATION;
+            localStorage.setItem('chocoloom_location', JSON.stringify(initialSelectedLoc));
         }
     } catch (e) { }
 }
@@ -9332,36 +9342,26 @@ function renderLocationsList(query = '') {
     }
 
     const q = (query || '').toLowerCase().trim();
-    const filtered = SWIGGY_DATA.locations.filter(loc =>
-        (loc.name && loc.name.toLowerCase().includes(q)) ||
-        (loc.city && loc.city.toLowerCase().includes(q)) ||
-        (loc.landmark && loc.landmark.toLowerCase().includes(q)) ||
-        (loc.pincode && loc.pincode.includes(q))
-    );
+    const userLocations = SWIGGY_DATA.locations.filter(loc => loc && (loc.isCustom || loc.isGPS));
+    const filtered = q
+        ? userLocations.filter(loc =>
+            (loc.name && loc.name.toLowerCase().includes(q)) ||
+            (loc.address && loc.address.toLowerCase().includes(q)) ||
+            (loc.tag && loc.tag.toLowerCase().includes(q)) ||
+            (loc.landmark && loc.landmark.toLowerCase().includes(q)) ||
+            (loc.pincode && loc.pincode.includes(q))
+        )
+        : userLocations;
 
-    if (filtered.length === 0) {
-        DOM.locationsList.innerHTML = `
-            <div style="padding: 24px 16px; text-align: center; color: var(--text-muted); background: #f8fafc; border-radius: var(--radius-sm); border: 1px dashed var(--border-color);">
-                <i class="fa-solid fa-map-location-dot" style="font-size: 28px; color: #94a3b8; margin-bottom: 8px;"></i>
-                <div style="font-weight: 700; font-size: 14px; color: #334155;">No matching location in Bhimavaram</div>
-                <div style="font-size: 12px; margin-top: 4px;">Chocoloom currently delivers exclusively in Bhimavaram & surrounding areas.</div>
-                <button type="button" onclick="selectLocation('loc_bvrm_1')" style="margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;">
-                    Select SRKR Campus / Chinna Amiram
-                </button>
-            </div>
-        `;
-        return;
-    }
+    const hasHome = userLocations.some(loc => (loc.tag || '').toUpperCase() === 'HOME');
+    const hasWork = userLocations.some(loc => (loc.tag || '').toUpperCase() === 'WORK');
 
-    DOM.locationsList.innerHTML = filtered.map(loc => {
+    let cardsHtml = filtered.map(loc => {
         const isCurrent = AppState.selectedLocation && AppState.selectedLocation.id === loc.id;
-        const isHome = loc.tag === 'HOME' || (loc.name && loc.name.toUpperCase() === 'HOME');
-        const tag = (loc.tag || (isHome ? 'HOME' : (loc.name && loc.name.toUpperCase().includes('CAMPUS') ? 'CAMPUS' : ''))).toUpperCase();
-        const titleText = (loc.isCustom && loc.address)
-            ? loc.address
-            : (isHome && loc.address ? `Home — ${loc.address}` : (loc.name || loc.address || 'Bhimavaram'));
-        const subText = [loc.landmark || loc.address, loc.pincode ? `PIN ${loc.pincode}` : ''].filter(Boolean).join(' · ');
-        const iconClass = isHome ? 'fa-house' : (tag === 'WORK' ? 'fa-briefcase' : (tag === 'HOSTEL' ? 'fa-bed' : (loc.name && /college|campus|srkr|dnr|vishnu|kgrl|biet/i.test(loc.name) ? 'fa-graduation-cap' : 'fa-location-dot')));
+        const tag = (loc.tag || 'HOME').toUpperCase() === 'WORK' ? 'WORK' : 'HOME';
+        const titleText = loc.address || loc.name || 'Saved Address';
+        const subText = [loc.landmark, loc.pincode ? `PIN ${loc.pincode}` : ''].filter(Boolean).join(' · ');
+        const iconClass = tag === 'WORK' ? 'fa-briefcase' : 'fa-house';
 
         return `
             <div class="loc-item-card ${isCurrent ? 'is-active' : ''}" role="button" tabindex="0" onclick="selectLocation('${loc.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectLocation('${loc.id}');}">
@@ -9371,7 +9371,7 @@ function renderLocationsList(query = '') {
                 <div class="loc-item-info">
                     <div class="loc-item-title-row">
                         <span class="loc-item-title">${escapeHtml(titleText)}</span>
-                        ${tag && (!isHome || loc.isCustom) ? `<span class="loc-item-tag">${escapeHtml(tag)}</span>` : ''}
+                        <span class="loc-item-tag">${escapeHtml(tag)}</span>
                     </div>
                     <div class="loc-item-sub">${escapeHtml(subText)}</div>
                 </div>
@@ -9384,6 +9384,58 @@ function renderLocationsList(query = '') {
             </div>
         `;
     }).join('');
+
+    if (!q) {
+        if (!hasHome) {
+            cardsHtml += `
+                <button type="button" class="loc-item-card is-popular" onclick="openLocationMapPicker('HOME')">
+                    <div class="loc-item-icon">
+                        <i class="fa-solid fa-house"></i>
+                    </div>
+                    <div class="loc-item-info">
+                        <div class="loc-item-title-row">
+                            <span class="loc-item-title">Add Home Address</span>
+                            <span class="loc-item-tag">HOME</span>
+                        </div>
+                        <div class="loc-item-sub">Pin your home on map &amp; save for fast checkout</div>
+                    </div>
+                    <div class="loc-item-right">
+                        <i class="fa-solid fa-plus loc-item-arrow" style="color: #1f1f1c;"></i>
+                    </div>
+                </button>
+            `;
+        }
+        if (!hasWork) {
+            cardsHtml += `
+                <button type="button" class="loc-item-card is-popular" onclick="openLocationMapPicker('WORK')">
+                    <div class="loc-item-icon">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <div class="loc-item-info">
+                        <div class="loc-item-title-row">
+                            <span class="loc-item-title">Add Work Address</span>
+                            <span class="loc-item-tag">WORK</span>
+                        </div>
+                        <div class="loc-item-sub">Pin your office or workplace on map</div>
+                    </div>
+                    <div class="loc-item-right">
+                        <i class="fa-solid fa-plus loc-item-arrow" style="color: #1f1f1c;"></i>
+                    </div>
+                </button>
+            `;
+        }
+    } else if (filtered.length === 0) {
+        cardsHtml = `
+            <div style="padding: 20px 16px; text-align: center; color: #6d6a61; background: #f3f0e8; border-radius: 16px; border: 1px dashed #d8d3c8;">
+                <div style="font-weight: 700; font-size: 13.5px; color: #1f1f1c;">No saved Home or Work address matches "${escapeHtml(query)}"</div>
+                <button type="button" onclick="openLocationMapPicker('HOME')" style="margin-top: 10px; background: #1f1f1c; color: #fbfaf6; border: none; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                    Pin &amp; Save New Address on Map
+                </button>
+            </div>
+        `;
+    }
+
+    DOM.locationsList.innerHTML = cardsHtml;
 }
 
 // Locate Location via Browser GPS & Automatic IP Geolocation API
@@ -9457,8 +9509,24 @@ window.autoDetectLocation = function (isManual = false) {
                 const data = await res.json();
                 const addr = data.address || {};
 
-                // Specific venue, campus, building, village or street
-                areaName = data.name || addr.amenity || addr.building || addr.college || addr.university || addr.suburb || addr.neighbourhood || addr.village || addr.residential || addr.road || 'Current Location';
+                const doorNo = addr.house_number || '';
+                const road = addr.road || addr.pedestrian || addr.residential || '';
+                const famous = addr.amenity || addr.shop || addr.tourism || addr.college || addr.university || addr.school || addr.hospital || addr.place_of_worship || (data.name && data.name !== addr.neighbourhood && data.name !== addr.suburb ? data.name : '');
+                const subArea = (addr.suburb && addr.suburb !== 'Narasa Agraharam') ? addr.suburb : (addr.neighbourhood && addr.neighbourhood !== 'Narasa Agraharam' ? addr.neighbourhood : '');
+
+                const streetPart = [doorNo, road].filter(Boolean).join(', ');
+                if (streetPart && famous && !streetPart.toLowerCase().includes(famous.toLowerCase())) {
+                    areaName = `${streetPart} (Near ${famous})`;
+                } else if (streetPart) {
+                    areaName = streetPart;
+                } else if (famous) {
+                    areaName = `Near ${famous}${subArea ? ', ' + subArea : ''}`;
+                } else if (subArea) {
+                    areaName = subArea;
+                } else {
+                    areaName = addr.village || addr.town || addr.city || 'Bhimavaram';
+                }
+
                 cityName = addr.city || addr.town || addr.county || addr.municipality || (addr.village ? addr.village : null) || addr.state_district || 'Bhimavaram';
                 stateName = addr.state || 'Andhra Pradesh';
                 fullDisplayName = data.display_name || '';
@@ -9524,15 +9592,18 @@ window.autoDetectLocation = function (isManual = false) {
         let finalAreaName = areaName;
         let finalCityName = inBhimavaramZone ? 'Bhimavaram' : cityName;
         let finalStateName = inBhimavaramZone ? 'Andhra Pradesh' : stateName;
-        let landmarkText = `GPS: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E${accuracyNotice}`;
+        const cleanDisplayParts = fullDisplayName ? fullDisplayName.split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).join(', ') : '';
+        let landmarkText = cleanDisplayParts || `${finalAreaName}, ${finalCityName}${accuracyNotice}`;
 
         if (inBhimavaramZone && closestLoc && minD < 1.8) {
-            landmarkText = `Near ${closestLoc.name} (${minD < 1 ? Math.round(minD * 1000) + 'm' : minD.toFixed(1) + 'km'}) • GPS ${accuracyNotice}`;
+            landmarkText = `${finalAreaName} • Near ${closestLoc.name}`;
         }
 
         const gpsLoc = {
             id: `loc_gps_${Date.now()}`,
+            tag: 'HOME',
             name: finalAreaName,
+            address: finalAreaName,
             city: finalCityName,
             state: finalStateName,
             landmark: landmarkText,
@@ -9900,9 +9971,9 @@ function updateLocationDisplay() {
         return;
     }
 
-    const loc = AppState.selectedLocation || SWIGGY_DATA.locations[0];
+    const loc = AppState.selectedLocation || SWIGGY_DATA.locations[0] || DEFAULT_BVRM_LOCATION;
     const tag = (loc.tag || (loc.name && loc.name.toUpperCase().includes('HOME') ? 'HOME' : (loc.name && loc.name.toUpperCase().includes('CAMPUS') ? 'CAMPUS' : 'HOME'))).toUpperCase();
-    const address = loc.address || loc.landmark || (loc.name && loc.name !== 'HOME' ? loc.name : '20-1-6, Gandhi Nagar');
+    const address = loc.address || loc.landmark || (loc.name && loc.name !== 'HOME' ? loc.name : 'Bhimavaram');
 
     if (DOM.currentLocType) DOM.currentLocType.textContent = tag;
     if (DOM.currentLocName) DOM.currentLocName.textContent = address;
@@ -9924,7 +9995,7 @@ function updateLocMapCoordsUI(lat, lng) {
 
     const coordsEl = document.getElementById('locMapCoordsText');
     if (coordsEl) {
-        coordsEl.innerHTML = `<i class="fa-solid fa-location-pin"></i> ${LOC_MAP_STATE.lat.toFixed(5)}, ${LOC_MAP_STATE.lng.toFixed(5)}`;
+        coordsEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Detecting area name...`;
     }
 
     const zoneEl = document.getElementById('locMapZoneStatus');
@@ -9942,33 +10013,69 @@ function updateLocMapCoordsUI(lat, lng) {
     }
 
     clearTimeout(LOC_MAP_STATE.reverseTimer);
-    LOC_MAP_STATE.reverseTimer = setTimeout(() => reverseGeocodeMapPin(LOC_MAP_STATE.lat, LOC_MAP_STATE.lng), 350);
+    LOC_MAP_STATE.reverseTimer = setTimeout(() => reverseGeocodeMapPin(LOC_MAP_STATE.lat, LOC_MAP_STATE.lng), 300);
 }
 
 async function reverseGeocodeMapPin(lat, lng) {
     const landmarkInput = document.getElementById('customLocLandmarkInput');
-    if (!landmarkInput) return;
+    const coordsEl = document.getElementById('locMapCoordsText');
+    let resolvedLabel = '';
+
     try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
-        if (!res.ok) return;
-        const data = await res.json();
-        const a = data.address || {};
-        const parts = [
-            a.road || a.pedestrian || a.neighbourhood || a.suburb || '',
-            a.city || a.town || a.village || 'Bhimavaram'
-        ].filter(Boolean);
-        const label = parts.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
-        if (label && (!landmarkInput.value.trim() || landmarkInput.dataset.autoFilled === '1')) {
-            landmarkInput.value = label;
-            landmarkInput.dataset.autoFilled = '1';
-        }
-        if (a.postcode) {
-            LOC_MAP_STATE.pincode = a.postcode;
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+            headers: { 'Accept-Language': 'en' }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const a = data.address || {};
+            const doorNo = a.house_number || '';
+            const road = a.road || a.pedestrian || a.residential || '';
+            const famous = a.amenity || a.shop || a.tourism || a.college || a.university || a.school || a.hospital || a.place_of_worship || (data.name && data.name !== a.neighbourhood && data.name !== a.suburb ? data.name : '');
+            const subArea = (a.suburb && a.suburb !== 'Narasa Agraharam') ? a.suburb : (a.neighbourhood && a.neighbourhood !== 'Narasa Agraharam' ? a.neighbourhood : '');
+            const cityPart = a.city || a.town || a.village || 'Bhimavaram';
+
+            const streetPart = [doorNo, road].filter(Boolean).join(', ');
+            const primaryPart = streetPart || (famous ? `Near ${famous}` : '') || subArea || '';
+            const secondaryPart = (streetPart && famous && !streetPart.toLowerCase().includes(famous.toLowerCase())) ? `Near ${famous}` : cityPart;
+
+            const parts = [primaryPart, secondaryPart].filter((v, i, arr) => v && arr.indexOf(v) === i);
+            resolvedLabel = parts.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
+            if (a.postcode) LOC_MAP_STATE.pincode = a.postcode;
         }
     } catch (e) { }
+
+    if (!resolvedLabel) {
+        try {
+            const bdcRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+            if (bdcRes.ok) {
+                const bdc = await bdcRes.json();
+                const areaPart = bdc.locality || bdc.subLocality || '';
+                const cityPart = bdc.city || 'Bhimavaram';
+                const parts = [areaPart, cityPart].filter((v, i, arr) => v && arr.indexOf(v) === i);
+                resolvedLabel = parts.join(', ');
+            }
+        } catch (e) { }
+    }
+
+    const finalAreaLabel = resolvedLabel || 'Bhimavaram Area';
+    if (coordsEl) {
+        coordsEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(finalAreaLabel)}`;
+    }
+    if (landmarkInput && resolvedLabel && (!landmarkInput.value.trim() || landmarkInput.dataset.autoFilled === '1')) {
+        landmarkInput.value = resolvedLabel;
+        landmarkInput.dataset.autoFilled = '1';
+    }
 }
 
-window.openLocationMapPicker = function () {
+window.openLocationMapPicker = function (defaultTag) {
+    const chosenTag = (String(defaultTag || 'HOME').toUpperCase() === 'WORK') ? 'WORK' : 'HOME';
+    const tagWrap = document.getElementById('locCustomTagChips');
+    if (tagWrap) {
+        const targetBtn = tagWrap.querySelector(`.loc-tag-chip[data-tag="${chosenTag}"]`);
+        if (targetBtn) setLocMapTag(chosenTag, targetBtn);
+    } else {
+        LOC_MAP_STATE.tag = chosenTag;
+    }
     const mainView = document.getElementById('locPickerMainView');
     const mapView = document.getElementById('locMapPickerView');
     const backBtn = document.getElementById('locMapBackBtn');
@@ -10176,7 +10283,7 @@ window.deleteCustomLocation = function (locId) {
         }
     } catch (e) { }
     if (AppState.selectedLocation && AppState.selectedLocation.id === locId) {
-        AppState.selectedLocation = SWIGGY_DATA.locations[0];
+        AppState.selectedLocation = SWIGGY_DATA.locations[0] || DEFAULT_BVRM_LOCATION;
         try {
             localStorage.setItem('chocoloom_location', JSON.stringify(AppState.selectedLocation));
         } catch (e) { }

@@ -328,13 +328,14 @@
 
     <!-- Floating Sticky Cart Preview Bar -->
     <div class="floating-cart-bar" id="floatingCartBar" onclick="openCart()">
-        <div>
-            <div style="font-weight: 800; font-size: 15px;" id="floatingItemCount">0 Items</div>
-            <div style="font-size: 12px; opacity: 0.9;" id="floatingItemTotal">View cart to checkout (25% Student OFF Active)</div>
+        <div class="fcb-left">
+            <span class="fcb-count" id="floatingItemCount">0 Items</span>
+            <span class="fcb-sub" id="floatingItemTotal">Tap to view &amp; checkout</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px; font-weight: 800;">
-            <span>VIEW CART</span>
-            <i class="fa-solid fa-arrow-right"></i>
+        <div class="fcb-divider"></div>
+        <div class="fcb-right">
+            <span>View Cart</span>
+            <i class="fa-solid fa-chevron-right fcb-chevron"></i>
         </div>
     </div>
 
