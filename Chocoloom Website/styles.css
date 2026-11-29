@@ -23624,14 +23624,9 @@ body.product-detail-page {
    Minimalist Brand Watermark Footer ("Crafted with love")
    ========================================================= */
 .chocoloom-brand-watermark-footer {
-    background: #ffffff;
+    background: transparent;
     padding: 52px 0 116px;
     margin-top: 24px;
-}
-
-[data-theme="dark"] .chocoloom-brand-watermark-footer {
-    background: #141416;
-    border-top-color: rgba(255, 255, 255, 0.06);
 }
 
 .chocoloom-brand-watermark-footer .watermark-inner {
