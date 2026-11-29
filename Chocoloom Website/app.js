@@ -16034,6 +16034,34 @@ window.closeAccountDetailsModal = function () {
     if (modal) modal.classList.remove('open');
 };
 
+function resolveOrderItemImage(item, isCardOrder = false) {
+    if (item) {
+        const directImg = item.image || item.image_url || item.img;
+        if (directImg && String(directImg).trim()) {
+            return String(directImg).trim();
+        }
+        const allProds = typeof getAllProducts === 'function' ? getAllProducts() : [];
+        const itemId = item.id || item.dish_id || item.sql_id;
+        const itemName = (item.name || '').trim().toLowerCase();
+        const dishMatch = allProds.find(p =>
+            (itemId && (p.id === itemId || p.sql_id === itemId)) ||
+            (itemName && p.name && p.name.trim().toLowerCase() === itemName)
+        );
+        if (dishMatch && dishMatch.image) {
+            return dishMatch.image;
+        }
+        if (isCardOrder) {
+            return 'assets/categories_backup/chocolates_box.jpg';
+        }
+        if (itemName.includes('bento')) {
+            return 'assets/categories_backup/curated_bento_cake.jpg';
+        }
+    } else if (isCardOrder) {
+        return 'assets/categories_backup/chocolates_box.jpg';
+    }
+    return 'assets/logo-purple.png';
+}
+
 function buildOrderHistoryCardHtml(ord) {
     const orderNum = String(ord.order_number || ord.order_ref || ord.id || 'CL-Order');
     const safeOrderNumAttr = escapeOrderHtml(orderNum).replace(/\\/g, '\\\\');
@@ -16074,14 +16102,7 @@ function buildOrderHistoryCardHtml(ord) {
     const custPhone = ord.customer_phone ? String(ord.customer_phone).trim() : '';
     const payMethod = ord.payment_method || 'UPI / Online';
 
-    let brandImg = 'assets/logo-purple.png';
-    if (itemsList.length > 0 && itemsList[0].image) {
-        brandImg = itemsList[0].image;
-    } else if (isCardOrder) {
-        brandImg = 'assets/categories_backup/chocolates_box.jpg';
-    } else if (itemsList.length > 0 && itemsList[0].name && itemsList[0].name.toLowerCase().includes('bento')) {
-        brandImg = 'assets/categories_backup/curated_bento_cake.jpg';
-    }
+    const brandImg = resolveOrderItemImage(itemsList[0], isCardOrder);
 
     const totalQty = itemsList.length > 0
         ? itemsList.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0)
@@ -16285,7 +16306,7 @@ window.reorderOrder = function (orderNum) {
             name: itemName,
             price: itemPrice || (dishMatch ? Number(dishMatch.price) : 0),
             originalPrice: itemPrice || (dishMatch ? Number(dishMatch.originalPrice || dishMatch.price) : 0),
-            image: it.image || (dishMatch ? dishMatch.image : 'assets/logo-purple.png'),
+            image: it.image || it.image_url || (dishMatch ? dishMatch.image : 'assets/logo-purple.png'),
             category: it.category || (dishMatch ? dishMatch.category : 'Cakes'),
             selectedWeight: it.selected_weight || it.selectedWeight || 'Standard',
             selectedWeightKey: 'standard',
