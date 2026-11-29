@@ -16811,8 +16811,8 @@ function renderReelCardHtml(reel) {
                 <div class="reel-gradient-overlay"></div>
             </div>
             <div class="reel-icon-badge" title="Watch Reel">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                    <path d="M19.5 3h-15C3.12 3 2 4.12 2 5.5v13C2 19.88 3.12 21 4.5 21h15c1.38 0 2.5-1.12 2.5-2.5v-13C22 4.12 20.88 3 19.5 3zm-9.25 12.5V8.5L15 12l-4.75 3.5zM19.5 5c.28 0 .5.22.5.5v1.25h-3.25L18 5h1.5zm-5.75 1.75L12.5 5h2.25l1.25 1.75h-2.25zm-4 0L8.5 5h2.25l1.25 1.75H9.75zm-4 0L4.5 5h2.25l1.25 1.75H5.75z"/>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                    <path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/>
                 </svg>
             </div>
             <div class="reel-caption-wrap">
@@ -16823,12 +16823,12 @@ function renderReelCardHtml(reel) {
     `;
 }
 
-// Build HTML for the 2-row Bakingo-style Reels & Stories showcase widget
+// Build HTML for the 2-row Reels & Stories showcase widget
 function createChocoloomReelsWidgetHtml() {
-    // Row 1 items: 0, 1, 2, EMBLEM BADGE, 3, 4, 5
-    const row1Items = CHOCOLOOM_REELS_DATA.slice(0, 3);
+    // Row 1: first 6 cards (3 + emblem + 3)
+    const row1Items    = CHOCOLOOM_REELS_DATA.slice(0, 3);
     const row1ItemsEnd = CHOCOLOOM_REELS_DATA.slice(3, 6);
-    // Row 2 items: 6 through 12
+    // Row 2: rest
     const row2Items = CHOCOLOOM_REELS_DATA.slice(6);
 
     return `
@@ -16844,18 +16844,20 @@ function createChocoloomReelsWidgetHtml() {
                     <p class="reels-sub-text">Binge bite-sized reels of artisan treats &amp; order in 1 tap</p>
                 </div>
                 <div class="reels-nav-arrows">
-                    <button type="button" class="reels-nav-arrow" onclick="scrollChocoloomReels(-1)" aria-label="Previous Stories" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button type="button" class="reels-nav-arrow" onclick="scrollChocoloomReels(1)" aria-label="Next Stories" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                    <button type="button" class="reels-nav-arrow" onclick="scrollChocoloomReels(-1)" aria-label="Previous Stories" title="Previous">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" class="reels-nav-arrow" onclick="scrollChocoloomReels(1)" aria-label="Next Stories" title="Next">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
             </div>
 
             <div class="reels-dual-track" id="chocoloomReelsTrack">
-                <!-- Row 1 with Centerpiece Emblem -->
+                <!-- Row 1 -->
                 <div class="reels-row reels-row-1">
                     ${row1Items.map(r => renderReelCardHtml(r)).join('')}
-
-                    <!-- Centerpiece Wishes Emblem Badge -->
-                    <div class="reels-emblem-badge" onclick="openChocoloomReelModal('reel_bento')" title="Explore Season of Wishes">
+                    <div class="reels-emblem-badge" onclick="openChocoloomReelModal('reel_bento')" title="Season of Wishes">
                         <div class="emblem-inner">
                             <span class="emblem-arrow">↘</span>
                             <span class="emblem-pre">Season of</span>
@@ -16863,10 +16865,8 @@ function createChocoloomReelsWidgetHtml() {
                             <span class="emblem-brand">CHOCOLOOM</span>
                         </div>
                     </div>
-
                     ${row1ItemsEnd.map(r => renderReelCardHtml(r)).join('')}
                 </div>
-
                 <!-- Row 2 -->
                 <div class="reels-row reels-row-2">
                     ${row2Items.map(r => renderReelCardHtml(r)).join('')}
