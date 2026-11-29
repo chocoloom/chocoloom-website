@@ -23619,3 +23619,78 @@ body.product-detail-page {
         font-size: 13px !important;
     }
 }
+
+/* =========================================================
+   Minimalist Brand Watermark Footer ("Crafted with love")
+   ========================================================= */
+.chocoloom-brand-watermark-footer {
+    background: #f3f3f4;
+    padding: 52px 0 116px;
+    margin-top: 24px;
+    border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .chocoloom-brand-watermark-footer {
+    background: #141416;
+    border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.chocoloom-brand-watermark-footer .watermark-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.chocoloom-brand-watermark-footer .brand-watermark-logo {
+    height: 108px;
+    width: auto;
+    max-width: 240px;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) opacity(0.45);
+    user-select: none;
+    pointer-events: none;
+}
+
+[data-theme="dark"] .chocoloom-brand-watermark-footer .brand-watermark-logo {
+    filter: brightness(0) invert(1) opacity(0.38);
+}
+
+.chocoloom-brand-watermark-footer .watermark-crafted-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #84868b;
+    letter-spacing: -0.1px;
+    margin: 0;
+}
+
+[data-theme="dark"] .chocoloom-brand-watermark-footer .watermark-crafted-line {
+    color: #8e9096;
+}
+
+.chocoloom-brand-watermark-footer .watermark-heart-icon {
+    width: 17px;
+    height: 17px;
+    color: #ea3c60;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+@media (max-width: 480px) {
+    .chocoloom-brand-watermark-footer {
+        padding: 40px 0 108px;
+    }
+
+    .chocoloom-brand-watermark-footer .brand-watermark-logo {
+        height: 88px;
+    }
+
+    .chocoloom-brand-watermark-footer .watermark-crafted-line {
+        font-size: 14px;
+    }
+}
