@@ -1522,62 +1522,6 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-grid">
-                <div>
-                    <div class="footer-brand" style="display: flex; align-items: center; gap: 10px;">
-                        <img src="<?php echo get_template_directory_uri(); ?>/assets/logo.png" alt="Chocoloom Logo" style="height: 32px; width: auto; object-fit: contain;">
-                    </div>
-                    <p class="footer-tagline">
-                        Order delicious meals, artisanal desserts, and daily grocery essentials with superfast lightning delivery across top cities in India.
-                    </p>
-                    <div style="font-size: 13px; color: #64748b;">© 2026 Chocoloom Technologies Pvt. Ltd. All rights reserved.</div>
-                </div>
-                <div>
-                    <h4 class="footer-heading">Company</h4>
-                    <ul class="footer-links">
-                        <li><a href="<?php echo home_url('/'); ?>">About Us</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">Chocoloom Corporate</a></li>
-                        <li><a href="#">Careers</a></li>
-                        <li><a href="#">Team & Culture</a></li>
-                        <li><a href="#">Chocoloom One VIP</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="footer-heading">Contact & Help</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">Help & Support</a></li>
-                        <li><a href="#">Partner with us</a></li>
-                        <li><a href="#">Ride with us</a></li>
-                        <li><a href="#">Terms & Conditions</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="footer-heading">We Deliver To:</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">Bhimavaram Town</a></li>
-                        <li><a href="#">SRKR Campus (Chinna Amiram)</a></li>
-                        <li><a href="#">Vishnupur (VITB & SVECW)</a></li>
-                        <li><a href="#">Balusumudi & Somavaram</a></li>
-                        <li><a href="#">Palakollu & Undi Road Surroundings</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <div>Made with ❤️ for food & chocolate lovers</div>
-                <div style="display: flex; gap: 16px; font-size: 18px;">
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
-                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                    <a href="#"><i class="fa-brands fa-linkedin"></i></a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
     <!-- Mobile App Bottom Navigation Bar -->
     <nav class="mobile-bottom-nav">
         <button class="mobile-nav-item active" id="mobileNavFood">
