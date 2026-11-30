@@ -109,41 +109,6 @@
         })();
     </script>
 
-    <!-- ==================== STICKY TOP NAVIGATION BAR ==================== -->
-    <header class="pdp-navbar">
-        <div class="pdp-navbar-inner">
-            <div class="pdp-nav-left">
-                <button class="pdp-nav-btn pdp-back-btn" onclick="productPageGoBack()" title="Back to Menu" aria-label="Go Back">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-                <a href="./order.html" class="pdp-brand-link">
-                    <img src="assets/logo.png" alt="Chocoloom" height="32">
-                    <span>Chocoloom</span>
-                </a>
-            </div>
-
-            <div class="pdp-nav-right">
-                <!-- Search Button -->
-                <a href="./order.html?openSearch=true" class="pdp-nav-btn" title="Search Treats" aria-label="Search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </a>
-                <!-- Share Button -->
-                <button class="pdp-nav-btn" onclick="shareCurrentProduct()" title="Share Treat" aria-label="Share">
-                    <i class="fa-solid fa-share-nodes"></i>
-                </button>
-                <!-- Wishlist Heart Button -->
-                <button class="pdp-nav-btn" onclick="toggleProductPageWishlist(event)" title="Add to Wishlist" aria-label="Wishlist">
-                    <i id="pdpWishlistIcon" class="fa-regular fa-heart"></i>
-                </button>
-                <!-- Cart Button with live count -->
-                <button class="pdp-nav-btn pdp-cart-btn" onclick="openCart()" title="View Cart" aria-label="Cart">
-                    <i class="fa-solid fa-bag-shopping"></i>
-                    <span class="pdp-cart-badge" id="pdpCartBadge">0</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
     <!-- ==================== MAIN PRODUCT DETAIL CONTAINER ==================== -->
     <main class="pdp-container" id="productPageContainer">
         <!-- Rendered dynamically by app.js initProductDetailPage() -->
