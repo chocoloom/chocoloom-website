@@ -24338,3 +24338,89 @@ body.product-detail-page .pdp-floating-badges {
         padding-right: 14px;
     }
 }
+
+/* =========================================================
+   Search Page Overlay — Minimalist Cream & Espresso Theme
+   ========================================================= */
+.search-page-overlay {
+    background: #f6f6f0 !important;
+}
+
+.search-page-header {
+    background: rgba(246, 246, 240, 0.96) !important;
+    border-bottom: 1px solid #e5e2d8 !important;
+}
+
+.search-back-btn,
+.search-filter-toggle-btn {
+    background: #ffffff !important;
+    border: 1px solid #e2dfd5 !important;
+    color: #1f1f1c !important;
+    box-shadow: none !important;
+}
+
+.search-back-btn:hover {
+    background: #efede5 !important;
+    border-color: #d6d2c4 !important;
+    color: #1f1f1c !important;
+}
+
+.search-page-icon {
+    color: #7c7b73 !important;
+}
+
+.search-page-input-wrap input {
+    background: #ffffff !important;
+    border: 1.5px solid #e2dfd5 !important;
+    color: #1f1f1c !important;
+}
+
+.search-page-input-wrap input::placeholder {
+    color: #7c7b73 !important;
+}
+
+.search-page-input-wrap input:focus {
+    border-color: #1f1f1c !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(31, 31, 28, 0.08) !important;
+}
+
+.search-section-title,
+.search-cat-tile-title {
+    color: #1f1f1c !important;
+}
+
+.search-section-title i {
+    color: #1f1f1c !important;
+}
+
+.trending-search-tag {
+    background: #ffffff !important;
+    border: 1px solid #e2dfd5 !important;
+    color: #1f1f1c !important;
+    box-shadow: none !important;
+}
+
+.trending-search-tag:hover {
+    background: #efede5 !important;
+    border-color: #1f1f1c !important;
+    color: #1f1f1c !important;
+    box-shadow: none !important;
+}
+
+.search-cat-tile {
+    background: #ffffff !important;
+    border: 1px solid #e5e2d8 !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+
+.search-cat-tile:hover {
+    border-color: #1f1f1c !important;
+    box-shadow: 0 6px 18px rgba(31, 31, 28, 0.06) !important;
+}
+
+.search-cat-tile-count,
+.search-cat-tile-sub {
+    color: #7c7b73 !important;
+}
