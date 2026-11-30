@@ -24069,3 +24069,157 @@ body.chocoloom-scroll-locked {
     color: #ffffff;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
 }
+
+/* =========================================================
+   Product Detail Page — Minimalist Cream & Espresso Theme
+   (Matches Order Placed Architectural Style)
+   ========================================================= */
+body.product-detail-page {
+    background: #f6f6f0 !important;
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-navbar {
+    background: rgba(246, 246, 240, 0.94) !important;
+    border-bottom: 1px solid #e5e2d8 !important;
+    box-shadow: none !important;
+}
+
+body.product-detail-page .pdp-nav-btn {
+    background: #ffffff !important;
+    border: 1px solid #e2dfd5 !important;
+    color: #1f1f1c !important;
+    box-shadow: none !important;
+}
+
+body.product-detail-page .pdp-nav-btn:hover {
+    background: #efede5 !important;
+    border-color: #d6d2c4 !important;
+}
+
+body.product-detail-page .pdp-brand-link {
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-cart-btn {
+    background: #efede5 !important;
+    border-color: #e2dfd5 !important;
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-cart-badge {
+    background: #1f1f1c !important;
+    color: #ffffff !important;
+    border-color: #f6f6f0 !important;
+}
+
+body.product-detail-page .pdp-breadcrumbs,
+body.product-detail-page .pdp-breadcrumbs a {
+    color: #7c7b73 !important;
+}
+
+body.product-detail-page .pdp-breadcrumbs a:hover,
+body.product-detail-page .pdp-breadcrumbs .pdp-bc-current {
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-img-card,
+body.product-detail-page .pdp-info-col,
+body.product-detail-page .pdp-trust-card,
+body.product-detail-page .pdp-review-card {
+    background: #ffffff !important;
+    border: 1px solid #e5e2d8 !important;
+    box-shadow: none !important;
+}
+
+body.product-detail-page .pdp-trust-icon {
+    background: #efede5 !important;
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-trust-icon i {
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-trust-title,
+body.product-detail-page .pdp-title,
+body.product-detail-page .pdp-current-price,
+body.product-detail-page .pdp-rec-title,
+body.product-detail-page .pdp-sticky-price-val {
+    color: #1f1f1c !important;
+}
+
+body.product-detail-page .pdp-trust-sub,
+body.product-detail-page .pdp-sticky-price-label,
+body.product-detail-page .pdp-sticky-specs {
+    color: #7c7b73 !important;
+}
+
+body.product-detail-page .pdp-size-card.active,
+body.product-detail-page .pdp-flavour-chip.active,
+body.product-detail-page .pdp-cooling-card.active,
+body.product-detail-page .pdp-diet-chip.active {
+    background: #1f1f1c !important;
+    border-color: #1f1f1c !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.product-detail-page .pdp-size-card.active *,
+body.product-detail-page .pdp-flavour-chip.active *,
+body.product-detail-page .pdp-cooling-card.active *,
+body.product-detail-page .pdp-diet-chip.active * {
+    color: #ffffff !important;
+}
+
+body.product-detail-page .pdp-sticky-bar {
+    background: rgba(246, 246, 240, 0.96) !important;
+    border-top: 1px solid #e5e2d8 !important;
+    box-shadow: 0 -6px 20px rgba(31, 31, 28, 0.05) !important;
+}
+
+body.product-detail-page .pdp-add-to-cart-btn {
+    background: #1f1f1c !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    box-shadow: 0 6px 18px rgba(31, 31, 28, 0.16) !important;
+}
+
+body.product-detail-page .pdp-add-to-cart-btn:hover {
+    background: #000000 !important;
+}
+
+body.product-detail-page .pdp-qty-stepper {
+    background: #efede5 !important;
+    border: 1px solid #e2dfd5 !important;
+}
+
+@media (max-width: 480px) {
+    body.product-detail-page .pdp-navbar {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    body.product-detail-page .pdp-nav-left {
+        gap: 8px;
+    }
+
+    body.product-detail-page .pdp-brand-link {
+        font-size: 16px;
+        gap: 6px;
+    }
+
+    body.product-detail-page .pdp-brand-link img {
+        height: 26px;
+    }
+
+    body.product-detail-page .pdp-nav-right {
+        gap: 6px;
+    }
+
+    body.product-detail-page .pdp-nav-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 13.5px;
+    }
+}
