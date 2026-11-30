@@ -11253,7 +11253,13 @@ function updateOrderSuccessProgress(statusRaw, createdOrder = null) {
         activePin.style.transform = `translate(${tx}px, ${ty}px)`;
     }
 
-    syncOrderRealMap(createdOrder, activeIdx, isCancelled);
+    const isDelivered = (activeIdx === 4 && !isCancelled);
+    if (mapStage) {
+        mapStage.classList.toggle('is-delivered', isDelivered);
+    }
+    if (!isDelivered) {
+        syncOrderRealMap(createdOrder, activeIdx, isCancelled);
+    }
 
     const custFirst = (createdOrder?.customer_name || AppState.currentUser?.name || AppState.customerProfile?.name || '').trim().split(' ')[0];
     if (titleEl && subEl) {
@@ -11342,6 +11348,14 @@ function ensureOrderSuccessStylesLoaded() {
         #trackingModalBackdrop.modal-backdrop.open{z-index:2147483000!important}
         #trackingModalBackdrop .tracking-card.order-placed-celebration{width:100%;max-width:none;height:100%;min-height:100%;max-height:none;margin:0;padding:0!important;border-radius:0!important;background:#f6f6f0!important;border:none;box-shadow:none;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;text-align:center;position:relative}
         .oc-map-stage{position:relative;width:100%;height:clamp(235px,36dvh,340px);flex-shrink:0;background:#f4f3ec;overflow:hidden}
+        .oc-map-stage.is-delivered{background:#f6f6f0;display:flex;align-items:center;justify-content:center;padding:54px 22px 10px;box-sizing:border-box}
+        .oc-map-stage.is-delivered .oc-real-map,.oc-map-stage.is-delivered .oc-map-svg,.oc-map-stage.is-delivered .oc-map-loc-pill,.oc-map-stage.is-delivered .oc-map-fade-bottom{display:none!important}
+        .oc-delivered-hero{display:none;width:100%;max-width:440px;margin:0 auto}
+        .oc-map-stage.is-delivered .oc-delivered-hero{display:flex;align-items:center;justify-content:center;height:100%}
+        .oc-delivered-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%}
+        .oc-delivered-hero-img{width:clamp(132px,38vw,175px);height:auto;max-height:210px;object-fit:contain;flex-shrink:0;mix-blend-mode:multiply}
+        .oc-delivered-hero-text{flex:1;text-align:left;display:flex;flex-direction:column;justify-content:center}
+        .oc-delivered-hero-title{font-size:clamp(22px,5.8vw,30px);font-weight:900;line-height:1.1;letter-spacing:-.5px;color:#7c7b73;text-transform:uppercase}
         .oc-map-svg{position:relative;z-index:1;width:100%;height:100%;max-width:520px;margin:0 auto;display:block;transition:opacity .35s ease}
         .oc-map-stage.has-real-map .oc-map-svg{opacity:0;pointer-events:none}
         .oc-real-map{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;pointer-events:none;background:#f4f3ec;transition:opacity .35s ease}
@@ -11546,6 +11560,20 @@ function ensureOrderSuccessModalElement() {
 
     const stageEl = document.getElementById('ocMapStage');
     if (stageEl) {
+        if (!document.getElementById('ocDeliveredHero')) {
+            const deliveredHero = document.createElement('div');
+            deliveredHero.id = 'ocDeliveredHero';
+            deliveredHero.className = 'oc-delivered-hero';
+            deliveredHero.innerHTML = `
+                <div class="oc-delivered-hero-inner">
+                    <img src="assets/delivery-completed.png" alt="Order Delivered" class="oc-delivered-hero-img">
+                    <div class="oc-delivered-hero-text">
+                        <span class="oc-delivered-hero-title">ORDER DELIVERED</span>
+                    </div>
+                </div>
+            `;
+            stageEl.appendChild(deliveredHero);
+        }
         if (!document.getElementById('ocRealMap')) {
             const realMapDiv = document.createElement('div');
             realMapDiv.id = 'ocRealMap';
