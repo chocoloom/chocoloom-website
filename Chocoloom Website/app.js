@@ -2442,8 +2442,8 @@ function createSupabaseOrderPayload() {
             city: custCity,
             pincode: custPincode,
             name: custCity,
-            lat: AppState.selectedLocation?.lat || null,
-            lng: AppState.selectedLocation?.lng || null,
+            lat: AppState.customerProfile?.lat || AppState.selectedLocation?.lat || null,
+            lng: AppState.customerProfile?.lng || AppState.selectedLocation?.lng || null,
             isGPS: Boolean(AppState.selectedLocation?.isGPS),
             locId: AppState.selectedLocation?.id || null
         },
@@ -8371,11 +8371,19 @@ function updateCartUI() {
 
             <div id="cartDeliveryDetailsBody" class="cart-details-collapsible-body" style="display: ${isDetailsOpen ? 'block' : 'none'};">
                 <div class="cart-details-autofill-bar">
-                    <span class="cart-details-autofill-hint">Required for doorstep delivery</span>
-                    <button type="button" class="cart-gps-pill" onclick="if(typeof window.detectGPSLocation==='function') window.detectGPSLocation();" title="Auto-fill from GPS">
+                    <span class="cart-details-autofill-hint">Pin exact location on map to auto-fill address</span>
+                    <button type="button" class="cart-gps-pill" onclick="if(typeof window.detectCartGPSPin==='function'){window.detectCartGPSPin();}else if(typeof window.detectGPSLocation==='function'){window.detectGPSLocation();}" title="Locate me via GPS">
                         <i class="fa-solid fa-crosshairs"></i>
-                        <span>Auto-fill</span>
+                        <span>Use GPS</span>
                     </button>
+                </div>
+
+                <div class="cart-delivery-map-wrap">
+                    <div id="cartDeliveryMap" class="cart-delivery-map"></div>
+                    <div id="cartDeliveryPinBadge" class="cart-delivery-pin-badge">
+                        <i class="fa-solid fa-location-dot" style="color: #22c55e;"></i>
+                        <span id="cartDeliveryPinText">Tap or drag pin to exact doorstep</span>
+                    </div>
                 </div>
 
                 <div id="checkoutErrorBanner" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 12px; padding: 8px 10px; border-radius: 10px; margin: 0 0 10px; font-weight: 600;"></div>
@@ -8468,6 +8476,10 @@ function updateCartUI() {
             </div>
         </div>
     `;
+
+if (AppState.showDeliveryDetails && typeof window.initCartDeliveryMap === 'function') {
+    setTimeout(() => window.initCartDeliveryMap(), 60);
+}
 
 // Automatically keep search page results in sync if search overlay is open
 const searchOverlay = document.getElementById('searchPageOverlay');
@@ -8982,6 +8994,9 @@ window.toggleCartDeliveryDetails = function (forceOpen) {
         toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
     }
     window.syncCartDeliveryPreview();
+    if (next && typeof window.initCartDeliveryMap === 'function') {
+        setTimeout(() => window.initCartDeliveryMap(), 60);
+    }
 };
 
 window.syncCartPayFooterPill = function (payMethod, isStoreClosed) {
@@ -10015,10 +10030,10 @@ function updateLocMapCoordsUI(lat, lng) {
     LOC_MAP_STATE.reverseTimer = setTimeout(() => reverseGeocodeMapPin(LOC_MAP_STATE.lat, LOC_MAP_STATE.lng), 300);
 }
 
-async function reverseGeocodeMapPin(lat, lng) {
-    const landmarkInput = document.getElementById('customLocLandmarkInput');
-    const coordsEl = document.getElementById('locMapCoordsText');
+async function reverseGeocodeCoords(lat, lng) {
     let resolvedLabel = '';
+    let city = 'Bhimavaram';
+    let postcode = '';
 
     try {
         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
@@ -10031,15 +10046,15 @@ async function reverseGeocodeMapPin(lat, lng) {
             const road = a.road || a.pedestrian || a.residential || '';
             const famous = a.amenity || a.shop || a.tourism || a.college || a.university || a.school || a.hospital || a.place_of_worship || (data.name && data.name !== a.neighbourhood && data.name !== a.suburb ? data.name : '');
             const subArea = (a.suburb && a.suburb !== 'Narasa Agraharam') ? a.suburb : (a.neighbourhood && a.neighbourhood !== 'Narasa Agraharam' ? a.neighbourhood : '');
-            const cityPart = a.city || a.town || a.village || 'Bhimavaram';
+            city = a.city || a.town || a.village || 'Bhimavaram';
+            if (a.postcode) postcode = a.postcode;
 
             const streetPart = [doorNo, road].filter(Boolean).join(', ');
             const primaryPart = streetPart || (famous ? `Near ${famous}` : '') || subArea || '';
-            const secondaryPart = (streetPart && famous && !streetPart.toLowerCase().includes(famous.toLowerCase())) ? `Near ${famous}` : cityPart;
+            const secondaryPart = (streetPart && famous && !streetPart.toLowerCase().includes(famous.toLowerCase())) ? `Near ${famous}` : city;
 
             const parts = [primaryPart, secondaryPart].filter((v, i, arr) => v && arr.indexOf(v) === i);
             resolvedLabel = parts.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
-            if (a.postcode) LOC_MAP_STATE.pincode = a.postcode;
         }
     } catch (e) { }
 
@@ -10049,22 +10064,165 @@ async function reverseGeocodeMapPin(lat, lng) {
             if (bdcRes.ok) {
                 const bdc = await bdcRes.json();
                 const areaPart = bdc.locality || bdc.subLocality || '';
-                const cityPart = bdc.city || 'Bhimavaram';
-                const parts = [areaPart, cityPart].filter((v, i, arr) => v && arr.indexOf(v) === i);
+                city = bdc.city || city;
+                const parts = [areaPart, city].filter((v, i, arr) => v && arr.indexOf(v) === i);
                 resolvedLabel = parts.join(', ');
             }
         } catch (e) { }
     }
 
-    const finalAreaLabel = resolvedLabel || 'Bhimavaram Area';
+    return {
+        areaLabel: resolvedLabel || 'Bhimavaram Area',
+        resolvedLabel,
+        city,
+        postcode
+    };
+}
+
+async function reverseGeocodeMapPin(lat, lng) {
+    const landmarkInput = document.getElementById('customLocLandmarkInput');
+    const coordsEl = document.getElementById('locMapCoordsText');
+    const geo = await reverseGeocodeCoords(lat, lng);
+    if (geo.postcode) LOC_MAP_STATE.pincode = geo.postcode;
+
     if (coordsEl) {
-        coordsEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(finalAreaLabel)}`;
+        coordsEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(geo.areaLabel)}`;
     }
-    if (landmarkInput && resolvedLabel && (!landmarkInput.value.trim() || landmarkInput.dataset.autoFilled === '1')) {
-        landmarkInput.value = resolvedLabel;
+    if (landmarkInput && geo.resolvedLabel && (!landmarkInput.value.trim() || landmarkInput.dataset.autoFilled === '1')) {
+        landmarkInput.value = geo.resolvedLabel;
         landmarkInput.dataset.autoFilled = '1';
     }
 }
+
+const CART_DELIVERY_MAP_STATE = {
+    map: null,
+    marker: null,
+    reverseTimer: null
+};
+
+async function applyCartPinAddress(lat, lng) {
+    if (!AppState.customerProfile) AppState.customerProfile = {};
+    AppState.customerProfile.lat = lat;
+    AppState.customerProfile.lng = lng;
+    if (typeof saveCustomerField === 'function') {
+        saveCustomerField('lat', lat);
+        saveCustomerField('lng', lng);
+    }
+
+    const badgeText = document.getElementById('cartDeliveryPinText');
+    if (badgeText) badgeText.textContent = 'Finding address for pinned spot...';
+
+    const geo = await reverseGeocodeCoords(lat, lng);
+    if (badgeText) badgeText.textContent = geo.areaLabel;
+
+    const streetEl = document.getElementById('checkoutCustStreet');
+    const cityEl = document.getElementById('checkoutCustCity');
+    const pinEl = document.getElementById('checkoutCustPincode');
+
+    if (geo.resolvedLabel && streetEl) {
+        streetEl.value = geo.resolvedLabel;
+        streetEl.style.borderColor = '#22c55e';
+        if (typeof saveCustomerField === 'function') {
+            saveCustomerField('street', geo.resolvedLabel);
+            saveCustomerField('address', geo.resolvedLabel);
+        }
+    }
+    if (geo.city && cityEl) {
+        cityEl.value = geo.city;
+        if (typeof saveCustomerField === 'function') saveCustomerField('city', geo.city);
+    }
+    if (geo.postcode && pinEl) {
+        pinEl.value = geo.postcode;
+        if (typeof saveCustomerField === 'function') saveCustomerField('pincode', geo.postcode);
+    }
+    if (typeof window.syncCartDeliveryPreview === 'function') {
+        window.syncCartDeliveryPreview();
+    }
+}
+
+window.initCartDeliveryMap = function () {
+    const mapEl = document.getElementById('cartDeliveryMap');
+    if (!mapEl || typeof ensureLeafletAssetsLoaded !== 'function') return;
+
+    const initLat = Number(AppState.customerProfile?.lat || AppState.selectedLocation?.lat) || 16.5449;
+    const initLng = Number(AppState.customerProfile?.lng || AppState.selectedLocation?.lng) || 81.5212;
+
+    ensureLeafletAssetsLoaded().then((L) => {
+        if (!L) return;
+        const curMapEl = document.getElementById('cartDeliveryMap');
+        if (!curMapEl) return;
+
+        if (CART_DELIVERY_MAP_STATE.map && CART_DELIVERY_MAP_STATE.map.getContainer() !== curMapEl) {
+            try { CART_DELIVERY_MAP_STATE.map.remove(); } catch (e) { }
+            CART_DELIVERY_MAP_STATE.map = null;
+            CART_DELIVERY_MAP_STATE.marker = null;
+        }
+
+        if (!CART_DELIVERY_MAP_STATE.map) {
+            const map = L.map(curMapEl, {
+                center: [initLat, initLng],
+                zoom: 16,
+                zoomControl: true,
+                attributionControl: false
+            });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_5ii8_1_76cf3a4f89dc291dc6479649', {
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
+
+            const marker = L.marker([initLat, initLng], { draggable: true }).addTo(map);
+            const handlePinMove = (lat, lng) => {
+                marker.setLatLng([lat, lng]);
+                clearTimeout(CART_DELIVERY_MAP_STATE.reverseTimer);
+                CART_DELIVERY_MAP_STATE.reverseTimer = setTimeout(() => applyCartPinAddress(lat, lng), 250);
+            };
+            marker.on('dragend', () => {
+                const pos = marker.getLatLng();
+                handlePinMove(pos.lat, pos.lng);
+            });
+            map.on('click', (e) => {
+                handlePinMove(e.latlng.lat, e.latlng.lng);
+            });
+
+            CART_DELIVERY_MAP_STATE.map = map;
+            CART_DELIVERY_MAP_STATE.marker = marker;
+        } else {
+            CART_DELIVERY_MAP_STATE.map.setView([initLat, initLng], 16, { animate: false });
+            if (CART_DELIVERY_MAP_STATE.marker) {
+                CART_DELIVERY_MAP_STATE.marker.setLatLng([initLat, initLng]);
+            }
+        }
+
+        setTimeout(() => {
+            try { if (CART_DELIVERY_MAP_STATE.map) CART_DELIVERY_MAP_STATE.map.invalidateSize(false); } catch (e) { }
+        }, 120);
+    });
+};
+
+window.detectCartGPSPin = function () {
+    const badgeText = document.getElementById('cartDeliveryPinText');
+    if (!navigator.geolocation) {
+        if (typeof window.detectGPSLocation === 'function') window.detectGPSLocation();
+        return;
+    }
+    if (badgeText) badgeText.textContent = 'Detecting your GPS location...';
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            if (CART_DELIVERY_MAP_STATE.map && CART_DELIVERY_MAP_STATE.marker) {
+                CART_DELIVERY_MAP_STATE.marker.setLatLng([lat, lng]);
+                CART_DELIVERY_MAP_STATE.map.flyTo([lat, lng], 17, { duration: 0.45 });
+            }
+            applyCartPinAddress(lat, lng);
+        },
+        () => {
+            if (badgeText) badgeText.textContent = 'Tap or drag pin to exact doorstep';
+            if (typeof showToast === 'function') showToast('Unable to get GPS — tap on the map to pin your location.', 'fa-solid fa-location-dot', '#f59e0b');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+    );
+};
 
 window.openLocationMapPicker = function (defaultTag) {
     const chosenTag = (String(defaultTag || 'HOME').toUpperCase() === 'WORK') ? 'WORK' : 'HOME';
