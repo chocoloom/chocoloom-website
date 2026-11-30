@@ -4515,7 +4515,7 @@ function renderBanners() {
                 : 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block;';
 
             return `
-        <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
+        <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''} ${isRoadtrip ? 'hero-ad-roadtrip-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
             <!-- Full-Bleed Graphic Poster Media with Responsive Desktop / Mobile Picture -->
             <div class="ad-bg-media graphic-ad-bg-media" style="background-color: ${slideBg} !important;">
                 <picture class="graphic-ad-picture" style="position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">

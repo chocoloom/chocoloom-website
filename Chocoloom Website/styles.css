@@ -24477,3 +24477,22 @@ body.product-detail-page .pdp-floating-badges {
     color: #7c7b73 !important;
     font-size: 11px !important;
 }
+
+/* Road-trip Starting Ad Banner — Full-bleed cover aligned to bottom */
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-photo {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center bottom !important;
+}
+
+@media (max-width: 768px) {
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
+        min-height: 360px !important;
+    }
+
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-photo {
+        object-fit: cover !important;
+        object-position: center bottom !important;
+    }
+}
