@@ -24224,11 +24224,22 @@ body.product-detail-page .pdp-qty-stepper {
     }
 }
 
-/* Full-Screen Edge-to-Edge PDP Hero + Parallel Back & Like Buttons */
+/* Full-Screen Edge-to-Edge PDP Hero + Parallel Back, Search Bar & Like Buttons */
+body.product-detail-page .pdp-floating-top-bar {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: 14px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 body.product-detail-page .pdp-floating-back,
 body.product-detail-page .pdp-floating-wishlist {
-    position: absolute;
-    top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+    position: static !important;
+    flex-shrink: 0;
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -24242,22 +24253,46 @@ body.product-detail-page .pdp-floating-wishlist {
     justify-content: center;
     font-size: 16px;
     cursor: pointer;
-    z-index: 10;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
     transition: transform 0.18s ease, background 0.18s ease;
 }
 
-body.product-detail-page .pdp-floating-back {
-    left: 16px !important;
+body.product-detail-page .pdp-floating-search {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #e2dfd5;
+    color: #7c7b73;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
-body.product-detail-page .pdp-floating-wishlist {
-    right: 16px !important;
+body.product-detail-page .pdp-floating-search i {
+    color: #1f1f1c;
+    font-size: 13.5px;
+    flex-shrink: 0;
+}
+
+body.product-detail-page .pdp-floating-search span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 body.product-detail-page .pdp-floating-back:active,
-body.product-detail-page .pdp-floating-wishlist:active {
-    transform: scale(0.94);
+body.product-detail-page .pdp-floating-wishlist:active,
+body.product-detail-page .pdp-floating-search:active {
+    transform: scale(0.96);
 }
 
 body.product-detail-page .pdp-floating-badges {

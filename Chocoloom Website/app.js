@@ -19357,13 +19357,20 @@ window.renderProductDetailPage = function (dish, restaurant) {
                         ` : '')))}
                     </div>
 
-                    <button type="button" class="pdp-floating-back" onclick="productPageGoBack()" title="Back" aria-label="Go Back">
-                        <i class="fa-solid fa-arrow-left"></i>
-                    </button>
+                    <div class="pdp-floating-top-bar">
+                        <button type="button" class="pdp-floating-back" onclick="productPageGoBack()" title="Back" aria-label="Go Back">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
 
-                    <button type="button" class="pdp-floating-wishlist" onclick="toggleProductPageWishlist(event)" title="Add to Wishlist" aria-label="Favorite">
-                        <i id="pdpHeroWishlistIcon" class="${isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}" style="color: ${isWishlisted ? '#ec4899' : '#1f1f1c'};"></i>
-                    </button>
+                        <a href="./order.html?openSearch=true" onclick="if(typeof window.getAppUrl==='function'){this.href=window.getAppUrl('order?openSearch=true');}" class="pdp-floating-search" aria-label="Search treats">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Search cakes, bento, chocolates...</span>
+                        </a>
+
+                        <button type="button" class="pdp-floating-wishlist" onclick="toggleProductPageWishlist(event)" title="Add to Wishlist" aria-label="Favorite">
+                            <i id="pdpHeroWishlistIcon" class="${isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}" style="color: ${isWishlisted ? '#ec4899' : '#1f1f1c'};"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 4 Craft & Quality Badges -->
