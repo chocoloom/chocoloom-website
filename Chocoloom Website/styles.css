@@ -24557,8 +24557,8 @@ body.product-detail-page .pdp-floating-badges {
 .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
     position: relative !important;
     width: 100% !important;
-    height: 100% !important;
-    min-height: 100% !important;
+    height: clamp(320px, 30vw, 420px) !important;
+    min-height: clamp(320px, 30vw, 420px) !important;
     padding: 0 !important;
     display: block !important;
     overflow: hidden !important;
@@ -24590,8 +24590,9 @@ body.product-detail-page .pdp-floating-badges {
 
 @media (max-width: 768px) {
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
-        height: 100% !important;
-        min-height: 100% !important;
+        height: calc(108vw + env(safe-area-inset-top, 0px)) !important;
+        min-height: 410px !important;
+        max-height: 480px !important;
     }
 
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-bg-media {
