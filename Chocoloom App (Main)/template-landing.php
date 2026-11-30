@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="<?php echo get_template_directory_uri(); ?>/manifest.json">
     <meta name="theme-color" content="#7c5cfc">
@@ -189,60 +189,16 @@
         </div>
     </section>
 
-    <!-- Landing Footer -->
-    <footer class="footer">
+    <!-- Brand Watermark Footer -->
+    <footer class="chocoloom-brand-watermark-footer" aria-label="Chocoloom Footer">
         <div class="container">
-            <div class="footer-grid">
-                <div>
-                    <div class="footer-brand" style="display: flex; align-items: center; gap: 10px;">
-                        <img src="<?php echo get_template_directory_uri(); ?>/assets/logo.png" alt="Chocoloom Logo" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 10px rgba(124, 92, 252, 0.4);">
-                        <span>chocoloom</span>
-                        <span style="font-size: 11px; font-weight: 700; background: #7c5cfc; color: #fff; padding: 2px 6px; border-radius: 4px;">OFFICIAL</span>
-                    </div>
-                    <p class="footer-tagline">
-                        Order delicious meals, artisanal desserts, and daily grocery essentials with superfast lightning delivery across top cities in India.
-                    </p>
-                    <div style="font-size: 13px; color: #64748b;">© 2026 Chocoloom Technologies Pvt. Ltd. All rights reserved.</div>
-                </div>
-                <div>
-                    <h4 class="footer-heading">Company</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">About Us</a></li>
-                        <li><a href="#">Chocoloom Corporate</a></li>
-                        <li><a href="#">Careers</a></li>
-                        <li><a href="#">Team & Culture</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">Order Online</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="footer-heading">Contact & Help</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">Help & Support</a></li>
-                        <li><a href="#">Partner with us</a></li>
-                        <li><a href="#">Ride with us</a></li>
-                        <li><a href="#">Terms & Conditions</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="footer-heading">We Deliver To:</h4>
-                    <ul class="footer-links">
-                        <li><a href="<?php echo home_url('/'); ?>">Bhimavaram Town</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">SRKR Campus (Chinna Amiram)</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">Vishnupur (VITB & SVECW)</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">Balusumudi & Somavaram</a></li>
-                        <li><a href="<?php echo home_url('/'); ?>">Palakollu & Undi Road Surroundings</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <div>Made with ❤️ for food & chocolate lovers</div>
-                <div style="display: flex; gap: 16px; font-size: 18px;">
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
-                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                    <a href="#"><i class="fa-brands fa-linkedin"></i></a>
-                </div>
+            <div class="watermark-inner">
+                <img src="<?php echo get_template_directory_uri(); ?>/assets/logo.png" alt="Chocoloom" class="brand-watermark-logo">
+                <p class="watermark-crafted-line">
+                    <span>Crafted with</span>
+                    <svg class="watermark-heart-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="love"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <span>in Bhimavaram, India</span>
+                </p>
             </div>
         </div>
     </footer>

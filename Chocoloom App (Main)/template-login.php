@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="<?php echo get_template_directory_uri(); ?>/manifest.json">
     <meta name="theme-color" content="#7c5cfc">
@@ -645,14 +645,14 @@
                     redirect = decodeURIComponent(redirect);
                     if (redirect.endsWith('.html')) redirect = redirect.replace(/\.html$/, '');
                     if (redirect === 'index' || redirect === 'index.html' || redirect === '/' || redirect === 'cart' || redirect === 'order' || redirect === 'order.html') {
-                        return '<?php echo chocoloom_get_page_url('order'); ?>?openCart=true';
+                        return '<?php echo chocoloom_get_page_url('order'); ?>';
                     }
-                    if (redirect.includes('uni-chocoloom')) return '<?php echo chocoloom_get_page_url('uni-chocoloom'); ?>?openCart=true';
-                    if (redirect.includes('openOrders') || redirect.includes('openCart')) return redirect;
-                    return redirect.includes('?') ? (redirect + '&openCart=true') : (redirect + '?openCart=true');
+                    if (redirect.includes('uni-chocoloom')) return '<?php echo chocoloom_get_page_url('uni-chocoloom'); ?>';
+                    if (redirect.includes('openOrders')) return redirect;
+                    return redirect.replace(/([?&])openCart=true&?/g, '$1').replace(/[?&]$/, '');
                 }
             } catch (e) {}
-            return '<?php echo chocoloom_get_page_url('order'); ?>?openCart=true';
+            return '<?php echo chocoloom_get_page_url('order'); ?>';
         }
 
         window.getRedirectTarget = getRedirectTarget;
@@ -676,25 +676,9 @@
                 } catch(e) {}
             }
             if (u && (u.phone || u.name)) {
-                const nameEl = document.getElementById('loggedInName');
-                const phoneEl = document.getElementById('loggedInPhone');
-                const emailEl = document.getElementById('loggedInEmail');
-                const avatarEl = document.getElementById('loggedInAvatar');
-                const campusEl = document.getElementById('loggedInCampus');
-                const roleEl = document.getElementById('loggedInRoleBadge');
-
-                if (nameEl) nameEl.textContent = u.name || 'User';
-                const cleanPhone = (u.phone || '').replace(/^91/, '');
-                if (phoneEl) phoneEl.textContent = cleanPhone ? `+91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}` : 'Not linked';
-                if (emailEl) emailEl.textContent = u.email || 'Not provided';
-                if (avatarEl) avatarEl.textContent = (u.name || 'U').charAt(0).toUpperCase();
-                if (campusEl) campusEl.textContent = u.isStudent ? 'S.R.K.R. Engineering College' : 'General Customer';
-                if (roleEl) {
-                    roleEl.innerHTML = u.isStudent ? '<i class="fa-solid fa-graduation-cap"></i> SRKR Student • 25% OFF' : '<i class="fa-solid fa-user"></i> Member';
-                }
-
-                // Show ONLY the profile screen
-                openScreen('loggedInProfileScreen');
+                const target = getRedirectTarget();
+                const finalUrl = (typeof window.getAppUrl === 'function') ? window.getAppUrl(target) : target;
+                window.location.replace(finalUrl);
                 return true;
             }
             return false;

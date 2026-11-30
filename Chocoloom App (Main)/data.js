@@ -5,200 +5,7 @@
 
 window.SWIGGY_DATA = {
     "currentUser": null,
-    "locations": [
-        {
-            "id": "loc_bvrm_home",
-            "tag": "HOME",
-            "name": "HOME",
-            "address": "20-1-6, Gandhi Nagar",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "20-1-6, Gandhi Nagar, Near Sivalayam",
-            "pincode": "534202",
-            "lat": 16.5412,
-            "lng": 81.5234
-        },
-        {
-            "id": "loc_bvrm_1",
-            "name": "S.R.K.R. Engineering College / Chinna Amiram",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "SRKR Campus Main Gate, Sriramapuram Road",
-            "pincode": "534204",
-            "lat": 16.5428,
-            "lng": 81.4975
-        },
-        {
-            "id": "loc_bvrm_2",
-            "name": "Vishnupur Campus & Kovvada (VITB / SVECW)",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Vishnu Educational Campus Gate, Kovvada",
-            "pincode": "534202",
-            "lat": 16.567,
-            "lng": 81.524
-        },
-        {
-            "id": "loc_bvrm_3",
-            "name": "Balusumudi / DNR College Road",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "DNR College Main Gate, Balusumudi",
-            "pincode": "534202",
-            "lat": 16.5365,
-            "lng": 81.5245
-        },
-        {
-            "id": "loc_bvrm_4",
-            "name": "Town Railway Station & Somavaram",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Near Bhimavaram Town Railway Station, Somavaram",
-            "pincode": "534202",
-            "lat": 16.541,
-            "lng": 81.528
-        },
-        {
-            "id": "loc_bvrm_5",
-            "name": "Mavullamma Temple & J.P. Road",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Mavullamma Temple Circle, J.P. Road",
-            "pincode": "534201",
-            "lat": 16.543,
-            "lng": 81.521
-        },
-        {
-            "id": "loc_bvrm_6",
-            "name": "Bhimavaram Junction (BVRT) & Old Bus Stand",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Railway Junction Station Road, Old Bus Stand",
-            "pincode": "534201",
-            "lat": 16.5395,
-            "lng": 81.5265
-        },
-        {
-            "id": "loc_bvrm_7",
-            "name": "Housing Board Colony & Bypass",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Housing Board Colony, Dirusumarru Road",
-            "pincode": "534202",
-            "lat": 16.538,
-            "lng": 81.512
-        },
-        {
-            "id": "loc_bvrm_8",
-            "name": "Rayalam & Palakollu Road",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Rayalam Center, Palakollu Bypass Junction",
-            "pincode": "534208",
-            "lat": 16.529,
-            "lng": 81.536
-        },
-        {
-            "id": "loc_bvrm_9",
-            "name": "Undi Road & Losarigutlapadu",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Undi Road Railway Gate, Losarigutlapadu",
-            "pincode": "534199",
-            "lat": 16.551,
-            "lng": 81.503
-        },
-        {
-            "id": "loc_bvrm_10",
-            "name": "Vissakoderu & Veeravasaram Road",
-            "city": "Bhimavaram Surroundings",
-            "state": "Andhra Pradesh",
-            "landmark": "Vissakoderu Center, Veeravasaram Highway",
-            "pincode": "534244",
-            "lat": 16.521,
-            "lng": 81.562
-        },
-        {
-            "id": "loc_bvrm_11",
-            "name": "Gollalakoderu & Kumudavalli",
-            "city": "Bhimavaram Surroundings",
-            "state": "Andhra Pradesh",
-            "landmark": "Gollalakoderu Road, Kumudavalli",
-            "pincode": "534202",
-            "lat": 16.558,
-            "lng": 81.481
-        },
-        {
-            "id": "loc_bvrm_12",
-            "name": "Pennada & Palakollu Highway",
-            "city": "Bhimavaram Surroundings",
-            "state": "Andhra Pradesh",
-            "landmark": "Pennada Center, BIET Campus Road",
-            "pincode": "534243",
-            "lat": 16.518,
-            "lng": 81.583
-        },
-        {
-            "id": "loc_bvrm_13",
-            "name": "Mentey Vari Thota & Anandapuram",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Mentey Vari Thota, Anandapuram Center",
-            "pincode": "534201",
-            "lat": 16.5385,
-            "lng": 81.531
-        },
-        {
-            "id": "loc_bvrm_14",
-            "name": "Yenamadurru & Kameswari Temple",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Saketeswara Temple, Yenamadurru Road",
-            "pincode": "534201",
-            "lat": 16.527,
-            "lng": 81.519
-        },
-        {
-            "id": "loc_bvrm_15",
-            "name": "Grandhi Venkata Reddy Nagar & Bypass",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "GVR Nagar, Chinna Amiram Bypass",
-            "pincode": "534204",
-            "lat": 16.548,
-            "lng": 81.492
-        },
-        {
-            "id": "loc_bvrm_16",
-            "name": "Subbarao Peta & Sunday Market",
-            "city": "Bhimavaram",
-            "state": "Andhra Pradesh",
-            "landmark": "Subbarao Peta Main Road, Daily Market",
-            "pincode": "534201",
-            "lat": 16.5415,
-            "lng": 81.523
-        },
-        {
-            "id": "loc_bvrm_17",
-            "name": "Pedda Amiram & Tadepalligudem Road",
-            "city": "Bhimavaram Surroundings",
-            "state": "Andhra Pradesh",
-            "landmark": "Pedda Amiram Center, TPG Highway",
-            "pincode": "534204",
-            "lat": 16.554,
-            "lng": 81.488
-        },
-        {
-            "id": "loc_bvrm_18",
-            "name": "Dirusumarru & Mogalthur Road",
-            "city": "Bhimavaram Surroundings",
-            "state": "Andhra Pradesh",
-            "landmark": "Dirusumarru Center, Mogalthur Road",
-            "pincode": "534207",
-            "lat": 16.515,
-            "lng": 81.505
-        }
-    ],
+    "locations": [],
     "colleges": [
         {
             "id": "col_srkr",
@@ -706,6 +513,24 @@ window.SWIGGY_DATA = {
         }
     ],
     "banners": [
+        {
+            "id": "b_roadtrip_150",
+            "tag": "",
+            "tagIcon": "",
+            "title": "",
+            "subtitle": "",
+            "discountText": "",
+            "code": "SAVE150",
+            "image": "assets/hero-ad-150off.jpg",
+            "fallbackImage": "assets/hero-ad-150off.jpg",
+            "bgColor": "#bce6f2",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "cta": "Order now",
+            "ctaAction": "scroll_catalog",
+            "category": "All",
+            "isActive": true
+        },
         {
             "id": "b1",
             "tag": "",

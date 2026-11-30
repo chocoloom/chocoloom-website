@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="<?php echo get_template_directory_uri(); ?>/manifest.json">
     <meta name="theme-color" content="#7c5cfc">
