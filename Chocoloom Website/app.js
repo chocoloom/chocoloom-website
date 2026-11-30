@@ -19339,15 +19339,6 @@ window.renderProductDetailPage = function (dish, restaurant) {
     recommendations = recommendations.slice(0, 4);
 
     container.innerHTML = `
-        <!-- Breadcrumbs Navigation -->
-        <nav class="pdp-breadcrumbs">
-            <a href="./order"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Home</a>
-            <span class="pdp-bc-sep">/</span>
-            <a href="./order">${categoryName}</a>
-            <span class="pdp-bc-sep">/</span>
-            <span class="pdp-bc-current">${dish.name}</span>
-        </nav>
-
         <div class="pdp-grid">
             <!-- Left Column: Visual Showcase & Quality Badges -->
             <div class="pdp-media-col">
