@@ -19732,3 +19732,20 @@ function updateWishlistIcons(prodId) {
         heroHeart.style.color = isWishlisted ? '#ec4899' : '#64748b';
     }
 }
+
+// Global 0.90s (900ms) Haptic Vibration on Button Clicks
+(function initGlobalButtonHaptics() {
+    if (typeof document === 'undefined' || window.__chocoloomButtonHapticsInit) return;
+    window.__chocoloomButtonHapticsInit = true;
+    const BTN_SELECTOR = 'button, [role="button"], .btn, .add-btn, .add-to-cart-btn, .floating-cart-bar, .dock-nav-btn, .dock-search-btn, .dock-one-btn, .cat-pill, .filter-pill, .reel-card, .loc-card';
+    document.addEventListener('click', (e) => {
+        if (!e.isTrusted) return;
+        const targetBtn = e.target && e.target.closest ? e.target.closest(BTN_SELECTOR) : null;
+        if (!targetBtn || targetBtn.disabled) return;
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            try {
+                navigator.vibrate(900);
+            } catch (err) { }
+        }
+    }, { capture: true, passive: true });
+})();
