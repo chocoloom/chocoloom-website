@@ -1993,6 +1993,7 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
         opacity: 0;
         transform: translateY(24px) scale(0.98);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -2595,11 +2596,13 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
     #locationModalBackdrop {
         align-items: flex-end;
     }
+
     .loc-modal-sheet {
         max-width: 100%;
         max-height: 88vh;
         border-radius: 24px 24px 0 0;
     }
+
     .loc-modal-handle {
         display: block;
     }
@@ -2609,13 +2612,16 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
     .loc-modal-header {
         padding: 10px 16px 12px;
     }
+
     .loc-modal-body {
         padding: 14px 16px 18px;
         gap: 12px;
     }
+
     .loc-picker-map {
         height: 185px;
     }
+
     .loc-gps-btn,
     .loc-map-trigger-btn,
     .loc-item-card {
@@ -5706,7 +5712,7 @@ body.ad-fullscreen-active {
     display: flex;
     align-items: stretch;
     gap: 0;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0,0,0,0.18);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.18);
     z-index: 2200;
     cursor: pointer;
     min-width: 300px;
@@ -5736,7 +5742,7 @@ body.ad-fullscreen-active {
 
 .fcb-sub {
     font-size: 11.5px;
-    color: rgba(255,255,255,0.65);
+    color: rgba(255, 255, 255, 0.65);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -5744,7 +5750,7 @@ body.ad-fullscreen-active {
 
 .fcb-divider {
     width: 1px;
-    background: rgba(255,255,255,0.12);
+    background: rgba(255, 255, 255, 0.12);
     align-self: stretch;
     margin: 10px 0;
 }
@@ -5764,7 +5770,7 @@ body.ad-fullscreen-active {
 
 .floating-cart-bar:hover .fcb-right,
 .floating-cart-bar:active .fcb-right {
-    background: rgba(255,255,255,0.06);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .fcb-chevron {
@@ -5776,16 +5782,20 @@ body.ad-fullscreen-active {
     .floating-cart-bar {
         width: calc(100% - 20px);
     }
+
     .fcb-left {
         padding: 10px 12px 10px 16px;
     }
+
     .fcb-right {
         padding: 10px 16px 10px 12px;
         font-size: 13px;
     }
+
     .fcb-count {
         font-size: 13.5px;
     }
+
     .fcb-sub {
         font-size: 10.5px;
     }
@@ -16414,8 +16424,17 @@ html.category-view-active .category-back-nav-btn {
 }
 
 @keyframes reelsPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: 0.4; transform: scale(0.7); }
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(0.7);
+    }
 }
 
 .reels-main-title {
@@ -16428,7 +16447,9 @@ html.category-view-active .category-back-nav-btn {
     font-family: inherit;
 }
 
-[data-theme="dark"] .reels-main-title { color: #f5f0e8; }
+[data-theme="dark"] .reels-main-title {
+    color: #f5f0e8;
+}
 
 .reels-sub-text {
     font-size: 12.5px;
@@ -16438,7 +16459,9 @@ html.category-view-active .category-back-nav-btn {
     line-height: 1.4;
 }
 
-[data-theme="dark"] .reels-sub-text { color: #a89070; }
+[data-theme="dark"] .reels-sub-text {
+    color: #a89070;
+}
 
 /* Nav arrows — right side, vertically centred with title */
 .reels-nav-arrows {
@@ -16492,7 +16515,9 @@ html.category-view-active .category-back-nav-btn {
     scrollbar-width: none;
 }
 
-.reels-dual-track::-webkit-scrollbar { display: none; }
+.reels-dual-track::-webkit-scrollbar {
+    display: none;
+}
 
 .reels-row {
     display: flex;
@@ -16513,7 +16538,7 @@ html.category-view-active .category-back-nav-btn {
     background: #1e130c;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     user-select: none;
     flex-shrink: 0;
 }
@@ -16542,12 +16567,10 @@ html.category-view-active .category-back-nav-btn {
 .reel-gradient-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgba(0,0,0,0.08) 0%,
-        transparent 35%,
-        rgba(0,0,0,0.78) 100%
-    );
+    background: linear-gradient(180deg,
+            rgba(0, 0, 0, 0.08) 0%,
+            transparent 35%,
+            rgba(0, 0, 0, 0.78) 100%);
     pointer-events: none;
 }
 
@@ -16586,7 +16609,7 @@ html.category-view-active .category-back-nav-btn {
     padding: 32px 11px 11px;
     z-index: 2;
     pointer-events: none;
-    background: linear-gradient(transparent, rgba(0,0,0,0.6));
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
 }
 
 .reel-title {
@@ -16594,7 +16617,7 @@ html.category-view-active .category-back-nav-btn {
     font-size: 12.5px;
     font-weight: 800;
     line-height: 1.25;
-    text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -16611,7 +16634,7 @@ html.category-view-active .category-back-nav-btn {
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 /* Centerpiece Wishes Emblem Badge */
@@ -23468,6 +23491,7 @@ body.product-detail-page {
         opacity: 0;
         transform: translateY(-4px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -23731,7 +23755,8 @@ body.product-detail-page {
 }
 
 /* Prevent background home screen from scrolling when any modal/drawer/overlay is open */
-html, body {
+html,
+body {
     touch-action: pan-x pan-y;
     -ms-touch-action: pan-x pan-y;
     -webkit-text-size-adjust: 100%;
@@ -23739,7 +23764,10 @@ html, body {
 }
 
 @media (max-width: 768px) {
-    input, textarea, select {
+
+    input,
+    textarea,
+    select {
         font-size: 16px !important;
     }
 }
@@ -23798,7 +23826,7 @@ body.chocoloom-scroll-locked {
 }
 
 [data-theme="dark"] .chocoloom-brand-watermark-footer .brand-watermark-logo {
-    filter: brightness(0) invert(1) opacity(0.38);
+    ... [truncated for diff preview] filter: brightness(0) invert(1) opacity(0.38);
 }
 
 .chocoloom-brand-watermark-footer .watermark-crafted-line {
@@ -23938,14 +23966,47 @@ body.chocoloom-scroll-locked {
     font-size: 22px;
     user-select: none;
 }
-.kids-float-icon.kf-1 { top: 10%; right: 6%; }
-.kids-float-icon.kf-2 { top: 28%; right: 14%; }
-.kids-float-icon.kf-3 { bottom: 16%; right: 7%; }
-.kids-float-icon.kf-4 { top: 14%; right: 24%; }
-.kids-float-icon.kf-5 { bottom: 24%; right: 20%; }
-.kids-float-icon.kf-6 { top: 52%; right: 4%; }
-.kids-float-icon.kf-7 { bottom: 10%; left: 4%; opacity: 0.45; }
-.kids-float-icon.kf-8 { top: 42%; right: 28%; }
+
+.kids-float-icon.kf-1 {
+    top: 10%;
+    right: 6%;
+}
+
+.kids-float-icon.kf-2 {
+    top: 28%;
+    right: 14%;
+}
+
+.kids-float-icon.kf-3 {
+    bottom: 16%;
+    right: 7%;
+}
+
+.kids-float-icon.kf-4 {
+    top: 14%;
+    right: 24%;
+}
+
+.kids-float-icon.kf-5 {
+    bottom: 24%;
+    right: 20%;
+}
+
+.kids-float-icon.kf-6 {
+    top: 52%;
+    right: 4%;
+}
+
+.kids-float-icon.kf-7 {
+    bottom: 10%;
+    left: 4%;
+    opacity: 0.45;
+}
+
+.kids-float-icon.kf-8 {
+    top: 42%;
+    right: 28%;
+}
 
 .kids-hero-top-bar {
     position: relative;
@@ -24001,11 +24062,25 @@ body.chocoloom-scroll-locked {
     color: #1f1f1c;
 }
 
-.kids-hero-title .k-word.c-pink { color: #db2777; }
-.kids-hero-title .k-word.c-purple { color: #7c3aed; }
-.kids-hero-title .k-word.c-blue { color: #0284c7; }
-.kids-hero-title .k-word.c-yellow { color: #d97706; }
-.kids-hero-title .k-word.c-green { color: #16a34a; }
+.kids-hero-title .k-word.c-pink {
+    color: #db2777;
+}
+
+.kids-hero-title .k-word.c-purple {
+    color: #7c3aed;
+}
+
+.kids-hero-title .k-word.c-blue {
+    color: #0284c7;
+}
+
+.kids-hero-title .k-word.c-yellow {
+    color: #d97706;
+}
+
+.kids-hero-title .k-word.c-green {
+    color: #16a34a;
+}
 
 .kids-hero-desc {
     margin: 0 0 14px;
@@ -24479,6 +24554,33 @@ body.product-detail-page .pdp-floating-badges {
 }
 
 /* Road-trip Starting Ad Banner — Full-bleed cover aligned to bottom */
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: hidden !important;
+}
+
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-bg-media {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    aspect-ratio: auto !important;
+    display: block !important;
+}
+
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-picture {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
 .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-photo {
     width: 100% !important;
     height: 100% !important;
@@ -24488,7 +24590,17 @@ body.product-detail-page .pdp-floating-badges {
 
 @media (max-width: 768px) {
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
-        min-height: 360px !important;
+        height: 100% !important;
+        min-height: 100% !important;
+    }
+
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-bg-media {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        aspect-ratio: auto !important;
     }
 
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-photo {
