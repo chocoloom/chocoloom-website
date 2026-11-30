@@ -23730,6 +23730,36 @@ body.product-detail-page {
     text-overflow: ellipsis;
 }
 
+/* Prevent background home screen from scrolling when any modal/drawer/overlay is open */
+html.chocoloom-scroll-locked,
+body.chocoloom-scroll-locked {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+}
+
+body.chocoloom-scroll-locked {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+}
+
+.modal-backdrop,
+.cart-drawer,
+.cart-body,
+.tracking-card,
+.search-page-overlay,
+.profile-screen-overlay,
+.orders-modal-body,
+.loc-modal-sheet,
+.loc-results-list,
+.reels-modal-overlay,
+.bespoke-modal-backdrop,
+.game-modal-backdrop,
+.custom-modal-backdrop {
+    overscroll-behavior: contain;
+}
+
 .chocoloom-brand-watermark-footer {
     background: transparent;
     padding: 52px 0 116px;

@@ -5783,6 +5783,34 @@ window.syncBottomDockVisibility = function () {
         document.documentElement.classList.toggle('bottom-dock-hidden', shouldHide);
     }
 
+    // Lock background home screen scroll whenever any modal, drawer, or full-screen overlay is open
+    const hasOrdersModalOpen = Boolean(document.querySelector('#userOrdersModalBackdrop.open'));
+    const shouldLockBgScroll = Boolean(
+        isSearchOpen ||
+        isProfileOpen ||
+        isCartOpen ||
+        isAdFullscreen ||
+        hasNonHomeModalOpen ||
+        hasOrdersModalOpen
+    );
+    const isCurrentlyLocked = document.body.classList.contains('chocoloom-scroll-locked');
+    if (shouldLockBgScroll && !isCurrentlyLocked) {
+        const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        window.__chocoloomLockedScrollY = y;
+        document.documentElement.classList.add('chocoloom-scroll-locked');
+        document.body.classList.add('chocoloom-scroll-locked');
+        document.body.style.top = `-${y}px`;
+    } else if (!shouldLockBgScroll && isCurrentlyLocked) {
+        const savedY = Number(window.__chocoloomLockedScrollY || 0);
+        document.documentElement.classList.remove('chocoloom-scroll-locked');
+        document.body.classList.remove('chocoloom-scroll-locked');
+        document.body.style.top = '';
+        if (savedY > 0) {
+            window.scrollTo(0, savedY);
+        }
+        window.__chocoloomLockedScrollY = 0;
+    }
+
     if (wasHidden && !shouldHide && typeof window.refreshBottomDockThumb === 'function') {
         requestAnimationFrame(() => window.refreshBottomDockThumb());
     }
