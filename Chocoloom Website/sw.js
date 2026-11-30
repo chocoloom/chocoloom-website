@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.0.61';
+const CACHE_NAME = 'chocoloom-cache-v1.0.62';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -12,6 +12,8 @@ const PRECACHE_ASSETS = [
     './manifest.json',
     './assets/sweet-surprise.mp3',
     './assets/logo.png',
+    './assets/offline-dog.png',
+    './assets/delivery-completed.png',
     './assets/categories/bento_ref_cake.webp',
     './assets/categories/bento_step_cake.webp',
     './assets/categories/bento_wave_box.webp',

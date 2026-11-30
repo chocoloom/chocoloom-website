@@ -19920,3 +19920,71 @@ function updateWishlistIcons(prodId) {
         }
     }, { capture: true });
 })();
+
+// Offline Network Screen (Dog chewed wire illustration)
+(function initOfflineNetworkWatcher() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || window.__chocoloomOfflineWatcherInit) return;
+    window.__chocoloomOfflineWatcherInit = true;
+
+    function ensureOfflineOverlay() {
+        let el = document.getElementById('chocoloomOfflineOverlay');
+        if (el) return el;
+        el = document.createElement('div');
+        el.id = 'chocoloomOfflineOverlay';
+        el.className = 'chocoloom-offline-overlay';
+        el.setAttribute('role', 'alertdialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-label', 'No Internet Connection');
+        el.innerHTML = `
+            <div class="offline-overlay-card">
+                <img src="assets/offline-dog.png" alt="No internet connection" class="offline-dog-img">
+                <h2 class="offline-overlay-title">Connect to Network</h2>
+                <p class="offline-overlay-sub">Looks like someone chewed the network wire! Please turn on Wi-Fi or mobile data to continue ordering.</p>
+                <button type="button" class="offline-retry-btn" id="offlineRetryBtn">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Try Again</span>
+                </button>
+            </div>
+        `;
+        document.body.appendChild(el);
+        const retryBtn = document.getElementById('offlineRetryBtn');
+        if (retryBtn) {
+            retryBtn.addEventListener('click', async () => {
+                retryBtn.disabled = true;
+                const span = retryBtn.querySelector('span');
+                if (span) span.textContent = 'Checking...';
+                try {
+                    const res = await fetch(`./manifest.json?ping=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok || navigator.onLine) {
+                        syncOfflineState(true);
+                    }
+                } catch (e) {
+                    if (navigator.onLine) syncOfflineState(true);
+                } finally {
+                    retryBtn.disabled = false;
+                    if (span) span.textContent = 'Try Again';
+                }
+            });
+        }
+        return el;
+    }
+
+    function syncOfflineState(forceOnline) {
+        const isOnline = forceOnline === true ? true : (typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
+        if (!isOnline) {
+            const el = ensureOfflineOverlay();
+            el.classList.add('is-visible');
+        } else {
+            const el = document.getElementById('chocoloomOfflineOverlay');
+            if (el) el.classList.remove('is-visible');
+        }
+    }
+
+    window.addEventListener('offline', () => syncOfflineState(false));
+    window.addEventListener('online', () => syncOfflineState(true));
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => syncOfflineState());
+    } else {
+        syncOfflineState();
+    }
+})();
