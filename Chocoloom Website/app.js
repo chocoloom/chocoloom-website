@@ -11178,7 +11178,7 @@ function syncOrderRealMap(createdOrder, activeIdx, isCancelled) {
             });
             let errorCount = 0;
             let switchedToOsm = false;
-            const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?api_key=cb1_5ii8_1_76cf3a4f89dc291dc6479649', {
                 subdomains: 'abcd',
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap &copy; CARTO'
