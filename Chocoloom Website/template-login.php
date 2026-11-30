@@ -676,25 +676,9 @@
                 } catch(e) {}
             }
             if (u && (u.phone || u.name)) {
-                const nameEl = document.getElementById('loggedInName');
-                const phoneEl = document.getElementById('loggedInPhone');
-                const emailEl = document.getElementById('loggedInEmail');
-                const avatarEl = document.getElementById('loggedInAvatar');
-                const campusEl = document.getElementById('loggedInCampus');
-                const roleEl = document.getElementById('loggedInRoleBadge');
-
-                if (nameEl) nameEl.textContent = u.name || 'User';
-                const cleanPhone = (u.phone || '').replace(/^91/, '');
-                if (phoneEl) phoneEl.textContent = cleanPhone ? `+91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}` : 'Not linked';
-                if (emailEl) emailEl.textContent = u.email || 'Not provided';
-                if (avatarEl) avatarEl.textContent = (u.name || 'U').charAt(0).toUpperCase();
-                if (campusEl) campusEl.textContent = u.isStudent ? 'S.R.K.R. Engineering College' : 'General Customer';
-                if (roleEl) {
-                    roleEl.innerHTML = u.isStudent ? '<i class="fa-solid fa-graduation-cap"></i> SRKR Student • 25% OFF' : '<i class="fa-solid fa-user"></i> Member';
-                }
-
-                // Show ONLY the profile screen
-                openScreen('loggedInProfileScreen');
+                const target = getRedirectTarget();
+                const finalUrl = (typeof window.getAppUrl === 'function') ? window.getAppUrl(target) : target;
+                window.location.replace(finalUrl);
                 return true;
             }
             return false;
