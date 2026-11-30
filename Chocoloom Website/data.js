@@ -514,6 +514,24 @@ window.SWIGGY_DATA = {
     ],
     "banners": [
         {
+            "id": "b_roadtrip_150",
+            "tag": "",
+            "tagIcon": "",
+            "title": "",
+            "subtitle": "",
+            "discountText": "",
+            "code": "SAVE150",
+            "image": "assets/hero-ad-150off.jpg",
+            "fallbackImage": "assets/hero-ad-150off.jpg",
+            "bgColor": "#bce6f2",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "cta": "Order now",
+            "ctaAction": "scroll_catalog",
+            "category": "All",
+            "isActive": true
+        },
+        {
             "id": "b1",
             "tag": "",
             "tagIcon": "",

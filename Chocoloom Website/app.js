@@ -4090,6 +4090,12 @@ function getActiveHeroBanners() {
 
     // Only display banners marked as active
     banners = banners.filter(b => b.isActive !== false && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
+    const roadtripDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
+        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_roadtrip_150')
+        : null;
+    if (roadtripDefault && !banners.some(b => b && b.id === 'b_roadtrip_150')) {
+        banners.unshift({ ...roadtripDefault });
+    }
     if (!banners.length) {
         banners = (window.SWIGGY_DATA && SWIGGY_DATA.banners) ? SWIGGY_DATA.banners : [];
         banners = banners.filter(b => b && b.isActive !== false && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
@@ -4383,6 +4389,15 @@ window.handleBannerClick = function (bannerId, e) {
         return;
     }
 
+    // 3. Scroll directly to menu if configured
+    if (ban.ctaAction === 'scroll_catalog') {
+        const menuEl = document.getElementById('catalogSection') || document.getElementById('menuGrid') || document.querySelector('.catalog-section');
+        if (menuEl) {
+            menuEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+    }
+
     // 4. Auto-apply deal and navigate to category
     if (typeof applyQuickBannerDeal === 'function') {
         applyQuickBannerDeal(ban.title, ban.code, ban.category);
@@ -4486,6 +4501,8 @@ function renderBanners() {
 
         if (ban.isGraphicBanner) {
             const isCraft = ban.id === 'b_craft_happy_moments';
+            const hideOverlay = isCraft || Boolean(ban.hideOverlayText);
+            const isRoadtrip = ban.id === 'b_roadtrip_150';
             const rawSrc = ban.image || ban.fallbackImage || (isCraft ? 'assets/craft_happy_moments.jpg' : 'assets/tombola-banner.png?v=3');
             const imgSrc = window.getThemeAssetUrl ? window.getThemeAssetUrl(rawSrc) : rawSrc;
             const mobileSrc = (ban.mobileImage && ban.mobileImage.trim())
@@ -4493,33 +4510,36 @@ function renderBanners() {
                 : '';
             const fallbackSrc = isCraft ? 'assets/craft_happy_moments.jpg' : (window.getThemeAssetUrl ? window.getThemeAssetUrl('assets/tombola-banner.png?v=3') : 'assets/tombola-banner.png?v=3');
             const slideBg = ban.bgColor || (isCraft ? '#0871dc' : '#ffd735');
+            const imgObjStyle = isRoadtrip
+                ? 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; object-position: center 78%; display: block;'
+                : 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block;';
 
             return `
-        <div class="hero-ad-slide hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
+        <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
             <!-- Full-Bleed Graphic Poster Media with Responsive Desktop / Mobile Picture -->
             <div class="ad-bg-media graphic-ad-bg-media" style="background-color: ${slideBg} !important;">
                 <picture class="graphic-ad-picture" style="position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
                     ${mobileSrc ? `<source media="(max-width: 768px)" srcset="${mobileSrc}">` : ''}
-                    <img src="${imgSrc}" alt="${ban.title || 'Creative Workshop Advertisement'}" class="ad-bg-photo graphic-ad-photo ${isCraft ? 'craft-ad-photo' : ''}" loading="${index === 0 ? 'eager' : 'lazy'}" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block;" onerror="if(this.dataset.triedFallback!=='1'){this.dataset.triedFallback='1';this.src='${fallbackSrc}';}else{this.onerror=null;}">
+                    <img src="${imgSrc}" alt="${ban.title || 'Chocoloom Offer Advertisement'}" class="ad-bg-photo graphic-ad-photo ${isCraft ? 'craft-ad-photo' : ''}" loading="${index === 0 ? 'eager' : 'lazy'}" style="${imgObjStyle}" onerror="if(this.dataset.triedFallback!=='1'){this.dataset.triedFallback='1';this.src='${fallbackSrc}';}else{this.onerror=null;}">
                 </picture>
             </div>
 
             <!-- Floating Top-Right Discount Ribbon -->
-            ${(!isCraft && ban.discountText) ? `
+            ${(!hideOverlay && ban.discountText) ? `
             <div class="hero-ad-discount-tag tombola-discount-ribbon">
                 <i class="fa-solid fa-ticket"></i>
                 <span>${ban.discountText}</span>
             </div>` : ''}
 
             <!-- Banner Content / Title & Description -->
-            ${(!isCraft && ban.title) ? `
+            ${(!hideOverlay && ban.title) ? `
             <div class="hero-ad-content hero-graphic-ad-content">
                 <h2 class="hero-ad-title">${ban.title}</h2>
                 ${ban.subtitle ? `<p class="hero-ad-desc">${ban.subtitle}</p>` : ''}
             </div>` : ''}
 
             <!-- Floating Interactive Action Bar -->
-            ${!isCraft ? `
+            ${!hideOverlay ? `
             <div class="hero-graphic-cta-container">
                 <button class="hero-ad-cta-btn ${isTombola ? 'tombola-cta-btn' : ''}" onclick="handleBannerClick('${ban.id}', event)">
                     <i class="${isTombola ? 'fa-solid fa-hourglass-start' : 'fa-solid fa-bolt'}" style="color: #ffffff; font-size: 15px;"></i>
