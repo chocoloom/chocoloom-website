@@ -19890,24 +19890,33 @@ function updateWishlistIcons(prodId) {
     }, { capture: true, passive: true });
 })();
 
-// Disable pinch-to-zoom & browser zoom across the application (outside Leaflet maps)
+// Disable all pinch, double-tap, wheel, and keyboard zoom across the entire website
 (function initDisableAppZoom() {
     if (typeof document === 'undefined' || window.__chocoloomDisableZoomInit) return;
     window.__chocoloomDisableZoomInit = true;
-    const isInsideMap = (target) => Boolean(target && target.closest && target.closest('.leaflet-container'));
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
         document.addEventListener(evtName, (e) => {
-            if (!isInsideMap(e.target)) e.preventDefault();
-        }, { passive: false });
+            e.preventDefault();
+        }, { passive: false, capture: true });
     });
     document.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length > 1 && !isInsideMap(e.target)) {
+        if (e.touches && e.touches.length > 1) {
             e.preventDefault();
         }
-    }, { passive: false });
+    }, { passive: false, capture: true });
+    document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+        }
+    }, { passive: false, capture: true });
     document.addEventListener('wheel', (e) => {
-        if (e.ctrlKey && !isInsideMap(e.target)) {
+        if (e.ctrlKey || e.metaKey) {
             e.preventDefault();
         }
-    }, { passive: false });
+    }, { passive: false, capture: true });
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+            e.preventDefault();
+        }
+    }, { capture: true });
 })();
