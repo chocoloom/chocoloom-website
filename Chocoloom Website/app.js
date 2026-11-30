@@ -11029,12 +11029,27 @@ function createBagMarkerHtml() {
     `;
 }
 
+function createHomeMarkerHtml() {
+    return `
+        <div class="oc-leaflet-bag-pin">
+            <span class="oc-leaflet-bag-halo"></span>
+            <span class="oc-leaflet-bag-mid">
+                <span class="oc-leaflet-bag-core">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px;">
+                        <path d="M12 3.2L3.5 10.4a1 1 0 0 0 .65 1.76H6v7.34A1.5 1.5 0 0 0 7.5 21h3.25v-5.25a1.25 1.25 0 0 1 2.5 0V21h3.25A1.5 1.5 0 0 0 18 19.5v-7.34h1.85a1 1 0 0 0 .65-1.76L12 3.2Z"/>
+                    </svg>
+                </span>
+            </span>
+        </div>
+    `;
+}
+
 function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled) {
     const L = typeof window !== 'undefined' ? window.L : null;
     const map = OC_REAL_MAP_STATE.map;
     if (!L || !map) return;
 
-    OC_REAL_MAP_STATE.routeCoords = Array.isArray(routeCoords) && routeCoords.length ? routeCoords : [[dest.lat, dest.lng]];
+    OC_REAL_MAP_STATE.routeCoords = [[dest.lat, dest.lng]];
     OC_REAL_MAP_STATE.destCoords = dest;
     OC_REAL_MAP_STATE.activeStageIdx = activeIdx;
     OC_REAL_MAP_STATE.activeCancelled = isCancelled;
@@ -11047,56 +11062,14 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
         }
     });
 
-    const pts = OC_REAL_MAP_STATE.routeCoords;
-    const hasRouteLine = pts.length >= 2;
-    if (hasRouteLine) {
-        OC_REAL_MAP_STATE.routeGlow = L.polyline(pts, {
-            color: isCancelled ? 'rgba(248, 113, 113, 0.28)' : 'rgba(88, 222, 132, 0.36)',
-            weight: 12,
-            lineCap: 'round',
-            lineJoin: 'round',
-            interactive: false
-        }).addTo(map);
-
-        OC_REAL_MAP_STATE.routeLine = L.polyline(pts, {
-            color: isCancelled ? '#f87171' : '#6ee79a',
-            weight: 5,
-            lineCap: 'round',
-            lineJoin: 'round',
-            interactive: false
-        }).addTo(map);
-
-        const dotIcon = L.divIcon({
-            className: 'oc-leaflet-pin-wrap',
-            html: '<div class="oc-leaflet-dot"><span class="oc-leaflet-dot-inner"></span></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
-        });
-        OC_REAL_MAP_STATE.kitchenMarker = L.marker([kitchen.lat, kitchen.lng], { icon: dotIcon, interactive: false }).addTo(map);
-        if (activeIdx < 4 || isCancelled) {
-            OC_REAL_MAP_STATE.destMarker = L.marker([dest.lat, dest.lng], { icon: dotIcon, interactive: false }).addTo(map);
-        }
-    }
-
-    const frac = getRealMapStageFraction(activeIdx, isCancelled);
-    const bagPos = getPointAlongRoute(pts, frac);
-    const bagIcon = L.divIcon({
+    const homeIcon = L.divIcon({
         className: 'oc-leaflet-pin-wrap',
-        html: createBagMarkerHtml(),
+        html: createHomeMarkerHtml(),
         iconSize: [48, 48],
         iconAnchor: [24, 24]
     });
-    OC_REAL_MAP_STATE.bagMarker = L.marker(bagPos, { icon: bagIcon, zIndexOffset: 500, interactive: false }).addTo(map);
-
-    if (!hasRouteLine || activeIdx === 4) {
-        map.setView([dest.lat, dest.lng], 16, { animate: false });
-    } else if (activeIdx === 3) {
-        const bounds = L.latLngBounds([bagPos, [dest.lat, dest.lng]]);
-        map.fitBounds(bounds, { paddingTopLeft: [48, 52], paddingBottomRight: [48, 52], maxZoom: 16, animate: false });
-    } else {
-        const bounds = L.latLngBounds([[kitchen.lat, kitchen.lng], [dest.lat, dest.lng]]);
-        map.fitBounds(bounds, { paddingTopLeft: [48, 52], paddingBottomRight: [48, 52], maxZoom: 15, animate: false });
-    }
+    OC_REAL_MAP_STATE.destMarker = L.marker([dest.lat, dest.lng], { icon: homeIcon, zIndexOffset: 500, interactive: false }).addTo(map);
+    map.setView([dest.lat, dest.lng], 16, { animate: false });
 
     const stageEl = document.getElementById('ocMapStage');
     const mapDiv = document.getElementById('ocRealMap');
@@ -11135,16 +11108,12 @@ function syncOrderRealMap(createdOrder, activeIdx, isCancelled) {
     if (locTextEl) locTextEl.textContent = shortLabel;
 
     const orderKey = String(order?.order_number || order?.order_ref || rawAddress || 'active');
-    if (OC_REAL_MAP_STATE.map && OC_REAL_MAP_STATE.activeOrderKey === orderKey && OC_REAL_MAP_STATE.bagMarker && OC_REAL_MAP_STATE.routeCoords.length > 0 && OC_REAL_MAP_STATE.destCoords) {
-        const frac = getRealMapStageFraction(activeIdx, isCancelled);
-        const pos = getPointAlongRoute(OC_REAL_MAP_STATE.routeCoords, frac);
+    if (OC_REAL_MAP_STATE.map && OC_REAL_MAP_STATE.activeOrderKey === orderKey && OC_REAL_MAP_STATE.destCoords) {
         try {
-            OC_REAL_MAP_STATE.bagMarker.setLatLng(pos);
-            if (activeIdx === 4 && OC_REAL_MAP_STATE.destMarker) {
-                OC_REAL_MAP_STATE.map.removeLayer(OC_REAL_MAP_STATE.destMarker);
-                OC_REAL_MAP_STATE.destMarker = null;
-                OC_REAL_MAP_STATE.map.flyTo([OC_REAL_MAP_STATE.destCoords.lat, OC_REAL_MAP_STATE.destCoords.lng], 16, { duration: 0.5 });
+            if (OC_REAL_MAP_STATE.destMarker) {
+                OC_REAL_MAP_STATE.destMarker.setLatLng([OC_REAL_MAP_STATE.destCoords.lat, OC_REAL_MAP_STATE.destCoords.lng]);
             }
+            OC_REAL_MAP_STATE.map.setView([OC_REAL_MAP_STATE.destCoords.lat, OC_REAL_MAP_STATE.destCoords.lng], 16, { animate: false });
             if (typeof setTimeout === 'function') {
                 setTimeout(() => { try { OC_REAL_MAP_STATE.map && OC_REAL_MAP_STATE.map.invalidateSize(false); } catch (e) { } }, 180);
             }
@@ -11200,19 +11169,17 @@ function syncOrderRealMap(createdOrder, activeIdx, isCancelled) {
             OC_REAL_MAP_STATE.tileLayer = cartoTiles;
         }
 
-        const initialRoute = buildCurvedFallbackRoute(kitchen.lat, kitchen.lng, initialCoords.lat, initialCoords.lng);
-        applyRealMapVisuals(kitchen, initialCoords, initialRoute, activeIdx, isCancelled);
+        applyRealMapVisuals(kitchen, initialCoords, [[initialCoords.lat, initialCoords.lng]], activeIdx, isCancelled);
 
         let finalCoords = initialCoords;
         if (!initialCoords.exact) {
             const geocoded = await geocodeOrderAddress(rawAddress);
             if (seq !== OC_REAL_MAP_STATE.renderSeq) return;
-            if (geocoded) finalCoords = geocoded;
+            if (geocoded) {
+                finalCoords = geocoded;
+                applyRealMapVisuals(kitchen, finalCoords, [[finalCoords.lat, finalCoords.lng]], activeIdx, isCancelled);
+            }
         }
-
-        const streetRoute = await fetchDeliveryRoutePath(kitchen.lat, kitchen.lng, finalCoords.lat, finalCoords.lng);
-        if (seq !== OC_REAL_MAP_STATE.renderSeq) return;
-        applyRealMapVisuals(kitchen, finalCoords, streetRoute, activeIdx, isCancelled);
     });
 }
 
