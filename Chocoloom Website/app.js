@@ -19357,8 +19357,12 @@ window.renderProductDetailPage = function (dish, restaurant) {
                         ` : '')))}
                     </div>
 
-                    <button class="pdp-floating-wishlist" onclick="toggleProductPageWishlist(event)" title="Add to Wishlist" aria-label="Favorite">
-                        <i id="pdpHeroWishlistIcon" class="${isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}" style="color: ${isWishlisted ? '#ec4899' : '#64748b'};"></i>
+                    <button type="button" class="pdp-floating-back" onclick="productPageGoBack()" title="Back" aria-label="Go Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+
+                    <button type="button" class="pdp-floating-wishlist" onclick="toggleProductPageWishlist(event)" title="Add to Wishlist" aria-label="Favorite">
+                        <i id="pdpHeroWishlistIcon" class="${isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}" style="color: ${isWishlisted ? '#ec4899' : '#1f1f1c'};"></i>
                     </button>
                 </div>
 
