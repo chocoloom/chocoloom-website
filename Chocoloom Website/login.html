@@ -701,18 +701,18 @@
                     redirect = decodeURIComponent(redirect);
                     if (redirect.endsWith('.html')) redirect = redirect.replace(/\.html$/, '');
                     if (redirect === 'index' || redirect === 'index.html' || redirect === '/' || redirect === 'cart' || redirect === 'order' || redirect === 'order.html') {
-                        return 'order?openCart=true';
+                        return 'order';
                     }
                     if (redirect.includes('uni-chocoloom')) {
-                        return redirect.includes('openCart') ? redirect : (redirect.includes('?') ? `${redirect}&openCart=true` : `${redirect}?openCart=true`);
+                        return redirect.replace(/([?&])openCart=true&?/g, '$1').replace(/[?&]$/, '');
                     }
-                    if (redirect.includes('openOrders') || redirect.includes('openCart')) {
+                    if (redirect.includes('openOrders')) {
                         return redirect;
                     }
-                    return redirect.includes('?') ? `${redirect}&openCart=true` : `${redirect}?openCart=true`;
+                    return redirect.replace(/([?&])openCart=true&?/g, '$1').replace(/[?&]$/, '');
                 }
             } catch (e) { }
-            return 'order?openCart=true';
+            return 'order';
         }
         window.getRedirectTarget = getRedirectTarget;
 

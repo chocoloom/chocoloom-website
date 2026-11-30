@@ -645,14 +645,14 @@
                     redirect = decodeURIComponent(redirect);
                     if (redirect.endsWith('.html')) redirect = redirect.replace(/\.html$/, '');
                     if (redirect === 'index' || redirect === 'index.html' || redirect === '/' || redirect === 'cart' || redirect === 'order' || redirect === 'order.html') {
-                        return '<?php echo chocoloom_get_page_url('order'); ?>?openCart=true';
+                        return '<?php echo chocoloom_get_page_url('order'); ?>';
                     }
-                    if (redirect.includes('uni-chocoloom')) return '<?php echo chocoloom_get_page_url('uni-chocoloom'); ?>?openCart=true';
-                    if (redirect.includes('openOrders') || redirect.includes('openCart')) return redirect;
-                    return redirect.includes('?') ? (redirect + '&openCart=true') : (redirect + '?openCart=true');
+                    if (redirect.includes('uni-chocoloom')) return '<?php echo chocoloom_get_page_url('uni-chocoloom'); ?>';
+                    if (redirect.includes('openOrders')) return redirect;
+                    return redirect.replace(/([?&])openCart=true&?/g, '$1').replace(/[?&]$/, '');
                 }
             } catch (e) {}
-            return '<?php echo chocoloom_get_page_url('order'); ?>?openCart=true';
+            return '<?php echo chocoloom_get_page_url('order'); ?>';
         }
 
         window.getRedirectTarget = getRedirectTarget;

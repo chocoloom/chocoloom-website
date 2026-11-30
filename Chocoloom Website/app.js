@@ -14487,19 +14487,17 @@ function isDedicatedLoginPage() {
 }
 window.isDedicatedLoginPage = isDedicatedLoginPage;
 
-// Global Redirect to Dedicated Login Page (Direct navigation with seamless return to cart)
-window.redirectToLoginPage = function (source = 'cart') {
+// Global Redirect to Dedicated Login Page (Direct navigation with seamless return to store)
+window.redirectToLoginPage = function (source = 'store') {
     let currentPage = window.location.pathname.split('/').pop() || '';
     if (currentPage.endsWith('.html')) currentPage = currentPage.replace(/\.html$/, '');
     if (!currentPage || currentPage === 'index') currentPage = 'order';
 
-    let targetRedirect = 'order?openCart=true';
+    let targetRedirect = currentPage || 'order';
     if (currentPage.includes('uni-chocoloom')) {
-        targetRedirect = 'uni-chocoloom?openCart=true';
+        targetRedirect = 'uni-chocoloom';
     } else if (source === 'orders') {
         targetRedirect = currentPage ? `${currentPage}?openOrders=true` : 'order?openOrders=true';
-    } else {
-        targetRedirect = `${currentPage}?openCart=true`;
     }
 
     const targetUrl = `login?redirect=${encodeURIComponent(targetRedirect)}`;
@@ -14512,7 +14510,7 @@ window.openAuthModal = function (defaultTab = 'passcode') {
     if (!isDedicatedLoginPage()) {
         const modal = document.getElementById('authModalBackdrop');
         if (modal) modal.classList.remove('open');
-        window.redirectToLoginPage(defaultTab === 'orders' ? 'orders' : 'cart');
+        window.redirectToLoginPage(defaultTab === 'orders' ? 'orders' : 'store');
         return;
     }
 
