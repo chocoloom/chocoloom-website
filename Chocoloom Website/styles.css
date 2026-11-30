@@ -24414,20 +24414,34 @@ body.product-detail-page .pdp-floating-badges {
 
 .search-popular-cats-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .search-cat-tile {
+    display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     text-align: left !important;
-    gap: 11px !important;
-    padding: 10px 12px !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
     background: #ffffff !important;
     border: 1px solid #e5e2d8 !important;
     border-radius: 14px !important;
     box-shadow: none !important;
+}
+
+.search-cat-tile-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .search-cat-tile:hover {
@@ -24438,20 +24452,24 @@ body.product-detail-page .pdp-floating-badges {
 }
 
 .search-cat-tile-img {
-    width: 46px !important;
-    height: 46px !important;
-    border-radius: 12px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 10px !important;
     margin-bottom: 0 !important;
     border: 1px solid #efede5 !important;
     box-shadow: none !important;
     flex-shrink: 0;
+    object-fit: cover;
 }
 
 .search-cat-tile-title {
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-weight: 800 !important;
     line-height: 1.25 !important;
     color: #1f1f1c !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .search-cat-tile-count,

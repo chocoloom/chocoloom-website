@@ -14051,8 +14051,10 @@ function renderSearchPageContent() {
                 return `
                     <div class="search-cat-tile" onclick="setSearchQuery('${cat.name}')">
                         <img src="${cat.image}" alt="${cat.name}" class="search-cat-tile-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80'">
-                        <div class="search-cat-tile-title">${cat.name}</div>
-                        <div class="search-cat-tile-count">${count} items</div>
+                        <div class="search-cat-tile-meta">
+                            <div class="search-cat-tile-title">${cat.name}</div>
+                            <div class="search-cat-tile-count">${count} items</div>
+                        </div>
                     </div>
                 `;
             }).join('');
