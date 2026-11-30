@@ -23731,6 +23731,10 @@ body.product-detail-page {
 }
 
 /* Prevent background home screen from scrolling when any modal/drawer/overlay is open */
+html, body {
+    touch-action: pan-x pan-y;
+}
+
 html.chocoloom-scroll-locked,
 body.chocoloom-scroll-locked {
     overflow: hidden !important;

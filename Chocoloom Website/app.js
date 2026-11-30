@@ -19889,3 +19889,25 @@ function updateWishlistIcons(prodId) {
         }
     }, { capture: true, passive: true });
 })();
+
+// Disable pinch-to-zoom & browser zoom across the application (outside Leaflet maps)
+(function initDisableAppZoom() {
+    if (typeof document === 'undefined' || window.__chocoloomDisableZoomInit) return;
+    window.__chocoloomDisableZoomInit = true;
+    const isInsideMap = (target) => Boolean(target && target.closest && target.closest('.leaflet-container'));
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+            if (!isInsideMap(e.target)) e.preventDefault();
+        }, { passive: false });
+    });
+    document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 1 && !isInsideMap(e.target)) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey && !isInsideMap(e.target)) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+})();
