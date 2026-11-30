@@ -10749,24 +10749,24 @@ window.updateStoreOperatingStatusUI = function () {
             banner.style.display = 'block';
             banner.className = 'store-operating-banner store-closed-banner';
             banner.innerHTML = `
-                <div class="store-banner-inner" style="background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%); color: #fff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid rgba(239, 68, 68, 0.4); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
-                    <div class="store-banner-left" style="display: flex; align-items: center; gap: 12px;">
-                        <div class="store-banner-icon-box" style="width: 32px; height: 32px; border-radius: 50%; background: rgba(239, 68, 68, 0.25); color: #fca5a5; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
+                <div class="store-banner-inner" style="background: #ffffff; color: #1f1f1c; padding: 14px 16px; margin: 12px 14px 4px; border-radius: 18px; border: 1px solid #e5e2d8; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 14px rgba(31, 31, 28, 0.04);">
+                    <div class="store-banner-left" style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px;">
+                        <div class="store-banner-icon-box" style="width: 38px; height: 38px; border-radius: 12px; background: #efede5; color: #1f1f1c; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                             <i class="fa-solid fa-moon"></i>
                         </div>
                         <div>
-                            <div class="store-banner-title" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;">
+                            <div class="store-banner-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 800; color: #1f1f1c;">
                                 <span>Store Closed</span>
-                                <span class="store-banner-tag" style="background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">OPENS 9:00 AM</span>
+                                <span class="store-banner-tag" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 10px; font-weight: 800; padding: 2px 9px; border-radius: 999px;">OPENS 9:00 AM</span>
                             </div>
-                            <div class="store-banner-sub" style="font-size: 12px; color: #fecaca; margin-top: 1px;">
-                                We are closed for the night. Regular orders accepted daily from <strong>9:00 AM to 8:30 PM</strong>.
+                            <div class="store-banner-sub" style="font-size: 12px; color: #7c7b73; margin-top: 3px; line-height: 1.4;">
+                                We are closed for the night. Regular orders accepted daily from <strong style="color: #1f1f1c;">9:00 AM to 8:30 PM</strong>.
                             </div>
                         </div>
                     </div>
                     <div class="store-banner-right" style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" class="store-banner-action-btn" onclick="showStoreClosedModal()" style="background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
-                            <i class="fa-regular fa-clock" style="margin-right: 4px;"></i> Store Hours
+                        <button type="button" class="store-banner-action-btn" onclick="showStoreClosedModal()" style="background: #1f1f1c; color: #ffffff; border: none; padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-regular fa-clock"></i> Store Hours
                         </button>
                     </div>
                 </div>

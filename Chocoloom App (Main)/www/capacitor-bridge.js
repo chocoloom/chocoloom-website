@@ -40,6 +40,20 @@
 
     // 2. Continuous Automatic Insets Verification (Fallback Engine)
     function autoDetectSafeAreas() {
+        // Read exact native Android insets if exposed by MainActivity
+        if (window.ChocoloomNativeInsets && typeof window.ChocoloomNativeInsets.getInsets === 'function') {
+            try {
+                var raw = window.ChocoloomNativeInsets.getInsets();
+                if (raw) {
+                    var parts = String(raw).split(',');
+                    if (parts.length === 4) {
+                        window.updateDeviceSafeAreas(parts[0], parts[1], parts[2], parts[3]);
+                        return;
+                    }
+                }
+            } catch (e) {}
+        }
+
         var envTop = 0;
         var envBottom = 0;
 
@@ -152,15 +166,35 @@
         }
     }
 
-    // Intercept clicks on external protocol links (tel:, mailto:, wa.me, whatsapp:)
+    // Intercept clicks on external protocol links and clean-URL internal links in Capacitor
     document.addEventListener('click', function(e) {
         const link = e.target.closest('a');
-        if (!link || !link.href) return;
+        if (!link) return;
 
-        const href = link.getAttribute('href') || link.href;
+        const href = link.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
         if (href.startsWith('tel:') || href.startsWith('mailto:') || href.includes('wa.me') || href.includes('whatsapp://')) {
-            // Let the system handle native intents
             console.log('[Chocoloom Native Bridge] Opening external intent:', href);
+            return;
+        }
+
+        // In Capacitor html5mode, clean URLs without .html fall back to index.html.
+        // Rewrite internal clean links (e.g. "uni-chocoloom", "login?redirect=order") to ".html".
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)) {
+            const qIndex = href.indexOf('?');
+            const hIndex = href.indexOf('#');
+            let splitAt = href.length;
+            if (qIndex !== -1 && hIndex !== -1) splitAt = Math.min(qIndex, hIndex);
+            else if (qIndex !== -1) splitAt = qIndex;
+            else if (hIndex !== -1) splitAt = hIndex;
+
+            const pathPart = href.slice(0, splitAt).replace(/^\/+/, '');
+            const suffix = href.slice(splitAt);
+            if (pathPart && !pathPart.includes('.') && !pathPart.endsWith('/')) {
+                e.preventDefault();
+                window.location.href = pathPart + '.html' + suffix;
+            }
         }
     }, true);
 

@@ -6832,15 +6832,17 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
         bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Native Android App bottom spacing to stay above 3-button system navigation */
+    /* Native Android App bottom spacing using measured system navigation bar inset */
     html.capacitor-native-app .chocoloom-bottom-dock,
     body.capacitor-native-app .chocoloom-bottom-dock {
-        bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
     }
 
     html.capacitor-native-app body,
     body.capacitor-native-app {
-        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(76px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
     }
 
     /* Hero Advertisement Showcase on Mobile - Full Bleed Under Notch */

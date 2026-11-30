@@ -6,6 +6,7 @@ import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -13,9 +14,25 @@ import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private volatile int latestTopDp = 0;
+    private volatile int latestBottomDp = 0;
+    private volatile int latestLeftDp = 0;
+    private volatile int latestRightDp = 0;
+
+    public class NativeInsetsBridge {
+        @JavascriptInterface
+        public String getInsets() {
+            return latestTopDp + "," + latestBottomDp + "," + latestLeftDp + "," + latestRightDp;
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new NativeInsetsBridge(), "ChocoloomNativeInsets");
+        }
 
         // Enable edge-to-edge full-screen display extending into the camera notch cutout
         Window window = getWindow();
@@ -47,6 +64,11 @@ public class MainActivity extends BridgeActivity {
             final int bottomDp = density > 0 ? Math.round(bottom / density) : bottom;
             final int leftDp = density > 0 ? Math.round(left / density) : left;
             final int rightDp = density > 0 ? Math.round(right / density) : right;
+
+            latestTopDp = topDp;
+            latestBottomDp = bottomDp;
+            latestLeftDp = leftDp;
+            latestRightDp = rightDp;
 
             decorView.post(() -> {
                 try {
