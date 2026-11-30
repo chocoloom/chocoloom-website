@@ -23909,3 +23909,163 @@ body.chocoloom-scroll-locked {
 .offline-retry-btn:active {
     transform: scale(0.97);
 }
+
+/* =========================================================
+   Kids & Cartoon Category Hero Banner
+   ========================================================= */
+.kids-category-hero-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fff5f7 0%, #fef9e7 52%, #f0f9ff 100%);
+    border: 1.5px solid rgba(236, 72, 153, 0.18);
+    border-radius: 22px;
+    padding: 20px 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.06);
+}
+
+.kids-hero-floating-elements {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.22;
+    z-index: 1;
+}
+
+.kids-float-icon {
+    position: absolute;
+    font-size: 22px;
+    user-select: none;
+}
+.kids-float-icon.kf-1 { top: 10%; right: 6%; }
+.kids-float-icon.kf-2 { top: 28%; right: 14%; }
+.kids-float-icon.kf-3 { bottom: 16%; right: 7%; }
+.kids-float-icon.kf-4 { top: 14%; right: 24%; }
+.kids-float-icon.kf-5 { bottom: 24%; right: 20%; }
+.kids-float-icon.kf-6 { top: 52%; right: 4%; }
+.kids-float-icon.kf-7 { bottom: 10%; left: 4%; opacity: 0.45; }
+.kids-float-icon.kf-8 { top: 42%; right: 28%; }
+
+.kids-hero-top-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.kids-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: #1f1f1c;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kids-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(236, 72, 153, 0.25);
+    color: #be185d;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.kids-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.kids-hero-title {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 5vw, 30px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    color: #1f1f1c;
+}
+
+.kids-hero-title .k-word.c-pink { color: #db2777; }
+.kids-hero-title .k-word.c-purple { color: #7c3aed; }
+.kids-hero-title .k-word.c-blue { color: #0284c7; }
+.kids-hero-title .k-word.c-yellow { color: #d97706; }
+.kids-hero-title .k-word.c-green { color: #16a34a; }
+
+.kids-hero-desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #57534e;
+    max-width: 640px;
+}
+
+.kids-perks-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.kids-perk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #292524;
+}
+
+.kids-subthemes-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #44403c;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kids-subthemes-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kids-theme-btn {
+    background: #ffffff;
+    border: 1.5px solid #e7e5e4;
+    color: #292524;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.kids-theme-btn.active {
+    background: #1f1f1c;
+    border-color: #1f1f1c;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}

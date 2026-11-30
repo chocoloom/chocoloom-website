@@ -5643,6 +5643,11 @@ function renderKidsCategoryHero() {
     if (!container) return;
 
     const currentSub = window.currentKidsSubtheme || 'all';
+    const allProds = typeof getAllProducts === 'function' ? getAllProducts() : [];
+    const totalCartoonCount = allProds.filter(p => {
+        const pc = (p.category || '').toLowerCase();
+        return pc.includes('cartoon') || pc.includes('kid');
+    }).length;
 
     container.innerHTML = `
         <div class="kids-category-hero-banner">
@@ -5694,7 +5699,7 @@ function renderKidsCategoryHero() {
                         <i class="fa-solid fa-masks-theater" style="color: #ec4899;"></i> Explore by Favorite Character:
                     </div>
                     <div class="kids-subthemes-pills" id="kidsSubthemePills">
-                        <button type="button" class="kids-theme-btn ${currentSub === 'all' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('all', this)">🎈 All Characters (38)</button>
+                        <button type="button" class="kids-theme-btn ${currentSub === 'all' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('all', this)">🎈 All Characters${totalCartoonCount > 0 ? ` (${totalCartoonCount})` : ''}</button>
                         <button type="button" class="kids-theme-btn ${currentSub === 'barbie-princess' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('barbie-princess', this)">💖 Barbie &amp; Princesses</button>
                         <button type="button" class="kids-theme-btn ${currentSub === 'superhero' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('superhero', this)">⚡ Superheroes &amp; Action</button>
                         <button type="button" class="kids-theme-btn ${currentSub === 'pokemon-anime' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('pokemon-anime', this)">⚡ Pokemon &amp; Anime</button>
@@ -5833,7 +5838,8 @@ window.updateCategoryViewState = function () {
         window.syncBottomDockVisibility();
     }
 
-    const isKids = Boolean(AppState.activeCategory && (AppState.activeCategory.toLowerCase() === 'cartoons' || AppState.activeCategory.toLowerCase() === 'kids'));
+    const catLower = (AppState.activeCategory || '').toLowerCase();
+    const isKids = Boolean(catLower && (catLower === 'cartoons' || catLower === 'kids' || catLower.includes('cartoon') || catLower.includes('kid')));
     const catalogHeaderText = document.querySelector('.catalog-header-text');
     const kidsHeroContainer = document.getElementById('kidsCategoryHeroContainer');
 
