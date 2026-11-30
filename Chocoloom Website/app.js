@@ -7659,7 +7659,6 @@ window.confirmAddCustomizedItem = function () {
 
     const dietaryToast = isEggless ? '🌱 Eggless' : '🥚 With Egg';
     showToast(`Added ${dish.name} (${dietaryToast} • ${selectedFlavour}, ${hasWeight ? weightOpt.weightTag : '1 Unit'}) to Cart!`, 'fa-solid fa-cake-candles', '#7c5cfc');
-    openCart();
 };
 
 // Cart Management Operations - Add to Cart triggers Customization or Direct Add
