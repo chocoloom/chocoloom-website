@@ -11574,10 +11574,6 @@ function ensureOrderSuccessModalElement() {
         modal.innerHTML = `
             <div class="tracking-card order-placed-celebration">
                 <div class="oc-map-stage" id="ocMapStage">
-                    <button type="button" class="oc-map-loc-pill" id="ocMapLocPill" onclick="window.focusOrderDeliveryPin && window.focusOrderDeliveryPin()" title="Center map on delivery location">
-                        <span class="oc-map-loc-dot"></span>
-                        <span class="oc-map-loc-text" id="ocMapLocText">Locating address...</span>
-                    </button>
                     <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Close">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -11705,15 +11701,6 @@ function ensureOrderSuccessModalElement() {
             realMapDiv.className = 'oc-real-map';
             realMapDiv.setAttribute('aria-hidden', 'true');
             stageEl.appendChild(realMapDiv);
-        }
-        if (!document.getElementById('ocMapLocPill')) {
-            const locPill = document.createElement('button');
-            locPill.type = 'button';
-            locPill.id = 'ocMapLocPill';
-            locPill.className = 'oc-map-loc-pill';
-            locPill.onclick = () => window.focusOrderDeliveryPin && window.focusOrderDeliveryPin();
-            locPill.innerHTML = '<span class="oc-map-loc-dot"></span><span class="oc-map-loc-text" id="ocMapLocText">Locating address...</span>';
-            stageEl.appendChild(locPill);
         }
     }
 
