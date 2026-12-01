@@ -531,9 +531,11 @@
         </a>
     </header>
 
-    <!-- Full-Screen Ad Hero (Step 1) -->
+    <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <img src="<?php echo get_template_directory_uri(); ?>/assets/hero-ad-150off.jpg" alt="Minimum ₹150 OFF on Chocoloom" class="login-fullscreen-ad-img">
+        <video class="login-fullscreen-ad-img" autoplay muted loop playsinline preload="auto" poster="<?php echo get_template_directory_uri(); ?>/assets/hero-ad-150off.jpg">
+            <source src="<?php echo get_template_directory_uri(); ?>/assets/login-hero.mp4" type="video/mp4">
+        </video>
         <div class="login-fullscreen-ad-fade"></div>
     </div>
 
