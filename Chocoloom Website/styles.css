@@ -1683,44 +1683,49 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
     }
 }
 
-/* ==================== SWIGGY-STYLE ORDER ADVANCE PREPARATION NOTICE PILL ==================== */
+/* ==================== FROSTED CREAM & ESPRESSO ORDER ADVANCE PREPARATION NOTICE PILL ==================== */
 .header-order-notice-pill {
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: #461707;
-    border-radius: 18px;
-    padding: 8px 14px;
+    gap: 10px;
+    background: rgba(255, 250, 244, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(70, 23, 7, 0.14);
+    border-radius: 9999px;
+    padding: 7px 14px 7px 9px;
     box-sizing: border-box;
     transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 6px 20px rgba(70, 23, 7, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     user-select: none;
 }
 
 .notice-pill-icon-wrap {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(70, 23, 7, 0.07);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .notice-pill-scooter-img {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    filter: drop-shadow(0 1px 3px rgba(70, 23, 7, 0.18));
 }
 
 .notice-pill-text {
     flex: 1;
     font-size: 13px;
-    font-weight: 600;
-    color: #fff7f2;
+    font-weight: 700;
+    color: #3b1609;
     line-height: 1.35;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.15px;
 }
 
 @media (min-width: 769px) {
@@ -1728,11 +1733,13 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
         display: inline-flex !important;
         align-items: center !important;
         gap: 8px !important;
-        background: #461707 !important;
+        background: rgba(255, 250, 244, 0.88) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
         border-radius: 9999px !important;
-        padding: 5px 14px 5px 8px !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        padding: 5px 14px 5px 7px !important;
+        box-shadow: 0 4px 14px rgba(70, 23, 7, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+        border: 1px solid rgba(70, 23, 7, 0.16) !important;
         margin: 0 !important;
         order: unset !important;
         width: auto !important;
@@ -1747,14 +1754,14 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
     }
 
     .header-order-notice-pill .notice-pill-scooter-img {
-        width: 24px !important;
-        height: 24px !important;
+        width: 20px !important;
+        height: 20px !important;
     }
 
     .header-order-notice-pill .notice-pill-text {
         font-size: 12px !important;
         font-weight: 700 !important;
-        color: #fff7f2 !important;
+        color: #3b1609 !important;
         white-space: nowrap !important;
         letter-spacing: -0.1px !important;
     }

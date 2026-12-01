@@ -61,6 +61,19 @@ if (!window.getAppUrl) {
         const queryAndHash = target.slice(cleanTarget.length + (target.indexOf(cleanTarget) > -1 ? target.indexOf(cleanTarget) : 0));
 
         if (!wpConfig.isWordPress) {
+            const isCapacitorNative = (typeof window !== 'undefined') && (
+                (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+                window.location.protocol === 'capacitor:' ||
+                document.documentElement.classList.contains('capacitor-native-app')
+            );
+            if (isCapacitorNative) {
+                if (cleanTarget === 'order.html' || cleanTarget === 'order' || cleanTarget === 'index.html' || cleanTarget === '') {
+                    const qh = queryAndHash ? (queryAndHash.startsWith('?') || queryAndHash.startsWith('#') ? queryAndHash : '?' + queryAndHash) : '';
+                    return `order.html${qh}`;
+                }
+                const cleanNoExt = cleanTarget.replace(/\.html$/, '');
+                return `${cleanNoExt}.html${queryAndHash}`;
+            }
             if (cleanTarget === 'order.html' || cleanTarget === 'order' || cleanTarget === 'index.html' || cleanTarget === '') {
                 const qh = queryAndHash ? (queryAndHash.startsWith('?') || queryAndHash.startsWith('#') ? queryAndHash : '?' + queryAndHash) : '';
                 return `./${qh}`.replace(/\.html/g, '');
