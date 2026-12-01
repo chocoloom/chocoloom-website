@@ -6832,29 +6832,18 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
         bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Native Android App bottom spacing using measured system navigation bar inset */
+    /* Native Android App bottom spacing to stay above 3-button system navigation */
     html.capacitor-native-app .chocoloom-bottom-dock,
     body.capacitor-native-app .chocoloom-bottom-dock {
-        bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     html.capacitor-native-app body,
     body.capacitor-native-app {
-        padding-bottom: calc(76px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* Hero Advertisement Showcase on Mobile - Full Bleed Under Notch */
-    body:not(.category-view-active):has(.hero-ad-section) .navbar,
-    body.has-hero-ad:not(.category-view-active) .navbar {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-    }
-
     .hero-ad-section,
     .hero-section {
         padding: 0 !important;
@@ -6864,7 +6853,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     body:has(.hero-ad-section) .hero-ad-section.full-bleed,
     body.has-hero-ad .hero-ad-section.full-bleed,
     .hero-ad-section.full-bleed {
-        margin-top: 0 !important;
+        margin-top: calc(-208px - env(safe-area-inset-top, 0px)) !important;
         padding-top: 0 !important;
     }
 
@@ -24601,9 +24590,10 @@ body.product-detail-page .pdp-floating-badges {
 
 @media (max-width: 768px) {
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
-        height: calc(108vw + env(safe-area-inset-top, 0px)) !important;
-        min-height: 410px !important;
-        max-height: 480px !important;
+        height: auto !important;
+        min-height: calc(100vw + 60px + env(safe-area-inset-top, 0px)) !important;
+        max-height: none !important;
+        align-self: stretch !important;
     }
 
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-bg-media {

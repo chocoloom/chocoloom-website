@@ -24590,9 +24590,10 @@ body.product-detail-page .pdp-floating-badges {
 
 @media (max-width: 768px) {
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
-        height: calc(108vw + env(safe-area-inset-top, 0px)) !important;
-        min-height: 410px !important;
-        max-height: 480px !important;
+        height: auto !important;
+        min-height: calc(100vw + 60px + env(safe-area-inset-top, 0px)) !important;
+        max-height: none !important;
+        align-self: stretch !important;
     }
 
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-bg-media {
