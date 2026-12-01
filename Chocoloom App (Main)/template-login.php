@@ -43,21 +43,32 @@
             width: 100%;
             background: transparent;
             border-bottom: none;
-            padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 0;
+            padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0;
             box-sizing: border-box;
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            position: relative;
-            z-index: 10;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .uber-header-strip a,
+        .uber-header-strip button {
+            pointer-events: auto;
         }
 
         .uber-header-back-btn {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: #f4f4f5;
-            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
             color: #111111;
             display: inline-flex;
             align-items: center;
@@ -65,28 +76,56 @@
             font-size: 15px;
             cursor: pointer;
             text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             transition: all 0.2s ease;
         }
 
         .uber-header-back-btn:hover {
-            background: #e4e4e7;
+            background: #ffffff;
             transform: translateX(-2px);
+        }
+
+        .login-fullscreen-ad-hero {
+            position: relative;
+            width: 100%;
+            height: 52dvh;
+            min-height: 300px;
+            max-height: 480px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #bce6f2;
+        }
+
+        .login-fullscreen-ad-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center bottom;
+            display: block;
+        }
+
+        .login-fullscreen-ad-fade {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 96px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 68%, #ffffff 100%);
+            pointer-events: none;
         }
 
         .login-hero-rings {
             position: relative;
             width: 100%;
-            flex: 1 0 210px;
-            min-height: 210px;
-            max-height: 330px;
-            display: flex;
+            height: 220px;
+            display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            margin-top: -12px;
-            margin-bottom: 0;
+            padding-top: calc(36px + env(safe-area-inset-top, 0px));
             pointer-events: none;
+            flex-shrink: 0;
         }
 
         .login-ring {
@@ -492,14 +531,17 @@
         </a>
     </header>
 
-    <!-- Concentric Brand Emblem Hero -->
-    <div class="login-hero-rings" aria-hidden="true">
+    <!-- Full-Screen Ad Hero (Step 1) -->
+    <div class="login-fullscreen-ad-hero" id="loginAdHero">
+        <img src="<?php echo get_template_directory_uri(); ?>/assets/hero-ad-150off.jpg" alt="Minimum ₹150 OFF on Chocoloom" class="login-fullscreen-ad-img">
+        <div class="login-fullscreen-ad-fade"></div>
+    </div>
+
+    <!-- Concentric Brand Emblem Hero (Step 2 & Sign Up) -->
+    <div class="login-hero-rings" id="loginRingsHero" aria-hidden="true">
         <div class="login-ring r1"></div>
         <div class="login-ring r2"></div>
         <div class="login-ring r3"></div>
-        <span class="login-float-chip c1">🍰 Fresh Daily</span>
-        <span class="login-float-chip c2">🎓 25% Student OFF</span>
-        <span class="login-float-chip c3">⚡ 30-Min Delivery</span>
         <div class="login-hero-emblem">
             <img src="<?php echo get_template_directory_uri(); ?>/assets/logo.png" alt="Chocoloom">
         </div>
@@ -508,8 +550,8 @@
     <!-- Centered Auth Card Container -->
     <main class="uber-auth-wrapper">
         <div class="uber-auth-card">
-            <!-- Mode Switcher Tabs (Login / Sign Up) -->
-            <div class="auth-mode-tabs" id="authModeTabs">
+            <!-- Mode Switcher Tabs (hidden on clean Step 1, visible on Sign Up) -->
+            <div class="auth-mode-tabs" id="authModeTabs" style="display: none;">
                 <button type="button" class="auth-mode-tab active" id="tabBtnLogin" onclick="openScreen('passcodeStepLogin')">Log In</button>
                 <button type="button" class="auth-mode-tab" id="tabBtnSignup" onclick="openScreen('passcodeStepOnboarding')">Sign Up</button>
             </div>
@@ -791,19 +833,24 @@
                 const tabLogin = document.getElementById('tabBtnLogin');
                 const tabSignup = document.getElementById('tabBtnSignup');
                 const tabsWrapper = document.getElementById('authModeTabs');
-                if (tabsWrapper) {
-                    if (mappedId === 'loggedInProfileScreen') {
-                        tabsWrapper.style.display = 'none';
-                    } else {
-                        tabsWrapper.style.display = 'flex';
-                        if (mappedId === 'passcodeStepLogin') {
-                            if (tabLogin) tabLogin.className = 'auth-mode-tab active';
-                            if (tabSignup) tabSignup.className = 'auth-mode-tab';
-                        } else if (mappedId === 'passcodeStepOnboarding') {
-                            if (tabSignup) tabSignup.className = 'auth-mode-tab active';
-                            if (tabLogin) tabLogin.className = 'auth-mode-tab';
-                        }
-                    }
+                const adHero = document.getElementById('loginAdHero');
+                const ringsHero = document.getElementById('loginRingsHero');
+                if (mappedId === 'passcodeStepLogin') {
+                    if (tabsWrapper) tabsWrapper.style.display = 'none';
+                    if (adHero) adHero.style.display = 'block';
+                    if (ringsHero) ringsHero.style.display = 'none';
+                    const phoneStep = document.getElementById('loginPhoneStep');
+                    const passStep = document.getElementById('loginPasscodeStep');
+                    if (phoneStep) phoneStep.style.display = 'block';
+                    if (passStep) passStep.style.display = 'none';
+                } else if (mappedId === 'passcodeStepOnboarding') {
+                    if (tabsWrapper) tabsWrapper.style.display = 'flex';
+                    if (adHero) adHero.style.display = 'none';
+                    if (ringsHero) ringsHero.style.display = 'flex';
+                    if (tabSignup) tabSignup.className = 'auth-mode-tab active';
+                    if (tabLogin) tabLogin.className = 'auth-mode-tab';
+                } else {
+                    if (tabsWrapper) tabsWrapper.style.display = 'none';
                 }
 
                 // Focus first input
