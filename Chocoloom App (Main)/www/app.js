@@ -10764,11 +10764,6 @@ window.updateStoreOperatingStatusUI = function () {
                             </div>
                         </div>
                     </div>
-                    <div class="store-banner-right" style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" class="store-banner-action-btn" onclick="showStoreClosedModal()" style="background: #1f1f1c; color: #ffffff; border: none; padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                            <i class="fa-regular fa-clock"></i> Store Hours
-                        </button>
-                    </div>
                 </div>
             `;
         } else {

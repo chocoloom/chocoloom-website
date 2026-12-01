@@ -6846,6 +6846,15 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     }
 
     /* Hero Advertisement Showcase on Mobile - Full Bleed Under Notch */
+    body:not(.category-view-active):has(.hero-ad-section) .navbar,
+    body.has-hero-ad:not(.category-view-active) .navbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+    }
+
     .hero-ad-section,
     .hero-section {
         padding: 0 !important;
@@ -6855,7 +6864,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     body:has(.hero-ad-section) .hero-ad-section.full-bleed,
     body.has-hero-ad .hero-ad-section.full-bleed,
     .hero-ad-section.full-bleed {
-        margin-top: calc(-208px - env(safe-area-inset-top, 0px)) !important;
+        margin-top: 0 !important;
         padding-top: 0 !important;
     }
 
