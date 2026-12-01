@@ -1298,10 +1298,10 @@ body.has-hero-ad .hero-ad-section.full-bleed .hero-ad-slide {
 }
 
 .header-status-title {
-    font-size: 19px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 900;
     color: #0f172a;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     line-height: 1.15;
     text-shadow: none;
     white-space: nowrap;
@@ -6731,9 +6731,9 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     }
 
     .header-status-title {
-        font-size: 17px !important;
-        font-weight: 800 !important;
-        letter-spacing: -0.3px !important;
+        font-size: 20px !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.4px !important;
         line-height: 1.15 !important;
     }
 
