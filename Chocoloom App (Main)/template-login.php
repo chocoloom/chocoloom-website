@@ -541,7 +541,7 @@
 
     <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <video id="loginHeroVideo" class="login-fullscreen-ad-img" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback>
+        <video id="loginHeroVideo" class="login-fullscreen-ad-img" src="<?php echo get_template_directory_uri(); ?>/assets/login-hero.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback>
             <source src="<?php echo get_template_directory_uri(); ?>/assets/login-hero.mp4" type="video/mp4">
         </video>
         <div class="login-fullscreen-ad-fade"></div>
@@ -966,16 +966,29 @@
         document.addEventListener('DOMContentLoaded', () => {
             const heroVid = document.getElementById('loginHeroVideo');
             if (heroVid) {
-                heroVid.muted = true;
-                heroVid.defaultMuted = true;
-                heroVid.playsInline = true;
                 const tryPlay = () => {
+                    heroVid.muted = true;
+                    heroVid.defaultMuted = true;
+                    heroVid.playsInline = true;
+                    heroVid.setAttribute('muted', '');
+                    heroVid.setAttribute('playsinline', '');
+                    heroVid.setAttribute('webkit-playsinline', '');
+                    if (!heroVid.paused) return;
                     const p = heroVid.play();
                     if (p && typeof p.catch === 'function') p.catch(() => {});
                 };
                 tryPlay();
-                heroVid.addEventListener('canplay', tryPlay, { once: true });
+                ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(evt => {
+                    heroVid.addEventListener(evt, tryPlay, { once: true });
+                });
+                window.addEventListener('pageshow', tryPlay);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) tryPlay();
+                });
+                setTimeout(tryPlay, 150);
+                setTimeout(tryPlay, 500);
                 document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+                document.addEventListener('click', tryPlay, { once: true, passive: true });
             }
             const target = getRedirectTarget();
             const backBtn = document.getElementById('loginBackBtn');

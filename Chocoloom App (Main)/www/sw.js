@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.0.94';
+const CACHE_NAME = 'chocoloom-cache-v1.0.95';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -66,6 +66,11 @@ self.addEventListener('fetch', (event) => {
         url.pathname.includes('/api/') ||
         url.hostname.includes('supabase.co') ||
         url.hostname.includes('neon.tech')) {
+        return;
+    }
+
+    // Bypass Range requests and video files so browser streaming/autoplay works natively (206 Partial Content)
+    if (request.headers.has('range') || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url.pathname)) {
         return;
     }
 
