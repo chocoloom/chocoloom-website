@@ -87,9 +87,9 @@
         .login-fullscreen-ad-hero {
             position: relative;
             width: 100%;
-            height: 52dvh;
-            min-height: 300px;
-            max-height: 480px;
+            height: 55dvh;
+            min-height: 310px;
+            max-height: 520px;
             overflow: hidden;
             flex-shrink: 0;
             background: #bce6f2;
@@ -259,8 +259,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding: 4px 20px 40px;
+            justify-content: flex-end;
+            padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px));
             box-sizing: border-box;
             width: 100%;
         }
