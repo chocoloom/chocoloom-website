@@ -28,33 +28,36 @@
         body.uber-login-page {
             background: #ffffff;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: #0f172a;
+            color: #111111;
+            overflow-x: hidden;
         }
 
         .uber-header-strip {
             width: 100%;
-            background: #ffffff;
-            border-bottom: 1px solid #f1f5f9;
-            padding: 16px 36px;
+            background: transparent;
+            border-bottom: none;
+            padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 0;
             box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 14px;
+            position: relative;
+            z-index: 10;
         }
 
         .uber-header-back-btn {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: #f1f5f9;
+            background: #f4f4f5;
             border: none;
-            color: #0f172a;
+            color: #111111;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -65,77 +68,119 @@
         }
 
         .uber-header-back-btn:hover {
-            background: #e2e8f0;
+            background: #e4e4e7;
             transform: translateX(-2px);
         }
 
-        .uber-header-brand-logo {
-            height: 36px;
-            width: auto;
+        .login-hero-rings {
+            position: relative;
+            width: 100%;
+            height: 175px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: -24px;
+            margin-bottom: 4px;
+            pointer-events: none;
+        }
+
+        .login-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.055);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .login-ring.r1 { width: 130px; height: 130px; }
+        .login-ring.r2 { width: 210px; height: 210px; }
+        .login-ring.r3 { width: 295px; height: 295px; }
+
+        .login-hero-emblem {
+            position: relative;
+            z-index: 2;
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            background: #111111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+        }
+
+        .login-hero-emblem img {
+            width: 42px;
+            height: 42px;
             object-fit: contain;
+            filter: brightness(0) invert(1);
         }
 
         .uber-auth-wrapper {
             flex: 1;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 28px 20px 48px;
+            justify-content: flex-start;
+            padding: 4px 20px 40px;
             box-sizing: border-box;
             width: 100%;
         }
 
         .uber-auth-card {
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
             background: #ffffff;
             border-radius: 24px;
-            padding: 34px 32px 30px;
-            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            padding: 16px 24px 28px;
+            box-shadow: none;
             box-sizing: border-box;
             position: relative;
         }
 
         .auth-mode-tabs {
             display: flex;
-            background: #f1f5f9;
+            background: #f4f4f5;
             padding: 4px;
-            border-radius: 12px;
+            border-radius: 999px;
             margin-bottom: 22px;
             gap: 4px;
         }
 
         .auth-mode-tab {
             flex: 1;
-            padding: 9px 12px;
+            padding: 10px 14px;
             border: none;
             background: transparent;
-            color: #64748b;
+            color: #71717a;
             font-weight: 700;
             font-size: 13.5px;
-            border-radius: 9px;
+            border-radius: 999px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .auth-mode-tab.active {
-            background: #0f172a;
+            background: #000000;
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
 
         .uber-title {
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -0.4px;
-            margin: 0 0 8px;
-            line-height: 1.25;
+            color: #111111;
+            letter-spacing: -0.5px;
+            margin: 0 0 6px;
+            line-height: 1.2;
         }
 
         .uber-sub {
-            font-size: 14.5px;
-            color: #64748b;
+            font-size: 14px;
+            color: #71717a;
             line-height: 1.45;
             margin: 0 0 22px;
         }
@@ -143,9 +188,9 @@
         .uber-phone-box {
             display: flex;
             align-items: center;
-            background: #ffffff;
-            border: 2px solid #8b5cf6;
-            border-radius: 14px;
+            background: #fafafa;
+            border: 1.5px solid #e4e4e7;
+            border-radius: 16px;
             padding: 0 16px;
             height: 56px;
             transition: all 0.2s ease;
@@ -154,8 +199,9 @@
         }
 
         .uber-phone-box:focus-within {
-            border-color: #7c5cfc;
-            box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.16);
+            background: #ffffff;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
         }
 
         .uber-country-code {
@@ -211,7 +257,7 @@
         .passcode-forgot-link {
             font-size: 12px;
             font-weight: 700;
-            color: #7c5cfc;
+            color: #111111;
             text-decoration: none;
             display: flex;
             align-items: center;
@@ -231,22 +277,23 @@
 
         .uber-otp-box {
             flex: 1;
-            height: 58px;
-            border-radius: 14px;
-            border: 1.5px solid #cbd5e1;
-            background: #ffffff;
-            font-size: 24px;
+            height: 56px;
+            border-radius: 16px;
+            border: 1.5px solid #e4e4e7;
+            background: #fafafa;
+            font-size: 22px;
             font-weight: 800;
             text-align: center;
-            color: #0f172a;
+            color: #111111;
             outline: none;
             transition: all 0.2s ease;
             box-sizing: border-box;
         }
 
         .uber-otp-box:focus {
-            border-color: #7c5cfc;
-            box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.18);
+            background: #ffffff;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
         }
 
         .passcode-meta-row {
@@ -277,9 +324,9 @@
 
         .uber-primary-btn {
             width: 100%;
-            height: 52px;
-            border-radius: 14px;
-            background: #0f172a;
+            height: 54px;
+            border-radius: 999px;
+            background: #000000;
             color: #ffffff;
             font-size: 15px;
             font-weight: 700;
@@ -290,18 +337,18 @@
             justify-content: center;
             gap: 8px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
         }
 
         .uber-primary-btn:hover {
-            background: #1e293b;
+            background: #18181b;
             transform: translateY(-1px);
         }
 
         .create-acc-link-btn {
             background: none;
             border: none;
-            color: #7c5cfc;
+            color: #111111;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
@@ -350,10 +397,17 @@
             title="Back to Store">
             <i class="fa-solid fa-arrow-left"></i>
         </a>
-        <a href="./" style="display: flex; align-items: center; text-decoration: none;">
-            <img src="assets/logo.png" alt="Chocoloom Logo" class="uber-header-brand-logo">
-        </a>
     </header>
+
+    <!-- Concentric Brand Emblem Hero -->
+    <div class="login-hero-rings" aria-hidden="true">
+        <div class="login-ring r1"></div>
+        <div class="login-ring r2"></div>
+        <div class="login-ring r3"></div>
+        <div class="login-hero-emblem">
+            <img src="assets/logo.png" alt="Chocoloom">
+        </div>
+    </div>
 
     <!-- Centered Auth Card Container -->
     <main class="uber-auth-wrapper">
