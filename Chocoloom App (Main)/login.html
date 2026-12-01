@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#7c5cfc">
@@ -87,19 +88,20 @@
         .login-fullscreen-ad-hero {
             position: relative;
             width: 100%;
-            height: 52dvh;
-            min-height: 300px;
-            max-height: 480px;
+            height: 48dvh;
+            min-height: 280px;
+            max-height: 460px;
+            margin-top: calc(52px + env(safe-area-inset-top, 0px));
             overflow: hidden;
             flex-shrink: 0;
-            background: #bce6f2;
+            background: #ffffff;
         }
 
         .login-fullscreen-ad-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center bottom;
+            object-position: center center;
             display: block;
         }
 
@@ -136,9 +138,20 @@
             transform: translate(-50%, -50%);
         }
 
-        .login-ring.r1 { width: 140px; height: 140px; }
-        .login-ring.r2 { width: 230px; height: 230px; }
-        .login-ring.r3 { width: 325px; height: 325px; }
+        .login-ring.r1 {
+            width: 140px;
+            height: 140px;
+        }
+
+        .login-ring.r2 {
+            width: 230px;
+            height: 230px;
+        }
+
+        .login-ring.r3 {
+            width: 325px;
+            height: 325px;
+        }
 
         .login-float-chip {
             position: absolute;
@@ -156,9 +169,20 @@
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
         }
 
-        .login-float-chip.c1 { top: 22%; left: 10%; }
-        .login-float-chip.c2 { top: 28%; right: 8%; }
-        .login-float-chip.c3 { bottom: 18%; right: 14%; }
+        .login-float-chip.c1 {
+            top: 22%;
+            left: 10%;
+        }
+
+        .login-float-chip.c2 {
+            top: 28%;
+            right: 8%;
+        }
+
+        .login-float-chip.c3 {
+            bottom: 18%;
+            right: 14%;
+        }
 
         .login-step-footer {
             display: flex;
@@ -259,8 +283,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding: 4px 20px 40px;
+            justify-content: flex-end;
+            padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px));
             box-sizing: border-box;
             width: 100%;
         }
@@ -534,9 +558,11 @@
         </a>
     </header>
 
-    <!-- Full-Screen Ad Hero (Step 1) -->
+    <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <img src="assets/hero-ad-150off.jpg" alt="Minimum ₹150 OFF on Chocoloom" class="login-fullscreen-ad-img">
+        <video class="login-fullscreen-ad-img" autoplay muted loop playsinline preload="auto" poster="assets/hero-ad-150off.jpg">
+            <source src="assets/login-hero.mp4" type="video/mp4">
+        </video>
         <div class="login-fullscreen-ad-fade"></div>
     </div>
 
@@ -629,8 +655,8 @@
                                 <i class="fa-solid fa-chevron-down"
                                     style="font-size: 10px; color: #9ca3af; margin-left: 2px;"></i>
                             </div>
-                            <input type="tel" id="passcodePhoneNumber" class="uber-phone-input" placeholder="98765 43210"
-                                maxlength="10" required autocomplete="tel" autofocus
+                            <input type="tel" id="passcodePhoneNumber" class="uber-phone-input"
+                                placeholder="98765 43210" maxlength="10" required autocomplete="tel" autofocus
                                 onkeydown="if(event.key==='Enter'){event.preventDefault();advanceLoginToPasscodeStep();}">
                         </div>
 
@@ -641,7 +667,8 @@
                             </div>
                             <div class="login-circle-cta">
                                 <span class="login-circle-cta-label" onclick="advanceLoginToPasscodeStep()">Next</span>
-                                <button type="button" class="login-circle-arrow-btn" onclick="advanceLoginToPasscodeStep()" aria-label="Next">
+                                <button type="button" class="login-circle-arrow-btn"
+                                    onclick="advanceLoginToPasscodeStep()" aria-label="Next">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             </div>
@@ -695,8 +722,10 @@
                                 <span class="login-dot active"></span>
                             </div>
                             <div class="login-circle-cta">
-                                <span class="login-circle-cta-label" onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Sign In</span>
-                                <button type="submit" class="login-circle-arrow-btn" id="passcodeLoginSubmitBtn" aria-label="Sign In">
+                                <span class="login-circle-cta-label"
+                                    onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Sign In</span>
+                                <button type="submit" class="login-circle-arrow-btn" id="passcodeLoginSubmitBtn"
+                                    aria-label="Sign In">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             </div>

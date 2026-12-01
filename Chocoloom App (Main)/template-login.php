@@ -88,19 +88,20 @@
         .login-fullscreen-ad-hero {
             position: relative;
             width: 100%;
-            height: 55dvh;
-            min-height: 310px;
-            max-height: 520px;
+            height: 48dvh;
+            min-height: 280px;
+            max-height: 460px;
+            margin-top: calc(52px + env(safe-area-inset-top, 0px));
             overflow: hidden;
             flex-shrink: 0;
-            background: #bce6f2;
+            background: #ffffff;
         }
 
         .login-fullscreen-ad-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center bottom;
+            object-position: center center;
             display: block;
         }
 
