@@ -692,8 +692,7 @@
 
                 <!-- Terms Footer -->
                 <p class="uber-terms">
-                    By continuing, you agree to Chocoloom's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.<br>
-                    SRKR Engineering College students automatically receive a flat 25% campus discount!
+                    By continuing, you agree to Chocoloom's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
                 </p>
             </div>
 
