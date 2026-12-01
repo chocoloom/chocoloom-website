@@ -24611,3 +24611,9 @@ body.product-detail-page .pdp-floating-badges {
         object-position: center bottom !important;
     }
 }
+
+#userOrdersModalBackdrop .oc-address-row,
+#userOrdersModalBackdrop .oc-item-row {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+}
