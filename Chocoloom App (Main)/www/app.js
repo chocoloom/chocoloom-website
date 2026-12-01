@@ -11526,9 +11526,9 @@ function ensureOrderSuccessStylesLoaded() {
         .oc-map-stage.is-delivered .oc-real-map,.oc-map-stage.is-delivered .oc-map-svg,.oc-map-stage.is-delivered .oc-map-loc-pill,.oc-map-stage.is-delivered .oc-map-fade-bottom{display:none!important}
         .oc-delivered-hero{display:none;width:100%;max-width:440px;margin:0 auto}
         .oc-map-stage.is-delivered .oc-delivered-hero{display:flex;align-items:center;justify-content:center;height:100%}
-        .oc-delivered-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%}
+        .oc-delivered-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%}
         .oc-delivered-hero-img{width:clamp(132px,38vw,175px);height:auto;max-height:210px;object-fit:contain;flex-shrink:0;mix-blend-mode:multiply}
-        .oc-delivered-hero-text{flex:1;text-align:left;display:flex;flex-direction:column;justify-content:center}
+        .oc-delivered-hero-text{flex:1;text-align:left;padding-left:10px;display:flex;flex-direction:column;justify-content:center}
         .oc-delivered-hero-title{font-size:clamp(22px,5.8vw,30px);font-weight:900;line-height:1.1;letter-spacing:-.5px;color:#7c7b73;text-transform:uppercase}
         .oc-map-svg{position:relative;z-index:1;width:100%;height:100%;max-width:520px;margin:0 auto;display:block;transition:opacity .35s ease}
         .oc-map-stage.has-real-map .oc-map-svg{opacity:0;pointer-events:none}
@@ -11738,7 +11738,7 @@ function ensureOrderSuccessModalElement() {
                 <div class="oc-delivered-hero-inner">
                     <img src="assets/delivery-completed.png" alt="Order Delivered" class="oc-delivered-hero-img">
                     <div class="oc-delivered-hero-text">
-                        <span class="oc-delivered-hero-title">ORDER DELIVERED</span>
+                        <span class="oc-delivered-hero-title">ORDER DELIVERED!!</span>
                     </div>
                 </div>
             `;
