@@ -10737,7 +10737,7 @@ html.category-view-active .category-back-nav-btn {
     height: 100dvh;
     padding: 0;
     margin: 0;
-    background: #f6f6f0 !important;
+    background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     align-items: stretch;
@@ -10746,7 +10746,7 @@ html.category-view-active .category-back-nav-btn {
 }
 
 #userOrdersModalBackdrop .orders-modal-card {
-    background: #f6f6f0 !important;
+    background: #ffffff !important;
     color: #1f1f1c !important;
     border: none !important;
     border-radius: 0 !important;
@@ -10765,7 +10765,7 @@ html.category-view-active .category-back-nav-btn {
 }
 
 #userOrdersModalBackdrop .orders-modal-header {
-    background: rgba(246, 246, 240, 0.94) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid #e5e2d8 !important;
@@ -10850,7 +10850,7 @@ html.category-view-active .category-back-nav-btn {
 }
 
 #userOrdersModalBackdrop .orders-list-body {
-    background: #f6f6f0 !important;
+    background: #ffffff !important;
     padding: 16px max(16px, calc((100% - 520px) / 2)) calc(126px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -10870,12 +10870,12 @@ html.category-view-active .category-back-nav-btn {
         max-height: 100dvh !important;
         border-radius: 0 !important;
         border: none !important;
-        background: #f6f6f0 !important;
+        background: #ffffff !important;
     }
 
     #userOrdersModalBackdrop .orders-list-body {
         padding: 14px 14px calc(130px + env(safe-area-inset-bottom, 0px));
-        background: #f6f6f0 !important;
+        background: #ffffff !important;
     }
 }
 
