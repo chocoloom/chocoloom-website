@@ -103,6 +103,13 @@
             object-fit: cover;
             object-position: center top;
             display: block;
+            pointer-events: none;
+        }
+
+        .login-fullscreen-ad-img::-webkit-media-controls,
+        .login-fullscreen-ad-img::-webkit-media-controls-start-playback-button {
+            display: none !important;
+            -webkit-appearance: none;
         }
 
         .login-fullscreen-ad-fade {
@@ -534,7 +541,7 @@
 
     <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <video class="login-fullscreen-ad-img" autoplay muted loop playsinline preload="auto" poster="<?php echo get_template_directory_uri(); ?>/assets/hero-ad-150off.jpg">
+        <video id="loginHeroVideo" class="login-fullscreen-ad-img" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback>
             <source src="<?php echo get_template_directory_uri(); ?>/assets/login-hero.mp4" type="video/mp4">
         </video>
         <div class="login-fullscreen-ad-fade"></div>
@@ -957,6 +964,19 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const heroVid = document.getElementById('loginHeroVideo');
+            if (heroVid) {
+                heroVid.muted = true;
+                heroVid.defaultMuted = true;
+                heroVid.playsInline = true;
+                const tryPlay = () => {
+                    const p = heroVid.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                };
+                tryPlay();
+                heroVid.addEventListener('canplay', tryPlay, { once: true });
+                document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+            }
             const target = getRedirectTarget();
             const backBtn = document.getElementById('loginBackBtn');
             if (backBtn) {
