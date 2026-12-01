@@ -14534,14 +14534,14 @@ function updateAuthUI() {
     // Count user's orders (strictly scoped to logged-in user or device session)
     let userOrderCount = 0;
     try {
-        const hist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]');
-        const live = JSON.parse(localStorage.getItem('chocoloom_orders') || '[]');
-        const allOrders = cleanDuplicateOrders([...hist, ...live]);
         if (AppState.currentUser) {
+            const hist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]');
+            const live = JSON.parse(localStorage.getItem('chocoloom_orders') || '[]');
+            const allOrders = cleanDuplicateOrders([...hist, ...live]);
             const matches = allOrders.filter(o => isOrderBelongingToUser(o, AppState.currentUser));
             userOrderCount = matches.length;
         } else {
-            userOrderCount = allOrders.length;
+            userOrderCount = 0;
         }
     } catch (e) {
         userOrderCount = 0;
@@ -16577,25 +16577,18 @@ window.openOrdersModal = async function () {
     }
 
     if (!currentUser) {
-        if (localOrders.length > 0) {
-            localOrders.sort((a, b) => new Date(b.created_at || b.date || 0) - new Date(a.created_at || a.date || 0));
-            if (countBadge) countBadge.textContent = `${localOrders.length} Order${localOrders.length === 1 ? '' : 's'}`;
-            if (ordersBadge) ordersBadge.textContent = localOrders.length;
-            window.renderUserOrdersList(localOrders, true);
-        } else {
-            listBody.innerHTML = `
-                <div class="zomato-empty-state">
-                    <div class="empty-icon"><i class="fa-solid fa-lock" style="font-size: 24px;"></i></div>
-                    <h4>Sign in to view orders</h4>
-                    <p>Please log in with your phone number to track live orders and view your delivery receipts.</p>
-                    <button type="button" onclick="closeOrdersModal(); openAuthModal('passcode');" class="zomato-empty-explore-btn">
-                        Sign In
-                    </button>
-                </div>
-            `;
-            if (countBadge) countBadge.textContent = '0 Orders';
-            if (ordersBadge) ordersBadge.textContent = 0;
-        }
+        listBody.innerHTML = `
+            <div class="zomato-empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-lock" style="font-size: 24px;"></i></div>
+                <h4>Sign in to view orders</h4>
+                <p>Please log in with your phone number to track live orders and view your delivery receipts.</p>
+                <button type="button" onclick="closeOrdersModal(); openAuthModal('passcode');" class="zomato-empty-explore-btn">
+                    Sign In
+                </button>
+            </div>
+        `;
+        if (countBadge) countBadge.textContent = '0 Orders';
+        if (ordersBadge) ordersBadge.textContent = 0;
         return;
     }
 
