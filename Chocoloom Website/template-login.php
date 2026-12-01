@@ -76,14 +76,16 @@
         .login-hero-rings {
             position: relative;
             width: 100%;
-            height: 175px;
+            flex: 1 0 210px;
+            min-height: 210px;
+            max-height: 330px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            margin-top: -24px;
-            margin-bottom: 4px;
+            margin-top: -12px;
+            margin-bottom: 0;
             pointer-events: none;
         }
 
@@ -96,9 +98,103 @@
             transform: translate(-50%, -50%);
         }
 
-        .login-ring.r1 { width: 130px; height: 130px; }
-        .login-ring.r2 { width: 210px; height: 210px; }
-        .login-ring.r3 { width: 295px; height: 295px; }
+        .login-ring.r1 { width: 140px; height: 140px; }
+        .login-ring.r2 { width: 230px; height: 230px; }
+        .login-ring.r3 { width: 325px; height: 325px; }
+
+        .login-float-chip {
+            position: absolute;
+            z-index: 3;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #e4e4e7;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #111111;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .login-float-chip.c1 { top: 22%; left: 10%; }
+        .login-float-chip.c2 { top: 28%; right: 8%; }
+        .login-float-chip.c3 { bottom: 18%; right: 14%; }
+
+        .login-step-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 18px;
+        }
+
+        .login-step-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .login-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #d4d4d8;
+            transition: all 0.25s ease;
+        }
+
+        .login-dot.active {
+            width: 22px;
+            background: #111111;
+        }
+
+        .login-circle-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .login-circle-cta-label {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #111111;
+            cursor: pointer;
+        }
+
+        .login-circle-arrow-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .login-circle-arrow-btn:active {
+            transform: scale(0.95);
+        }
+
+        .login-phone-chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #f4f4f5;
+            border: 1px solid #e4e4e7;
+            color: #111111;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 14px;
+        }
 
         .login-hero-emblem {
             position: relative;
@@ -401,6 +497,9 @@
         <div class="login-ring r1"></div>
         <div class="login-ring r2"></div>
         <div class="login-ring r3"></div>
+        <span class="login-float-chip c1">🍰 Fresh Daily</span>
+        <span class="login-float-chip c2">🎓 25% Student OFF</span>
+        <span class="login-float-chip c3">⚡ 30-Min Delivery</span>
         <div class="login-hero-emblem">
             <img src="<?php echo get_template_directory_uri(); ?>/assets/logo.png" alt="Chocoloom">
         </div>
@@ -461,55 +560,85 @@
                 </button>
             </div>
 
-            <!-- ==================== SCREEN 1: PASSCODE LOGIN ==================== -->
+            <!-- ==================== SCREEN 1: PASSCODE LOGIN (2-STEP) ==================== -->
             <div id="passcodeStepLogin" class="uber-screen-section">
-                <h1 class="uber-title" id="loginCardTitle">Login with Passcode</h1>
-                <p class="uber-sub" id="loginCardSub">Enter your mobile number and 4-digit passcode to sign in</p>
-
                 <form onsubmit="handlePasscodeLoginSubmit(event)" id="passcodeLoginForm">
-                    <!-- Mobile Number Box -->
-                    <div class="uber-phone-box">
-                        <div class="uber-country-code">
-                            <span class="flag">🇮🇳</span>
-                            <span>+91</span>
-                            <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #9ca3af; margin-left: 2px;"></i>
+                    <!-- Sub-step 1: Phone Number -->
+                    <div id="loginPhoneStep">
+                        <h1 class="uber-title" id="loginCardTitle">Welcome to Chocoloom</h1>
+                        <p class="uber-sub" id="loginCardSub">Enter your mobile number to get started</p>
+
+                        <div class="uber-phone-box">
+                            <div class="uber-country-code">
+                                <span class="flag">🇮🇳</span>
+                                <span>+91</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #9ca3af; margin-left: 2px;"></i>
+                            </div>
+                            <input type="tel" id="passcodePhoneNumber" class="uber-phone-input" placeholder="98765 43210" maxlength="10" required autocomplete="tel" autofocus onkeydown="if(event.key==='Enter'){event.preventDefault();advanceLoginToPasscodeStep();}">
                         </div>
-                        <input type="tel" id="passcodePhoneNumber" class="uber-phone-input" placeholder="98765 43210" maxlength="10" required autocomplete="tel" autofocus>
+
+                        <div class="login-step-footer">
+                            <div class="login-step-dots" aria-hidden="true">
+                                <span class="login-dot active"></span>
+                                <span class="login-dot"></span>
+                            </div>
+                            <div class="login-circle-cta">
+                                <span class="login-circle-cta-label" onclick="advanceLoginToPasscodeStep()">Next</span>
+                                <button type="button" class="login-circle-arrow-btn" onclick="advanceLoginToPasscodeStep()" aria-label="Next">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- 4-Digit Passcode Header & Helper -->
-                    <div class="passcode-header-row">
-                        <label class="passcode-label">
-                            <i class="fa-solid fa-shield-halved" style="color: #7c5cfc;"></i>
-                            <span>4-Digit Passcode *</span>
-                        </label>
-                        <a href="https://wa.link/gejgjd" target="_blank" rel="noopener noreferrer" class="passcode-forgot-link">
-                            <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 13px;"></i>
-                            <span>Forgot Passcode?</span>
-                        </a>
-                    </div>
-
-                    <!-- 4 Tactile Passcode Digits Box -->
-                    <div class="uber-otp-row">
-                        <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD1" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                        <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD2" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                        <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD3" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                        <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD4" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                    </div>
-
-                    <!-- Mask Toggle & Security Note -->
-                    <div class="passcode-meta-row">
-                        <span class="passcode-meta-hint">Enter your 4-digit security PIN</span>
-                        <button type="button" onclick="togglePasscodeMask()" class="passcode-mask-btn" id="passcodeMaskToggleBtn">
-                            <i class="fa-regular fa-eye"></i> <span>Show Passcode</span>
+                    <!-- Sub-step 2: 4-Digit Passcode & Forgot Passcode -->
+                    <div id="loginPasscodeStep" style="display: none;">
+                        <button type="button" class="login-phone-chip-btn" onclick="backToLoginPhoneSubstep()">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span id="loginEnteredPhonePreview">+91 98765 43210</span>
                         </button>
-                    </div>
 
-                    <!-- Primary Continue Button -->
-                    <button type="submit" class="uber-primary-btn" id="passcodeLoginSubmitBtn">
-                        <span>Log In with Passcode</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
+                        <h1 class="uber-title">Enter your passcode</h1>
+                        <p class="uber-sub">Enter your 4-digit security PIN to sign in</p>
+
+                        <div class="passcode-header-row">
+                            <label class="passcode-label">
+                                <i class="fa-solid fa-shield-halved" style="color: #111111;"></i>
+                                <span>4-Digit Passcode *</span>
+                            </label>
+                            <a href="https://wa.link/gejgjd" target="_blank" rel="noopener noreferrer" class="passcode-forgot-link">
+                                <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 13px;"></i>
+                                <span>Forgot Passcode?</span>
+                            </a>
+                        </div>
+
+                        <div class="uber-otp-row">
+                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD1" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD2" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD3" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD4" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                        </div>
+
+                        <div class="passcode-meta-row">
+                            <span class="passcode-meta-hint">4-digit security PIN</span>
+                            <button type="button" onclick="togglePasscodeMask()" class="passcode-mask-btn" id="passcodeMaskToggleBtn">
+                                <i class="fa-regular fa-eye"></i> <span>Show Passcode</span>
+                            </button>
+                        </div>
+
+                        <div class="login-step-footer">
+                            <div class="login-step-dots" aria-hidden="true">
+                                <span class="login-dot"></span>
+                                <span class="login-dot active"></span>
+                            </div>
+                            <div class="login-circle-cta">
+                                <span class="login-circle-cta-label" onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Sign In</span>
+                                <button type="submit" class="login-circle-arrow-btn" id="passcodeLoginSubmitBtn" aria-label="Sign In">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </form>
 
                 <!-- Create Account Link -->
@@ -688,6 +817,35 @@
         // Back to Login Step Helper
         window.backToPhoneStep = function() {
             openScreen('passcodeStepLogin');
+        };
+
+        window.advanceLoginToPasscodeStep = function() {
+            const phoneInput = document.getElementById('passcodePhoneNumber');
+            const digits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+            if (digits.length !== 10) {
+                if (phoneInput) phoneInput.focus();
+                if (typeof showToast === 'function') {
+                    showToast('Please enter a valid 10-digit mobile number', 'fa-solid fa-circle-exclamation', '#ef4444');
+                }
+                return;
+            }
+            const preview = document.getElementById('loginEnteredPhonePreview');
+            if (preview) preview.textContent = `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+            const phoneStep = document.getElementById('loginPhoneStep');
+            const passStep = document.getElementById('loginPasscodeStep');
+            if (phoneStep) phoneStep.style.display = 'none';
+            if (passStep) passStep.style.display = 'block';
+            const d1 = document.getElementById('passD1');
+            if (d1) setTimeout(() => d1.focus(), 60);
+        };
+
+        window.backToLoginPhoneSubstep = function() {
+            const phoneStep = document.getElementById('loginPhoneStep');
+            const passStep = document.getElementById('loginPasscodeStep');
+            if (passStep) passStep.style.display = 'none';
+            if (phoneStep) phoneStep.style.display = 'block';
+            const phoneInput = document.getElementById('passcodePhoneNumber');
+            if (phoneInput) setTimeout(() => phoneInput.focus(), 60);
         };
 
         // Redirect Target Management
