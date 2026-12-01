@@ -10726,7 +10726,19 @@ window.updateStoreOperatingStatusUI = function () {
     }
 
     // 2. Update Top Banner Strip (Ensuring it never sits between navbar and hero-ad-section)
+    const isLoginPage = Boolean(
+        document.getElementById('loginAdHero') ||
+        document.getElementById('passcodeStepLogin') ||
+        /\/login(\.html)?(\/|$)/i.test(window.location.pathname || '')
+    );
     let banner = document.getElementById('storeOperatingHoursBanner');
+    if (isLoginPage) {
+        if (banner) {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+        }
+        return;
+    }
     const heroAdSection = document.querySelector('.hero-ad-section');
     if (!banner) {
         banner = document.createElement('div');

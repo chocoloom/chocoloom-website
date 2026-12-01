@@ -122,6 +122,11 @@
             pointer-events: none;
         }
 
+        #storeOperatingHoursBanner,
+        .store-operating-banner {
+            display: none !important;
+        }
+
         .login-hero-rings {
             position: relative;
             width: 100%;

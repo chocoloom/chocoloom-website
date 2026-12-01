@@ -61,19 +61,6 @@ if (!window.getAppUrl) {
         const queryAndHash = target.slice(cleanTarget.length + (target.indexOf(cleanTarget) > -1 ? target.indexOf(cleanTarget) : 0));
 
         if (!wpConfig.isWordPress) {
-            const isCapacitorNative = (typeof window !== 'undefined') && (
-                (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
-                window.location.protocol === 'capacitor:' ||
-                document.documentElement.classList.contains('capacitor-native-app')
-            );
-            if (isCapacitorNative) {
-                if (cleanTarget === 'order.html' || cleanTarget === 'order' || cleanTarget === 'index.html' || cleanTarget === '') {
-                    const qh = queryAndHash ? (queryAndHash.startsWith('?') || queryAndHash.startsWith('#') ? queryAndHash : '?' + queryAndHash) : '';
-                    return `order.html${qh}`;
-                }
-                const cleanNoExt = cleanTarget.replace(/\.html$/, '');
-                return `${cleanNoExt}.html${queryAndHash}`;
-            }
             if (cleanTarget === 'order.html' || cleanTarget === 'order' || cleanTarget === 'index.html' || cleanTarget === '') {
                 const qh = queryAndHash ? (queryAndHash.startsWith('?') || queryAndHash.startsWith('#') ? queryAndHash : '?' + queryAndHash) : '';
                 return `./${qh}`.replace(/\.html/g, '');
@@ -10739,7 +10726,19 @@ window.updateStoreOperatingStatusUI = function () {
     }
 
     // 2. Update Top Banner Strip (Ensuring it never sits between navbar and hero-ad-section)
+    const isLoginPage = Boolean(
+        document.getElementById('loginAdHero') ||
+        document.getElementById('passcodeStepLogin') ||
+        /\/login(\.html)?(\/|$)/i.test(window.location.pathname || '')
+    );
     let banner = document.getElementById('storeOperatingHoursBanner');
+    if (isLoginPage) {
+        if (banner) {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+        }
+        return;
+    }
     const heroAdSection = document.querySelector('.hero-ad-section');
     if (!banner) {
         banner = document.createElement('div');
