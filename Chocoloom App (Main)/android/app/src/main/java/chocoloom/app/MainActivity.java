@@ -31,7 +31,9 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         if (getBridge() != null && getBridge().getWebView() != null) {
-            getBridge().getWebView().addJavascriptInterface(new NativeInsetsBridge(), "ChocoloomNativeInsets");
+            WebView webView = getBridge().getWebView();
+            webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            webView.addJavascriptInterface(new NativeInsetsBridge(), "ChocoloomNativeInsets");
         }
 
         // Enable edge-to-edge full-screen display extending into the camera notch cutout

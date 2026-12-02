@@ -191,7 +191,10 @@
 
             const pathPart = href.slice(0, splitAt).replace(/^\/+/, '');
             const suffix = href.slice(splitAt);
-            if (pathPart && !pathPart.includes('.') && !pathPart.endsWith('/')) {
+            if (pathPart && pathPart.endsWith('/')) {
+                e.preventDefault();
+                window.location.href = pathPart + 'index.html' + suffix;
+            } else if (pathPart && !pathPart.includes('.')) {
                 e.preventDefault();
                 window.location.href = pathPart + '.html' + suffix;
             }

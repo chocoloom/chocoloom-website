@@ -6556,57 +6556,62 @@ function renderProductsGrid(resetPagination = true) {
             </div>
             <div class="curated-collections-grid">
                 <!-- 1. Cartoon Cakes -->
-                <div class="curated-collection-card curated-fullcover-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Cartoons'); }">
-                    <div class="curated-cover-img" style="background-image: url('assets/categories/curated_cartoon_cake.jpg');"></div>
-                    <div class="curated-cover-overlay" style="background: linear-gradient(0deg, rgba(124,44,163,0.82) 0%, rgba(124,44,163,0.18) 60%, transparent 100%);"></div>
-                    <div class="curated-cover-content">
-                        <span class="curated-cover-heading">Cartoon Cakes</span>
-                        <span class="curated-cover-sub">Whimsical & Colourful Magic 🎨</span>
-                        <button type="button" class="curated-card-btn" style="background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px);">Explore &rarr;</button>
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Cartoons'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/curated_cartoon_cake.jpg');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Cartoon Cakes</span>
+                            <span class="curated-editorial-sub">Whimsical &amp; colourful magic</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
                     </div>
                 </div>
 
                 <!-- 2. Half Birthday -->
-                <div class="curated-collection-card curated-fullcover-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Half Birthday Cakes'); }">
-                    <div class="curated-cover-img" style="background-image: url('assets/categories/curated_half_birthday.jpg');"></div>
-                    <div class="curated-cover-overlay" style="background: linear-gradient(0deg, rgba(236,72,153,0.80) 0%, rgba(236,72,153,0.15) 60%, transparent 100%);"></div>
-                    <div class="curated-cover-content">
-                        <span class="curated-cover-heading">Half Birthday</span>
-                        <span class="curated-cover-sub">Because Every Half Counts 🎉</span>
-                        <button type="button" class="curated-card-btn" style="background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px);">Explore &rarr;</button>
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Half Birthday Cakes'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/curated_half_birthday.jpg');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Half Birthday</span>
+                            <span class="curated-editorial-sub">Because every half counts</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
                     </div>
                 </div>
 
                 <!-- 3. Bento Cakes -->
-                <div class="curated-collection-card curated-fullcover-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Bento Cakes'); }">
-                    <div class="curated-cover-img" style="background-image: url('assets/categories/curated_bento_cake.jpg');"></div>
-                    <div class="curated-cover-overlay" style="background: linear-gradient(0deg, rgba(79,70,229,0.82) 0%, rgba(79,70,229,0.15) 60%, transparent 100%);"></div>
-                    <div class="curated-cover-content">
-                        <span class="curated-cover-heading">Bento Cakes</span>
-                        <span class="curated-cover-sub">Cute Korean-Style Mini Cakes 🍱</span>
-                        <button type="button" class="curated-card-btn" style="background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px);">Explore &rarr;</button>
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Bento Cakes'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/curated_bento_cake.jpg');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Bento Cakes</span>
+                            <span class="curated-editorial-sub">Korean-style mini cakes</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
                     </div>
                 </div>
 
                 <!-- 4. Combo Gifts -->
-                <div class="curated-collection-card curated-fullcover-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Combo Gifts'); }">
-                    <div class="curated-cover-img" style="background-image: url('assets/categories/combo_gifts.webp');"></div>
-                    <div class="curated-cover-overlay" style="background: linear-gradient(0deg, rgba(146,64,14,0.82) 0%, rgba(146,64,14,0.15) 60%, transparent 100%);"></div>
-                    <div class="curated-cover-content">
-                        <span class="curated-cover-heading">Combo Gifts</span>
-                        <span class="curated-cover-sub">Packed with Love &amp; Surprises 🎁</span>
-                        <button type="button" class="curated-card-btn" style="background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px);">Explore &rarr;</button>
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Combo Gifts'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/combo_gifts.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Combo Gifts</span>
+                            <span class="curated-editorial-sub">Packed with sweet surprises</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
                     </div>
                 </div>
 
                 <!-- 5. Anniversary Cakes -->
-                <div class="curated-collection-card curated-fullcover-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Anniversary Cakes'); }">
-                    <div class="curated-cover-img" style="background-image: url('assets/categories/anniversary_cakes.webp');"></div>
-                    <div class="curated-cover-overlay" style="background: linear-gradient(0deg, rgba(190,18,60,0.82) 0%, rgba(190,18,60,0.15) 60%, transparent 100%);"></div>
-                    <div class="curated-cover-content">
-                        <span class="curated-cover-heading">Anniversary Cakes</span>
-                        <span class="curated-cover-sub">Celebrate Love in Style 💕</span>
-                        <button type="button" class="curated-card-btn" style="background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); backdrop-filter: blur(6px);">Explore &rarr;</button>
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Anniversary Cakes'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/anniversary_cakes.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Anniversary Cakes</span>
+                            <span class="curated-editorial-sub">Celebrate love in style</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
                     </div>
                 </div>
             </div>

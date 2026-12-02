@@ -1728,7 +1728,7 @@
             <nav class="dock-main-pill" id="dockMainPill" aria-label="Primary Navigation">
                 <div class="dock-slider-thumb" id="dockSliderThumb" aria-hidden="true"></div>
                 <!-- Delivery -->
-                <button class="dock-tab-btn" id="dockNavDelivery" type="button" onclick="window.location.href='order'"
+                <button class="dock-tab-btn" id="dockNavDelivery" type="button" onclick="window.location.href=(window.getAppUrl ? window.getAppUrl('order') : 'order.html')"
                     aria-label="Delivery">
                     <span class="dock-tab-icon">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
