@@ -38,7 +38,7 @@
     <script src="data.js"></script>
 
     <!-- Custom Admin Stylesheet (Dedicated Admin Styles) -->
-    <link rel="stylesheet" href="admin_styles.css?v=5.2">
+    <link rel="stylesheet" href="admin_styles.css?v=5.3">
 </head>
 
 <body>
@@ -3058,7 +3058,7 @@
     </div>
 
     <!-- Core Admin Controller -->
-    <script src="admin.js?v=6.2"></script>
+    <script src="admin.js?v=6.3"></script>
     <script src="pwa.js?v=1.1" defer></script>
 
     <!-- Physical VIP Card Embossing Preview & Courier Shipping Label Modal -->
@@ -3074,6 +3074,35 @@
             </div>
             <div class="modal-body" id="cardShippingLabelContent">
                 <!-- Populated via admin.js openCardLabelModal() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Live Order Siren & Accept/Reject Modal -->
+    <div class="admin-modal-overlay incoming-order-overlay" id="incomingOrderAlertModal">
+        <div class="admin-modal-card incoming-order-modal-card">
+            <div class="incoming-order-header">
+                <div class="incoming-siren-ring">
+                    <i class="fa-solid fa-bell fa-shake"></i>
+                </div>
+                <div>
+                    <span class="incoming-badge">NEW LIVE ORDER</span>
+                    <h3 id="incomingOrderTitle" style="margin: 2px 0 0; font-size: 20px; font-weight: 900; color: #ffffff;">Order #CL-...</h3>
+                </div>
+                <button type="button" class="incoming-mute-btn" onclick="stopOrderSiren()" title="Silence Siren">
+                    <i class="fa-solid fa-volume-xmark"></i> Mute
+                </button>
+            </div>
+            <div class="modal-body" id="incomingOrderBody" style="padding: 18px 20px; max-height: 55vh; overflow-y: auto;">
+                <!-- Populated dynamically by admin.js -->
+            </div>
+            <div class="incoming-order-actions">
+                <button type="button" class="incoming-reject-btn" id="incomingRejectBtn">
+                    <i class="fa-solid fa-xmark"></i> Reject Order
+                </button>
+                <button type="button" class="incoming-accept-btn" id="incomingAcceptBtn">
+                    <i class="fa-solid fa-check"></i> Accept Order
+                </button>
             </div>
         </div>
     </div>

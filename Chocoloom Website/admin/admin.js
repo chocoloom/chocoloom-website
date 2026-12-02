@@ -810,6 +810,9 @@ function handleIncomingOrder(order, triggerAlert = true) {
         playOrderChime();
         sendDesktopNotification(normalized);
         showNewOrderToast(normalized);
+        if (normalized.status === 'Confirmed' && typeof window.showIncomingOrderPopup === 'function') {
+            window.showIncomingOrderPopup(normalized);
+        }
     }
 
     if (orderKey) seenOrderKeys.add(orderKey);
@@ -1884,7 +1887,14 @@ function createOrderCardHTML(order) {
 
             <!-- Stepper Actions -->
             <div class="order-actions">
-                ${nextBtnDisplay ? `
+                ${order.status === 'Confirmed' ? `
+                    <button class="action-btn advance-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;" onclick="acceptIncomingOrder('${orderNum}')">
+                        <i class="fa-solid fa-check"></i> Accept Order
+                    </button>
+                    <button class="action-btn" style="background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); font-weight: 700;" onclick="rejectIncomingOrder('${orderNum}')">
+                        <i class="fa-solid fa-xmark"></i> Reject
+                    </button>
+                ` : nextBtnDisplay ? `
                     <button class="action-btn advance-btn" onclick="advanceOrderStatus('${orderNum}')">
                         ${nextBtnText}
                     </button>
@@ -1899,7 +1909,7 @@ function createOrderCardHTML(order) {
                 <button class="action-btn icon-only" title="View Full Order Details" onclick="openOrderDetailsModal('${orderNum}')">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
-                ${order.status !== 'Cancelled' && order.status !== 'Delivered' ? `
+                ${order.status !== 'Cancelled' && order.status !== 'Delivered' && order.status !== 'Confirmed' ? `
                     <button class="action-btn icon-only" title="Cancel Order" style="color: #dc2626;" onclick="updateOrderStatus('${orderNum}', 'Cancelled')">
                         <i class="fa-solid fa-ban"></i>
                     </button>
@@ -8559,4 +8569,195 @@ window.syncCouponsToServer = async function (notify = false) {
     } else {
         initOrdersReceiverMode();
     }
+})();
+
+// ==================== INCOMING ORDER SIREN POPUP & ACCEPT / REJECT ====================
+(function () {
+    let sirenInterval = null;
+    let activePopupOrderNumber = null;
+    const incomingPopupQueue = [];
+
+    function playSirenPulse() {
+        try {
+            if (typeof AdminState !== 'undefined' && AdminState.soundEnabled === false) return;
+            const ctx = (typeof getAudioContext === 'function') ? getAudioContext() : null;
+            if (!ctx) return;
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => { });
+            }
+
+            const now = ctx.currentTime;
+            const notes = [880, 1174.66, 880, 1174.66];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now + i * 0.18);
+
+                gain.gain.setValueAtTime(0.001, now + i * 0.18);
+                gain.gain.exponentialRampToValueAtTime(0.24, now + i * 0.18 + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.16);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.18);
+                osc.stop(now + i * 0.18 + 0.17);
+            });
+        } catch (e) { }
+    }
+
+    window.startOrderSiren = function () {
+        window.stopOrderSiren();
+        playSirenPulse();
+        sirenInterval = setInterval(playSirenPulse, 1400);
+        try {
+            if (navigator.vibrate) {
+                navigator.vibrate([450, 200, 450, 200, 650]);
+            }
+        } catch (e) { }
+    };
+
+    window.stopOrderSiren = function () {
+        if (sirenInterval) {
+            clearInterval(sirenInterval);
+            sirenInterval = null;
+        }
+        try {
+            if (navigator.vibrate) navigator.vibrate(0);
+        } catch (e) { }
+    };
+
+    function renderIncomingPopup(order) {
+        const modal = document.getElementById('incomingOrderAlertModal');
+        const titleEl = document.getElementById('incomingOrderTitle');
+        const bodyEl = document.getElementById('incomingOrderBody');
+        const acceptBtn = document.getElementById('incomingAcceptBtn');
+        const rejectBtn = document.getElementById('incomingRejectBtn');
+
+        if (!modal || !bodyEl) return;
+
+        activePopupOrderNumber = order.order_number;
+        if (titleEl) titleEl.textContent = `Order #${order.order_number}`;
+
+        const items = Array.isArray(order.items) ? order.items : [];
+        const itemsHtml = items.map(it => `
+            <div class="incoming-item-row">
+                <div>
+                    <strong>${it.quantity || 1}x ${escapeHtml(it.name || 'Bakery Item')}</strong>
+                    <div style="font-size: 12px; color: #64748b;">
+                        ${escapeHtml(it.options_summary || it.selected_weight || it.weight || 'Standard')}
+                    </div>
+                </div>
+                <span style="font-weight: 800; color: #0f172a;">₹${Number(it.price || 0) * Number(it.quantity || 1)}</span>
+            </div>
+        `).join('');
+
+        bodyEl.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1;">
+                <div>
+                    <div style="font-size: 16px; font-weight: 800; color: #0f172a;">${escapeHtml(order.customer_name || 'Customer')}</div>
+                    <div style="font-size: 13px; color: #475569;"><i class="fa-solid fa-phone"></i> ${escapeHtml(order.customer_phone || 'N/A')}</div>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 11px; font-weight: 700; color: #059669; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">
+                        ${escapeHtml(order.payment_method || 'COD')} (${order.payment_status === 'completed' ? 'Paid' : 'Pending'})
+                    </span>
+                    <div style="font-size: 22px; font-weight: 900; color: #7c5cfc; margin-top: 4px;">₹${order.final_total || 0}</div>
+                </div>
+            </div>
+            <div style="font-size: 12.5px; color: #475569; background: #f8fafc; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;">
+                <i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> ${escapeHtml(order.delivery_address || 'Delivery address not provided')}
+                ${order.delivery_notes ? `<div style="margin-top: 6px; color: #b45309;"><strong>Note:</strong> ${escapeHtml(order.delivery_notes)}</div>` : ''}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${itemsHtml || '<div>No item details</div>'}
+            </div>
+        `;
+
+        if (acceptBtn) {
+            acceptBtn.onclick = () => window.acceptIncomingOrder(order.order_number);
+        }
+        if (rejectBtn) {
+            rejectBtn.onclick = () => window.rejectIncomingOrder(order.order_number);
+        }
+
+        modal.classList.add('open');
+        window.startOrderSiren();
+    }
+
+    function showNextQueuedOrder() {
+        while (incomingPopupQueue.length > 0) {
+            const nextOrder = incomingPopupQueue.shift();
+            const live = (AdminState.orders || []).find(o => o.order_number === nextOrder.order_number) || nextOrder;
+            if (live.status === 'Confirmed') {
+                renderIncomingPopup(live);
+                return;
+            }
+        }
+        activePopupOrderNumber = null;
+        window.stopOrderSiren();
+        const modal = document.getElementById('incomingOrderAlertModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    window.showIncomingOrderPopup = function (order) {
+        if (!order || !order.order_number) return;
+        if (activePopupOrderNumber === order.order_number) return;
+        if (activePopupOrderNumber) {
+            if (!incomingPopupQueue.some(o => o.order_number === order.order_number)) {
+                incomingPopupQueue.push(order);
+            }
+            return;
+        }
+        renderIncomingPopup(order);
+    };
+
+    window.acceptIncomingOrder = async function (orderNumber) {
+        window.stopOrderSiren();
+        if (typeof updateOrderStatus === 'function') {
+            await updateOrderStatus(orderNumber, 'Preparing');
+        }
+        if (typeof showToast === 'function') {
+            showToast(`✅ Order #${orderNumber} Accepted & Sent to Kitchen!`, 'fa-solid fa-circle-check', '#10b981');
+        }
+        if (activePopupOrderNumber === orderNumber) {
+            showNextQueuedOrder();
+        }
+    };
+
+    window.rejectIncomingOrder = async function (orderNumber) {
+        window.stopOrderSiren();
+        if (typeof updateOrderStatus === 'function') {
+            await updateOrderStatus(orderNumber, 'Cancelled');
+        }
+        if (typeof showToast === 'function') {
+            showToast(`❌ Order #${orderNumber} Rejected`, 'fa-solid fa-ban', '#ef4444');
+        }
+        if (activePopupOrderNumber === orderNumber) {
+            showNextQueuedOrder();
+        }
+    };
+
+    // Bridge called by Android MainActivity when background service detects or updates an order
+    window.onAndroidOrderEvent = async function (orderNumber, triggerPopup) {
+        if (typeof loadAllOrders === 'function') {
+            await loadAllOrders(false);
+        }
+        if (triggerPopup && orderNumber) {
+            const found = (AdminState.orders || []).find(o => o.order_number === orderNumber);
+            if (found && found.status === 'Confirmed') {
+                window.showIncomingOrderPopup(found);
+            }
+        }
+    };
+
+    // Unlock Web Audio on first user interaction so siren always plays cleanly
+    ['touchstart', 'click'].forEach(evt => {
+        document.addEventListener(evt, function unlockAudioOnce() {
+            try {
+                const ctx = (typeof getAudioContext === 'function') ? getAudioContext() : null;
+                if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => { });
+            } catch (e) { }
+        }, { once: true, passive: true });
+    });
 })();
