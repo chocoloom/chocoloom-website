@@ -21967,10 +21967,11 @@ body.product-detail-page {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background-color: #cbd5e1;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z'/%3E%3C/svg%3E");
-    background-size: 32px 32px;
-    background-position: center bottom -2px;
+    background-color: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+    background-size: 26px 26px;
+    background-position: center center;
     background-repeat: no-repeat;
 }
 
