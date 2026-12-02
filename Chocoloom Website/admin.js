@@ -8392,3 +8392,98 @@ window.syncCouponsToServer = async function (notify = false) {
 
 
 
+
+// ==================== ORDERS-ONLY RECEIVER MODE & APP WAKE LOCK ====================
+(function () {
+    let screenWakeLock = null;
+
+    async function requestAdminWakeLock() {
+        try {
+            if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+                screenWakeLock = await navigator.wakeLock.request('screen');
+                screenWakeLock.addEventListener('release', () => {
+                    screenWakeLock = null;
+                });
+            }
+        } catch (e) {}
+    }
+
+    function releaseAdminWakeLock() {
+        try {
+            if (screenWakeLock) {
+                screenWakeLock.release();
+                screenWakeLock = null;
+            }
+        } catch (e) {}
+    }
+
+    function applyOrdersOnlyMode(enabled) {
+        if (enabled) {
+            document.body.classList.add('orders-only-mode');
+            if (typeof window.switchAdminTab === 'function') {
+                window.switchAdminTab('orders');
+            }
+            requestAdminWakeLock();
+        } else {
+            document.body.classList.remove('orders-only-mode');
+            releaseAdminWakeLock();
+        }
+
+        document.querySelectorAll('.orders-only-btn').forEach((btn) => {
+            btn.classList.toggle('active', enabled);
+            const label = btn.querySelector('.orders-only-label');
+            if (label) {
+                label.textContent = enabled ? 'Orders Only: ON' : 'Orders Only: OFF';
+            }
+        });
+    }
+
+    window.toggleOrdersOnlyMode = function () {
+        const nextState = !document.body.classList.contains('orders-only-mode');
+        localStorage.setItem('chocoloom_orders_only_mode', nextState ? '1' : '0');
+        applyOrdersOnlyMode(nextState);
+        if (typeof showToast === 'function') {
+            showToast(
+                nextState
+                    ? 'Orders-Only Receiver Mode ON (focused on live orders)'
+                    : 'Full Admin Mode ON (all tabs visible)',
+                'fa-solid fa-inbox',
+                '#7c5cfc'
+            );
+        }
+    };
+
+    function initOrdersReceiverMode() {
+        const params = new URLSearchParams(window.location.search);
+        const urlMode = params.get('mode');
+        const isStandaloneApp =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
+
+        let enabled = false;
+        if (urlMode === 'orders') {
+            enabled = true;
+            localStorage.setItem('chocoloom_orders_only_mode', '1');
+        } else if (urlMode === 'full') {
+            enabled = false;
+            localStorage.setItem('chocoloom_orders_only_mode', '0');
+        } else {
+            const saved = localStorage.getItem('chocoloom_orders_only_mode');
+            enabled = saved !== null ? saved === '1' : isStandaloneApp;
+        }
+
+        applyOrdersOnlyMode(enabled);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && document.body.classList.contains('orders-only-mode')) {
+                requestAdminWakeLock();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initOrdersReceiverMode);
+    } else {
+        initOrdersReceiverMode();
+    }
+})();

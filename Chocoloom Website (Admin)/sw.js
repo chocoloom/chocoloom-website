@@ -1,33 +1,26 @@
-// Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.0.23';
+// Chocoloom Admin Panel Progressive Web App (PWA) Service Worker
+const CACHE_NAME = 'chocoloom-admin-v1.0.0';
 const PRECACHE_ASSETS = [
     './',
-    './order.html',
     './index.html',
-    './uni-chocoloom.html',
-    './product.html',
-    './styles.css',
-    './app.js',
+    './admin_styles.css',
+    './admin.js',
     './data.js',
+    './pwa.js',
     './manifest.json',
     './assets/logo.png',
-    './assets/categories/bento_ref_cake.webp',
-    './assets/categories/bento_step_cake.webp',
-    './assets/categories/bento_wave_box.webp',
-    './assets/categories/bento_curated_cake.webp',
-    './assets/diwali_poster_banner.jpg',
-    './assets/craft_happy_moments.jpg',
+    './assets/favicon.png',
     './assets/icons/icon-192x192.png',
     './assets/icons/icon-512x512.png',
     './assets/icons/apple-touch-icon.png'
 ];
 
-// Install Event - Pre-cache core shell assets
+// Install Event - Pre-cache core Admin shell assets
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             return cache.addAll(PRECACHE_ASSETS).catch((err) => {
-                console.warn('[ServiceWorker] Pre-caching partial fail (will fetch on demand):', err);
+                console.warn('[Admin SW] Pre-caching partial fail (will fetch on demand):', err);
             });
         }).then(() => self.skipWaiting())
     );
@@ -40,7 +33,7 @@ self.addEventListener('activate', (event) => {
             return Promise.all(
                 keyList.map((key) => {
                     if (key !== CACHE_NAME) {
-                        console.log('[ServiceWorker] Removing old cache:', key);
+                        console.log('[Admin SW] Removing old cache:', key);
                         return caches.delete(key);
                     }
                 })
@@ -49,7 +42,7 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Fetch Event - Stale-while-revalidate for assets, Network-first for navigation
+// Fetch Event - Network-first for HTML & JS, Stale-while-revalidate for static assets
 self.addEventListener('fetch', (event) => {
     const request = event.request;
 
@@ -61,12 +54,13 @@ self.addEventListener('fetch', (event) => {
     // Bypass API / database sync requests from caching
     if (url.pathname.includes('/save_catalog') ||
         url.pathname.includes('/api/') ||
+        url.pathname.includes('/wp-json/') ||
         url.hostname.includes('supabase.co') ||
         url.hostname.includes('neon.tech')) {
         return;
     }
 
-    // HTML Navigation requests: Network first, fall back to cached HTML
+    // HTML Navigation requests: Network first, fall back to cached Admin shell
     if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
         event.respondWith(
             fetch(request)
@@ -79,36 +73,42 @@ self.addEventListener('fetch', (event) => {
                 })
                 .catch(() => {
                     return caches.match(request).then((cachedResponse) => {
-                        return cachedResponse || caches.match('./order.html') || caches.match('./index.html');
+                        return cachedResponse || caches.match('./index.html') || caches.match('./admin.html') || caches.match('./');
                     });
                 })
         );
         return;
     }
 
-    // Static Assets (CSS, JS, Images, Fonts): Cache first, fallback to network
+    // Static Assets (CSS, JS, Images, Fonts): Stale-while-revalidate
     event.respondWith(
         caches.match(request).then((cachedResponse) => {
-            if (cachedResponse) {
-                // Fetch in background to update cache (stale-while-revalidate)
-                fetch(request).then((networkResponse) => {
-                    if (networkResponse && networkResponse.status === 200) {
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse));
-                    }
-                }).catch(() => {/* offline, ignore */ });
-                return cachedResponse;
-            }
-
-            return fetch(request).then((networkResponse) => {
+            const fetchPromise = fetch(request).then((networkResponse) => {
                 if (networkResponse && networkResponse.status === 200 && request.url.startsWith(self.location.origin)) {
                     const copy = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
                 }
                 return networkResponse;
-            }).catch(() => {
-                // Asset offline fallback
-                return new Response('Resource offline', { status: 503, statusText: 'Offline' });
-            });
+            }).catch(() => cachedResponse);
+
+            return cachedResponse || fetchPromise;
+        })
+    );
+});
+
+// Handle notification click: focus existing Admin App/Tab or open it
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if ('focus' in client) {
+                    return client.focus();
+                }
+            }
+            if (self.clients.openWindow) {
+                return self.clients.openWindow('./?mode=orders');
+            }
         })
     );
 });

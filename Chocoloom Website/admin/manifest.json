@@ -1,0 +1,74 @@
+{
+  "id": "/admin/?source=pwa",
+  "name": "Chocoloom Admin - Live Order Receiver",
+  "short_name": "Chocoloom Admin",
+  "description": "Dedicated Chocoloom Bakery Admin Panel for receiving live orders, kitchen workflow, dispatches, and instant sound alerts.",
+  "start_url": "./?mode=orders",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay"],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#7c5cfc",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "productivity",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Orders Receiver",
+      "short_name": "Live Orders",
+      "description": "Open Live Orders dashboard in Orders-Only mode",
+      "url": "./?mode=orders",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Full Admin Panel",
+      "short_name": "Full Admin",
+      "description": "Open complete Admin Panel with Menu, Coupons & Orders",
+      "url": "./?mode=full",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

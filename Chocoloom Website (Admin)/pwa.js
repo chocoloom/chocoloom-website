@@ -1,13 +1,15 @@
 /**
- * Chocoloom Progressive Web App (PWA) & Zoom Optimization Controller
- * Provides Chrome App Installability (beforeinstallprompt, manifest, sw.js)
- * and seamless pinch-to-zoom accessibility across all devices.
+ * Chocoloom Admin Panel - Progressive Web App (PWA) Controller
+ * Enables using the Admin Panel in TWO ways:
+ *   1. Website (browser at /admin)
+ *   2. Standalone Installable App (Android, iOS, macOS, Windows)
+ * Dedicated exclusively to the Admin Panel for receiving & managing live orders.
  */
 
 (function () {
     'use strict';
 
-    // 1. Double check and enforce zoomability & notch edge-to-edge programmatically
+    // 1. Ensure mobile-friendly viewport with pinch-to-zoom support
     function ensureZoomEnabled() {
         let metaViewport = document.querySelector('meta[name="viewport"]');
         if (!metaViewport) {
@@ -15,7 +17,10 @@
             metaViewport.name = 'viewport';
             document.head.appendChild(metaViewport);
         }
-        metaViewport.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
+        metaViewport.setAttribute(
+            'content',
+            'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover'
+        );
     }
 
     if (document.readyState === 'loading') {
@@ -24,20 +29,18 @@
         ensureZoomEnabled();
     }
 
-    // 2. Service Worker Registration (Production only - bypass on local dev to prevent stale cache lock)
+    // 2. Service Worker Registration (Production only - bypass on localhost)
     if ('serviceWorker' in navigator) {
         const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname) ||
             window.location.hostname.endsWith('.local') ||
             window.location.protocol === 'file:';
 
         if (isLocalHost) {
-            // Automatically unregister service workers on local dev to prevent stale cache lock
             navigator.serviceWorker.getRegistrations().then((registrations) => {
                 for (let reg of registrations) {
-                    reg.unregister().then(() => console.log('[Chocoloom PWA] Unregistered dev service worker'));
+                    reg.unregister().then(() => console.log('[Chocoloom Admin PWA] Unregistered dev service worker'));
                 }
             }).catch(() => { });
-            // Also clear old dev caches
             if ('caches' in window) {
                 caches.keys().then((keys) => {
                     keys.forEach((k) => caches.delete(k));
@@ -45,79 +48,93 @@
             }
         } else {
             window.addEventListener('load', () => {
-                // Determine relative root path
-                const swPath = './sw.js';
-                navigator.serviceWorker.register(swPath)
+                navigator.serviceWorker.register('./sw.js')
                     .then((registration) => {
                         registration.update();
-                        console.log('[Chocoloom PWA] Service Worker registered with scope:', registration.scope);
+                        console.log('[Chocoloom Admin PWA] Service Worker registered:', registration.scope);
                     })
                     .catch((error) => {
-                        console.warn('[Chocoloom PWA] Service Worker registration failed:', error);
+                        console.warn('[Chocoloom Admin PWA] Service Worker registration failed:', error);
                     });
             });
         }
     }
 
-    // 3. Chrome PWA Install Prompt Management
+    // 3. Install Prompt & Standalone App Detection
     let deferredInstallPrompt = null;
-    let isAppAlreadyInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    let isAppAlreadyInstalled =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+    function updateInstallButtonsUI() {
+        const btns = document.querySelectorAll('.admin-install-app-btn');
+        btns.forEach((btn) => {
+            if (isAppAlreadyInstalled) {
+                btn.classList.add('installed');
+                btn.title = 'Running in Chocoloom Admin App Mode';
+                const label = btn.querySelector('.install-btn-label');
+                if (label) label.textContent = 'App Mode';
+            } else if (deferredInstallPrompt) {
+                btn.classList.add('ready');
+                btn.title = 'Install Chocoloom Admin as a standalone App';
+                const label = btn.querySelector('.install-btn-label');
+                if (label) label.textContent = 'Install App';
+            }
+        });
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
-        // Prevent default mini-infobar in older Chrome
         e.preventDefault();
         deferredInstallPrompt = e;
-        console.log('[Chocoloom PWA] Captured beforeinstallprompt event!');
+        console.log('[Chocoloom Admin PWA] Captured beforeinstallprompt event!');
+        updateInstallButtonsUI();
+        window.dispatchEvent(new CustomEvent('chocoloom-admin-install-available'));
 
-        // Dispatch event for UI components that want to show install buttons
-        window.dispatchEvent(new CustomEvent('chocoloom-install-available'));
-
-        // Show subtle install banner if not dismissed recently
-        const dismissedTime = localStorage.getItem('chocoloom_pwa_dismissed');
+        const dismissedTime = localStorage.getItem('chocoloom_admin_pwa_dismissed');
         const now = Date.now();
         const oneDay = 24 * 60 * 60 * 1000;
 
         if (!dismissedTime || (now - parseInt(dismissedTime, 10)) > oneDay) {
-            setTimeout(showInstallBanner, 2000);
+            setTimeout(showInstallBanner, 1800);
         }
     });
 
-    // Global trigger function to prompt app installation
+    // Global trigger function to install Admin Panel as an App
     window.installChocoloomApp = async function () {
         if (deferredInstallPrompt) {
             deferredInstallPrompt.prompt();
             const { outcome } = await deferredInstallPrompt.userChoice;
-            console.log('[Chocoloom PWA] Install prompt outcome:', outcome);
+            console.log('[Chocoloom Admin PWA] Install prompt outcome:', outcome);
             if (outcome === 'accepted') {
                 hideInstallBanner();
             }
             deferredInstallPrompt = null;
+            updateInstallButtonsUI();
         } else {
-            // If already installed or on iOS/desktop where prompt isn't directly invocable
             if (isAppAlreadyInstalled) {
-                showToastMessage('✨ Chocoloom is already installed on your device!');
+                showToastMessage('Chocoloom Admin is already running as an installed App!');
                 return;
             }
 
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
-                showToastMessage('📱 Tap the Share button in Safari, then tap "Add to Home Screen"');
+                showToastMessage('Tap Share (↑) in Safari, then tap "Add to Home Screen" to install Chocoloom Admin App');
             } else {
-                showToastMessage('📱 Tap Chrome menu (⋮) at top right and choose "Install app"');
+                showToastMessage('Open browser menu (⋮) and choose "Install Chocoloom Admin" or "Add to Home Screen"');
             }
         }
     };
 
-    // App installed event listener
     window.addEventListener('appinstalled', () => {
-        console.log('[Chocoloom PWA] Chocoloom app successfully installed!');
+        console.log('[Chocoloom Admin PWA] Chocoloom Admin App installed!');
         deferredInstallPrompt = null;
         isAppAlreadyInstalled = true;
         hideInstallBanner();
-        showToastMessage('🎉 Chocoloom App installed! Launch it from your home screen or apps list.');
+        updateInstallButtonsUI();
+        showToastMessage('Chocoloom Admin App installed! Open it anytime from your Home Screen or Apps.');
     });
 
-    // 4. Subtle Floating Install Banner UI
+    // 4. Admin-Specific Install Banner
     function showInstallBanner() {
         if (isAppAlreadyInstalled || document.getElementById('chocoloomPwaInstallBanner')) return;
 
@@ -126,10 +143,10 @@
         banner.className = 'chocoloom-pwa-banner';
         banner.innerHTML = `
             <div class="pwa-banner-content">
-                <img src="assets/icons/icon-192x192.png" alt="Chocoloom App" class="pwa-banner-icon">
+                <img src="assets/icons/icon-192x192.png" alt="Chocoloom Admin App" class="pwa-banner-icon">
                 <div class="pwa-banner-text">
-                    <span class="pwa-banner-title">Install Chocoloom App</span>
-                    <span class="pwa-banner-desc">Lightning-fast ordering & exclusive app rewards</span>
+                    <span class="pwa-banner-title">Install Chocoloom Admin App</span>
+                    <span class="pwa-banner-desc">Dedicated Order Receiver with live sound alerts</span>
                 </div>
                 <div class="pwa-banner-actions">
                     <button type="button" class="pwa-install-btn" id="pwaTriggerInstallBtn">
@@ -144,17 +161,15 @@
 
         document.body.appendChild(banner);
 
-        // Bind clicks
         document.getElementById('pwaTriggerInstallBtn').addEventListener('click', () => {
             window.installChocoloomApp();
         });
 
         document.getElementById('pwaDismissBannerBtn').addEventListener('click', () => {
             hideInstallBanner();
-            localStorage.setItem('chocoloom_pwa_dismissed', Date.now().toString());
+            localStorage.setItem('chocoloom_admin_pwa_dismissed', Date.now().toString());
         });
 
-        // Trigger entrance animation
         setTimeout(() => {
             banner.classList.add('visible');
         }, 50);
@@ -169,6 +184,10 @@
     }
 
     function showToastMessage(msg) {
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg, 'fa-solid fa-mobile-screen-button', '#7c5cfc');
+            return;
+        }
         let toast = document.getElementById('chocoloomPwaToast');
         if (!toast) {
             toast = document.createElement('div');
@@ -180,10 +199,15 @@
         toast.classList.add('show');
         setTimeout(() => {
             toast.classList.remove('show');
-        }, 4000);
+        }, 4500);
     }
 
-    // Expose helpers globally
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateInstallButtonsUI);
+    } else {
+        updateInstallButtonsUI();
+    }
+
     window.ChocoloomPWA = {
         install: window.installChocoloomApp,
         isInstalled: () => isAppAlreadyInstalled

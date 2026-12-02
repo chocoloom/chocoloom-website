@@ -1,20 +1,21 @@
 {
-  "id": "/?source=pwa",
-  "name": "Chocoloom - Artisan Bakery & Sweets",
-  "short_name": "Chocoloom",
-  "description": "Order delicious artisan chocolates, custom cakes, pastries, and gourmet desserts online with instant delivery.",
-  "start_url": "./",
+  "id": "/admin/?source=pwa",
+  "name": "Chocoloom Admin - Live Order Receiver",
+  "short_name": "Chocoloom Admin",
+  "description": "Dedicated Chocoloom Bakery Admin Panel for receiving live orders, kitchen workflow, dispatches, and instant sound alerts.",
+  "start_url": "./?mode=orders",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#faf8ff",
+  "display_override": ["standalone", "window-controls-overlay"],
+  "orientation": "any",
+  "background_color": "#0f172a",
   "theme_color": "#7c5cfc",
   "lang": "en",
   "dir": "ltr",
   "categories": [
-    "food",
-    "shopping",
-    "lifestyle"
+    "business",
+    "productivity",
+    "food"
   ],
   "icons": [
     {
@@ -44,10 +45,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Order Cakes & Treats",
-      "short_name": "Order",
-      "description": "Browse gourmet chocolates, cakes and desserts",
-      "url": "./order.html",
+      "name": "Live Orders Receiver",
+      "short_name": "Live Orders",
+      "description": "Open Live Orders dashboard in Orders-Only mode",
+      "url": "./?mode=orders",
       "icons": [
         {
           "src": "assets/icons/icon-192x192.png",
@@ -56,22 +57,10 @@
       ]
     },
     {
-      "name": "ChocoWallet VIP Card",
-      "short_name": "Wallet",
-      "description": "Access your cashback balance and tap-to-pay card",
-      "url": "./chocowallet.html",
-      "icons": [
-        {
-          "src": "assets/icons/icon-192x192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Uni Chocoloom",
-      "short_name": "Campus",
-      "description": "Student discounts and midnight hostel delivery",
-      "url": "./uni-chocoloom.html",
+      "name": "Full Admin Panel",
+      "short_name": "Full Admin",
+      "description": "Open complete Admin Panel with Menu, Coupons & Orders",
+      "url": "./?mode=full",
       "icons": [
         {
           "src": "assets/icons/icon-192x192.png",

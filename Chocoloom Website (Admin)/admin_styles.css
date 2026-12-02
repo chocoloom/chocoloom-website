@@ -4519,3 +4519,137 @@ body.store-is-closed .product-card .card-heart-btn {
     cursor: pointer;
 }
 
+
+/* ==================== ADMIN PWA APP & ORDERS-ONLY RECEIVER MODE ==================== */
+body.orders-only-mode [data-non-order-ui="true"] {
+    display: none !important;
+}
+
+.orders-only-btn.active {
+    background: rgba(124, 92, 252, 0.2) !important;
+    border-color: rgba(124, 92, 252, 0.55) !important;
+    color: #c4b5fd !important;
+}
+
+.admin-install-app-btn.ready {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    color: #38bdf8 !important;
+}
+
+.admin-install-app-btn.installed {
+    border-color: rgba(16, 185, 129, 0.45) !important;
+    color: #34d399 !important;
+}
+
+.chocoloom-pwa-banner {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99999;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(124, 92, 252, 0.45);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+    max-width: 390px;
+    width: calc(100% - 32px);
+    transform: translateY(120%);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.chocoloom-pwa-banner.visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.pwa-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pwa-banner-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.pwa-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pwa-banner-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.pwa-banner-desc {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.pwa-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.pwa-install-btn {
+    background: linear-gradient(135deg, #7c5cfc, #6d28d9);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pwa-close-btn {
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+    border: none;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chocoloom-pwa-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.chocoloom-pwa-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}

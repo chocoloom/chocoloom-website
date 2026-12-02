@@ -38,7 +38,7 @@
     <script src="data.js"></script>
 
     <!-- Custom Admin Stylesheet (Dedicated Admin Styles) -->
-    <link rel="stylesheet" href="admin_styles.css?v=5.0">
+    <link rel="stylesheet" href="admin_styles.css?v=5.1">
 </head>
 
 <body>
@@ -62,39 +62,39 @@
                     <span>Live Orders</span>
                     <span class="nav-badge live-pulse" id="sidebarLiveBadge" style="display: none;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavCards" onclick="switchAdminTab('cards')">
+                <button class="nav-link" id="tabNavCards" data-non-order-ui="true" onclick="switchAdminTab('cards')">
                     <i class="fa-solid fa-credit-card" style="color: #c084fc;"></i>
                     <span>VIP Card Orders</span>
                     <span class="nav-badge" id="sidebarCardsBadge"
                         style="background: rgba(147, 51, 234, 0.25); color: #d8b4fe;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavProducts" onclick="switchAdminTab('products')">
+                <button class="nav-link" id="tabNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
                     <i class="fa-solid fa-cake-candles"></i>
                     <span>Menu & Items</span>
                     <span class="nav-badge" id="sidebarProductsBadge"
                         style="background: rgba(124, 92, 252, 0.25); color: #c4b5fd;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavAdvertisements" onclick="switchAdminTab('advertisements')">
+                <button class="nav-link" id="tabNavAdvertisements" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
                     <i class="fa-solid fa-rectangle-ad" style="color: #f59e0b;"></i>
                     <span>Advertisements</span>
                     <span class="nav-badge" id="sidebarBannersBadge"
                         style="background: rgba(245, 158, 11, 0.25); color: #fbbf24;">4</span>
                 </button>
-                <button class="nav-link" id="tabNavCoupons" onclick="switchAdminTab('coupons')">
+                <button class="nav-link" id="tabNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
                     <i class="fa-solid fa-tags" style="color: #10b981;"></i>
                     <span>Coupons & Offers</span>
                     <span class="nav-badge" id="sidebarCouponsBadge"
                         style="background: rgba(16, 185, 129, 0.25); color: #34d399;">6</span>
                 </button>
-                <button class="nav-link" onclick="openAddCouponModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddCouponModal()">
                     <i class="fa-solid fa-ticket" style="color: #10b981;"></i>
                     <span>+ Add Coupon</span>
                 </button>
-                <button class="nav-link" onclick="openAddBannerModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddBannerModal()">
                     <i class="fa-solid fa-plus-circle" style="color: #f59e0b;"></i>
                     <span>Add Advertisement</span>
                 </button>
-                <button class="nav-link" onclick="openAddProductModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddProductModal()">
                     <i class="fa-solid fa-square-plus" style="color: #4ade80;"></i>
                     <span>Add New Cake</span>
                 </button>
@@ -120,6 +120,14 @@
             </nav>
 
             <div class="sidebar-footer">
+                <button type="button" class="sidebar-devices-btn orders-only-btn" id="sidebarOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Switch between Orders-Only Receiver and Full Admin">
+                    <i class="fa-solid fa-inbox" style="color: #a78bfa;"></i>
+                    <span class="orders-only-label">Orders Only: OFF</span>
+                </button>
+                <button type="button" class="sidebar-devices-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Chocoloom Admin as an App">
+                    <i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i>
+                    <span class="install-btn-label">Install App</span>
+                </button>
                 <button type="button" class="sidebar-devices-btn" onclick="openActiveDevicesModal()" title="View logged-in devices">
                     <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                     <span>Active Devices</span>
@@ -158,6 +166,9 @@
                         <span class="mobile-brand-title">CHOCOLOOM</span>
                     </div>
                     <div class="mobile-top-actions">
+                        <button class="mobile-action-icon-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Admin App">
+                            <i class="fa-solid fa-download" style="color: #38bdf8;"></i>
+                        </button>
                         <button class="mobile-action-icon-btn" onclick="openActiveDevicesModal()" title="Active Devices" style="position: relative;">
                             <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                             <span class="mobile-devices-badge" id="mobileDevicesBadge">1</span>
@@ -200,14 +211,24 @@
                         <i class="fa-solid fa-bell"></i> Test Sound
                     </button>
 
+                    <!-- Orders-Only Receiver Mode Toggle -->
+                    <button type="button" class="header-btn orders-only-btn" id="headerOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Focus strictly on receiving live orders">
+                        <i class="fa-solid fa-inbox"></i> <span class="orders-only-label">Orders Only: OFF</span>
+                    </button>
+
+                    <!-- Install Admin App Button -->
+                    <button type="button" class="header-btn admin-install-app-btn" id="headerInstallAppBtn" onclick="installChocoloomApp()" title="Use Chocoloom Admin as a standalone App">
+                        <i class="fa-solid fa-download"></i> <span class="install-btn-label">Install App</span>
+                    </button>
+
                     <!-- Add Coupon Button -->
-                    <button class="header-btn" id="headerAddCouponBtn" onclick="openAddCouponModal()"
+                    <button class="header-btn" id="headerAddCouponBtn" data-non-order-ui="true" onclick="openAddCouponModal()"
                         title="Create and publish a new discount coupon" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
                         <i class="fa-solid fa-ticket"></i> + Add Coupon
                     </button>
 
                     <!-- Add New Item Button -->
-                    <button class="header-btn primary" onclick="openAddProductModal()"
+                    <button class="header-btn primary" data-non-order-ui="true" onclick="openAddProductModal()"
                         title="Add a new cake or item to your menu">
                         <i class="fa-solid fa-plus"></i> Add Item
                     </button>
@@ -3023,8 +3044,8 @@
     </div>
 
     <!-- Core Admin Controller -->
-    <script src="admin.js?v=6.1"></script>
-    <script src="pwa.js" defer></script>
+    <script src="admin.js?v=6.2"></script>
+    <script src="pwa.js?v=1.1" defer></script>
 
     <!-- Physical VIP Card Embossing Preview & Courier Shipping Label Modal -->
     <div class="admin-modal-overlay" id="cardShippingLabelModal"
