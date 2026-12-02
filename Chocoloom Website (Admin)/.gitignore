@@ -1,0 +1,8 @@
+www/
+.gradle/
+build/
+local.properties
+android/app/build/
+android/build/
+android/.gradle/
+android/capacitor-cordova-android-plugins/build/

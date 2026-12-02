@@ -64,7 +64,8 @@
     let deferredInstallPrompt = null;
     let isAppAlreadyInstalled =
         window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
+        window.navigator.standalone === true ||
+        (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
     function updateInstallButtonsUI() {
         const btns = document.querySelectorAll('.admin-install-app-btn');

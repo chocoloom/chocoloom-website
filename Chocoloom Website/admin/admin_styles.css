@@ -4653,3 +4653,125 @@ body.orders-only-mode [data-non-order-ui="true"] {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* ==================== POLISHED ADMIN UI & RESPONSIVE APP REFINEMENTS ==================== */
+[data-order-only-ui="true"] {
+    display: none !important;
+}
+
+body.orders-only-mode [data-order-only-ui="true"] {
+    display: flex !important;
+}
+
+/* Crisp Desktop Header Alignment & Overflow Prevention */
+.top-header {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    gap: 12px;
+}
+
+.header-left {
+    flex: 1 1 240px;
+    min-width: 180px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.header-right::-webkit-scrollbar {
+    display: none;
+}
+
+.header-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.header-btn:hover {
+    transform: translateY(-1px);
+}
+
+.header-btn:active {
+    transform: translateY(0);
+}
+
+/* Elevated KPI Stat Cards */
+.stat-card {
+    border-radius: 16px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    border-color: rgba(124, 92, 252, 0.3);
+}
+
+/* Elevated Order Cards */
+.order-card {
+    border-radius: 18px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
+    border-color: rgba(124, 92, 252, 0.35);
+}
+
+.order-card .advance-btn {
+    min-height: 40px;
+    font-weight: 700;
+    border-radius: 12px;
+    letter-spacing: 0.2px;
+}
+
+/* Mobile App (APK / PWA) Safe-Area & Bottom Nav Polish */
+@media (max-width: 768px) {
+    .mobile-top-bar {
+        padding-top: max(10px, env(safe-area-inset-top)) !important;
+    }
+
+    .mobile-bottom-nav {
+        padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+        height: auto !important;
+        min-height: 64px;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 -8px 28px rgba(2, 6, 23, 0.16);
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+
+    .stat-card {
+        padding: 14px !important;
+    }
+
+    .order-card {
+        padding: 16px !important;
+    }
+
+    .filter-pills-row,
+    .filter-tabs {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+    }
+
+    .filter-pills-row::-webkit-scrollbar,
+    .filter-tabs::-webkit-scrollbar {
+        display: none;
+    }
+}

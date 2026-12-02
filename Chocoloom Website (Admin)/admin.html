@@ -38,7 +38,7 @@
     <script src="data.js"></script>
 
     <!-- Custom Admin Stylesheet (Dedicated Admin Styles) -->
-    <link rel="stylesheet" href="admin_styles.css?v=5.1">
+    <link rel="stylesheet" href="admin_styles.css?v=5.2">
 </head>
 
 <body>
@@ -863,31 +863,45 @@
 
         <!-- Modern Mobile Bottom Navigation Bar (Visible <= 768px) -->
         <nav class="mobile-bottom-nav" id="mobileBottomNav">
-            <button class="mobile-nav-item active" id="mobNavOrders" onclick="switchAdminTab('orders')">
+            <button class="mobile-nav-item active" id="mobNavOrders" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'ALL\']'); if(p) p.click(); }, 60);">
                 <i class="fa-solid fa-bell-concierge"></i>
                 <span>Orders</span>
                 <span class="mobile-nav-badge" id="mobBadgeOrders" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavCards" onclick="switchAdminTab('cards')">
+            <button class="mobile-nav-item" id="mobNavKitchen" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Preparing\']'); if(p) p.click(); }, 60);">
+                <i class="fa-solid fa-fire-burner"></i>
+                <span>Kitchen</span>
+            </button>
+            <button class="mobile-nav-item center-action" data-order-only-ui="true" onclick="openManualOrderModal()" title="Create Manual Order">
+                <div class="center-action-btn" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <span>+ Order</span>
+            </button>
+            <button class="mobile-nav-item" id="mobNavDispatches" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Out for Delivery\']'); if(p) p.click(); }, 60);">
+                <i class="fa-solid fa-motorcycle"></i>
+                <span>Dispatch</span>
+            </button>
+            <button class="mobile-nav-item" id="mobNavCards" data-non-order-ui="true" onclick="switchAdminTab('cards')">
                 <i class="fa-solid fa-credit-card"></i>
                 <span>VIP Cards</span>
                 <span class="mobile-nav-badge" id="mobBadgeCards" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item center-action" onclick="openAddProductModal()" title="Add Product">
+            <button class="mobile-nav-item center-action" data-non-order-ui="true" onclick="openAddProductModal()" title="Add Product">
                 <div class="center-action-btn">
                     <i class="fa-solid fa-plus"></i>
                 </div>
                 <span>Add Cake</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavProducts" onclick="switchAdminTab('products')">
+            <button class="mobile-nav-item" id="mobNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
                 <i class="fa-solid fa-cake-candles"></i>
                 <span>Menu</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavCoupons" onclick="switchAdminTab('coupons')">
+            <button class="mobile-nav-item" id="mobNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
                 <i class="fa-solid fa-tags"></i>
                 <span>Coupons</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavAds" onclick="switchAdminTab('advertisements')">
+            <button class="mobile-nav-item" id="mobNavAds" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
                 <i class="fa-solid fa-rectangle-ad"></i>
                 <span>Ads</span>
             </button>

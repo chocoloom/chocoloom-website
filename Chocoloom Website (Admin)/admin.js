@@ -8458,7 +8458,8 @@ window.syncCouponsToServer = async function (notify = false) {
         const urlMode = params.get('mode');
         const isStandaloneApp =
             window.matchMedia('(display-mode: standalone)').matches ||
-            window.navigator.standalone === true;
+            window.navigator.standalone === true ||
+            (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
         let enabled = false;
         if (urlMode === 'orders') {
