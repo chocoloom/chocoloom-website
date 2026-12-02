@@ -1536,10 +1536,12 @@ function applyNeonProductsToCatalog(liveProducts, showToastNotification = false)
         const cooling30 = Number(r.cooling_price_3kg || 299);
 
         const category = r.category || 'Specialty Cakes';
+        const catLower = category.toLowerCase().trim();
         const isBento = isBentoCake({ category, name });
         const isUniSpecial = Boolean(r.id && String(r.id).startsWith('uni_')) ||
-            Boolean(r.isUniSpecial) ||
-            ['Chocolates', 'Desserts', 'Snacks', 'Combos'].includes(category);
+            Boolean(r.isUniSpecial || r.is_uni_special) ||
+            ['chocolates', 'desserts', 'snacks', 'combos', 'bento cakes', 'bento'].includes(catLower) ||
+            catLower.includes('uni');
         const hasWeight = isBento ? false : (r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
         const hasCooling = isBento ? false : (r.has_cooling !== undefined ? (r.has_cooling === true || r.has_cooling === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
         const hasFlavours = isBento ? true : (r.has_flavours !== undefined ? (r.has_flavours === true || r.has_flavours === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
@@ -6001,12 +6003,19 @@ function getAllProducts() {
                     if (d && !seen.has(d.id || d.name)) {
                         seen.add(d.id || d.name);
                         const isBento = isBentoCake(d);
-                        const isNonCake = ['chocolates', 'snacks', 'desserts', 'shakes', 'brownies', 'combos', 'extras', 'dark', 'milk', 'ruby'].includes((d.category || '').toLowerCase());
+                        const dCatLower = (d.category || '').toLowerCase().trim();
+                        const isNonCake = ['chocolates', 'snacks', 'desserts', 'shakes', 'brownies', 'combos', 'extras', 'dark', 'milk', 'ruby'].includes(dCatLower);
+                        const isUniItem = Boolean(d.isUniSpecial || d.is_uni_special) ||
+                            Boolean(d.id && String(d.id).startsWith('uni_')) ||
+                            ['chocolates', 'desserts', 'snacks', 'combos', 'bento cakes', 'bento'].includes(dCatLower) ||
+                            dCatLower.includes('uni');
                         const itemHasWeight = isBento ? false : (d.has_weight !== undefined ? (d.has_weight === true || d.has_weight === 'true' || d.has_weight === 1 || d.has_weight === '1') : !isNonCake);
                         const itemHasCooling = isBento ? false : (d.has_cooling !== undefined ? (d.has_cooling === true || d.has_cooling === 'true' || d.has_cooling === 1 || d.has_cooling === '1') : !isNonCake);
                         const itemHasFlavours = isBento ? true : (d.has_flavours !== undefined ? (d.has_flavours === true || d.has_flavours === 'true' || d.has_flavours === 1 || d.has_flavours === '1') : !isNonCake);
                         list.push({
                             ...d,
+                            isUniSpecial: isUniItem,
+                            uniCategory: d.uniCategory || (isUniItem ? (['chocolates', 'desserts', 'snacks', 'combos'].includes(dCatLower) ? d.category : 'Cakes') : undefined),
                             has_weight: itemHasWeight,
                             has_cooling: itemHasCooling,
                             has_flavours: itemHasFlavours,
@@ -6306,7 +6315,12 @@ function getFilteredProducts() {
 
     // If on Uni Chocoloom Store Page
     if (window.IS_UNI_CHOCOLOOM_PAGE) {
-        list = list.filter(p => Boolean(p.isUniSpecial));
+        list = list.filter(p => {
+            const pCat = (p.category || '').toLowerCase().trim();
+            return Boolean(p.isUniSpecial || p.is_uni_special) ||
+                ['chocolates', 'desserts', 'snacks', 'combos', 'bento cakes', 'bento'].includes(pCat) ||
+                pCat.includes('uni');
+        });
 
         if (AppState.activeCategory && AppState.activeCategory !== 'all') {
             const cat = AppState.activeCategory.toLowerCase().trim();
