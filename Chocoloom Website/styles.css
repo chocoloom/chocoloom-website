@@ -21840,14 +21840,20 @@ body.product-detail-page {
     position: fixed;
     inset: 0;
     z-index: 999999;
-    background: rgba(15, 23, 42, 0.45);
-    display: none;
+    background: rgba(15, 23, 42, 0.32);
+    display: flex;
     justify-content: center;
     align-items: flex-start;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s;
 }
 
 .profile-screen-overlay.open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .profile-sheet {
@@ -21863,6 +21869,13 @@ body.product-detail-page {
     box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: #0f172a;
+    transform: translate3d(36px, 0, 0);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.profile-screen-overlay.open .profile-sheet {
+    transform: translate3d(0, 0, 0);
 }
 
 @media (min-width: 769px) {
@@ -24838,4 +24851,67 @@ body.product-detail-page .pdp-floating-badges {
 #userOrdersModalBackdrop .oc-item-row {
     background: #ffffff !important;
     border-color: #e5e7eb !important;
+}
+
+/* ==================== NATIVE APP SCREEN & PAGE TRANSITIONS ==================== */
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes chocoVtSlideOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0.72;
+        transform: translate3d(-18px, 0, 0);
+    }
+}
+
+@keyframes chocoVtSlideIn {
+    from {
+        opacity: 0.01;
+        transform: translate3d(24px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+::view-transition-old(root) {
+    animation: 0.2s cubic-bezier(0.22, 1, 0.36, 1) both chocoVtSlideOut;
+}
+
+::view-transition-new(root) {
+    animation: 0.22s cubic-bezier(0.22, 1, 0.36, 1) both chocoVtSlideIn;
+}
+
+@keyframes chocoPageEnterFallback {
+    from {
+        opacity: 0.85;
+        transform: translate3d(14px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@supports not (view-transition-name: none) {
+    main,
+    .auth-page-container {
+        animation: 0.2s cubic-bezier(0.22, 1, 0.36, 1) chocoPageEnterFallback;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    .profile-screen-overlay,
+    .profile-sheet {
+        animation: none !important;
+        transition: none !important;
+    }
 }
