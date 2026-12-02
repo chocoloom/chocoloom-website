@@ -8819,6 +8819,7 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
             window.loadDynamicCoupons();
         }
 
+        // If customer currently has an applied coupon that was paused/deleted by Admin, remove it
         if (typeof AppState !== 'undefined' && AppState.activeCoupon) {
             const activeCode = String(AppState.activeCoupon).toUpperCase();
             const stillAvailable = (window.AVAILABLE_COUPONS || []).some(c => String(c.code || '').toUpperCase() === activeCode);
@@ -16687,36 +16688,39 @@ window.openOrdersModal = async function () {
         const ORDER_HISTORY_COLS = 'id, order_number, customer_name, customer_phone, status, items, final_total, created_at, delivery_address, restaurant_name, payment_method, payment_status';
         if (client && (cleanPhone || cleanEmail)) {
             let cloudOrders = null;
+            let cloudError = null;
             if (cleanPhone && cleanEmail) {
-                const { data } = await client
+                const { data, error } = await client
                     .from('orders')
                     .select(ORDER_HISTORY_COLS)
                     .or(`customer_phone.ilike.%${cleanPhone}%,customer_email.ilike.%${cleanEmail}%`)
                     .order('created_at', { ascending: false })
-                    .limit(20);
+                    .limit(50);
                 cloudOrders = data;
+                cloudError = error;
             } else if (cleanPhone) {
-                const { data } = await client
+                const { data, error } = await client
                     .from('orders')
                     .select(ORDER_HISTORY_COLS)
                     .ilike('customer_phone', `%${cleanPhone}%`)
                     .order('created_at', { ascending: false })
-                    .limit(20);
+                    .limit(50);
                 cloudOrders = data;
+                cloudError = error;
             } else if (cleanEmail) {
-                const { data } = await client
+                const { data, error } = await client
                     .from('orders')
                     .select(ORDER_HISTORY_COLS)
                     .ilike('customer_email', `%${cleanEmail}%`)
                     .order('created_at', { ascending: false })
-                    .limit(20);
+                    .limit(50);
                 cloudOrders = data;
+                cloudError = error;
             }
 
-            if (Array.isArray(cloudOrders) && cloudOrders.length > 0) {
-                const existingOrderNums = new Set(userOrders.map(o => String(o.order_number || o.order_ref || o.id)));
-                let hasChanges = false;
-                for (const co of cloudOrders) {
+            // Reconcile against Supabase as source of truth (handles additions, status updates, AND deletions/clears)
+            if (!cloudError && Array.isArray(cloudOrders)) {
+                const syncedOrders = cloudOrders.map(co => {
                     const cNum = String(co.order_number || co.order_ref || co.id);
                     let parsedItems = [];
                     if (typeof co.items === 'string') {
@@ -16724,37 +16728,30 @@ window.openOrdersModal = async function () {
                     } else if (Array.isArray(co.items)) {
                         parsedItems = co.items;
                     }
+                    return {
+                        ...co,
+                        order_number: cNum,
+                        items: parsedItems,
+                        user_id: currentUser.id,
+                        user_email: currentUser.email
+                    };
+                });
 
-                    if (!existingOrderNums.has(cNum)) {
-                        userOrders.push({
-                            ...co,
-                            order_number: cNum,
-                            items: parsedItems,
-                            user_id: currentUser.id,
-                            user_email: currentUser.email
-                        });
-                        existingOrderNums.add(cNum);
-                        hasChanges = true;
-                    } else {
-                        // Update status if changed on admin/cloud
-                        const match = userOrders.find(o => String(o.order_number || o.order_ref || o.id) === cNum);
-                        if (match && co.status && match.status !== co.status) {
-                            match.status = co.status;
-                            hasChanges = true;
-                        }
-                    }
-                }
+                userOrders = cleanDuplicateOrders(syncedOrders);
+                userOrders.sort((a, b) => new Date(b.created_at || b.date || 0) - new Date(a.created_at || a.date || 0));
 
-                if (hasChanges) {
-                    userOrders = cleanDuplicateOrders(userOrders);
-                    userOrders.sort((a, b) => new Date(b.created_at || b.date || 0) - new Date(a.created_at || a.date || 0));
-                    try {
-                        localStorage.setItem('chocoloom_orders_history', JSON.stringify(userOrders.slice(0, 50)));
-                    } catch (e) { }
-                    if (countBadge) countBadge.textContent = `${userOrders.length} Order${userOrders.length === 1 ? '' : 's'}`;
-                    if (ordersBadge) ordersBadge.textContent = userOrders.length;
-                    window.renderUserOrdersList(userOrders, false);
-                }
+                try {
+                    const otherHist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]')
+                        .filter(o => !isOrderBelongingToUser(o, currentUser));
+                    const otherLive = JSON.parse(localStorage.getItem('chocoloom_orders') || '[]')
+                        .filter(o => !isOrderBelongingToUser(o, currentUser));
+                    localStorage.setItem('chocoloom_orders_history', JSON.stringify([...userOrders, ...otherHist].slice(0, 50)));
+                    localStorage.setItem('chocoloom_orders', JSON.stringify([...userOrders, ...otherLive].slice(0, 100)));
+                } catch (e) { }
+
+                if (countBadge) countBadge.textContent = `${userOrders.length} Order${userOrders.length === 1 ? '' : 's'}`;
+                if (ordersBadge) ordersBadge.textContent = userOrders.length;
+                window.renderUserOrdersList(userOrders, false);
             }
         }
     } catch (err) {
