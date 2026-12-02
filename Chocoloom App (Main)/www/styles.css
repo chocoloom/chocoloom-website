@@ -21884,6 +21884,10 @@ body.product-detail-page {
         border-radius: 0;
         box-shadow: none;
     }
+
+    .profile-header {
+        padding-top: calc(16px + max(env(safe-area-inset-top, 0px), 28px));
+    }
 }
 
 /* Sticky Profile Header - Left Back Button + Bold Profile Title */
