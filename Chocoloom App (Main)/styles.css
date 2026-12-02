@@ -21886,7 +21886,9 @@ body.product-detail-page {
     }
 
     .profile-header {
-        padding-top: calc(16px + max(env(safe-area-inset-top, 0px), 28px));
+        padding: calc(16px + max(env(safe-area-inset-top, 0px), 44px)) 18px 12px !important;
+        align-items: center;
+        gap: 12px;
     }
 }
 
