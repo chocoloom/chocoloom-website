@@ -21886,25 +21886,26 @@ body.product-detail-page {
     }
 }
 
-/* Sticky Profile Header - Bold Left Title + Right Close/Back Button */
+/* Sticky Profile Header - Left Back Button + Bold Profile Title */
 .profile-header {
     position: sticky;
     top: 0;
-    background: rgba(244, 245, 247, 0.92);
+    background: rgba(244, 245, 247, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     z-index: 20;
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    padding: 18px 18px 10px;
+    gap: 12px;
+    padding: 16px 18px 10px;
     border-bottom: none;
+    flex-shrink: 0;
 }
 
 .profile-back-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: 1px solid rgba(15, 23, 42, 0.08);
     background: #ffffff;
@@ -21927,13 +21928,12 @@ body.product-detail-page {
 }
 
 .profile-title {
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 900;
     color: #0f172a;
     margin: 0;
     flex: 1;
     text-align: left;
-    margin-right: 0;
     letter-spacing: -0.7px;
     line-height: 1.1;
 }
@@ -21941,31 +21941,31 @@ body.product-detail-page {
 /* User Identity Section - Rapido-Style White Card with Avatar & Chevron */
 .profile-user-card {
     position: relative;
-    margin: 6px 16px 14px;
-    padding: 18px 36px 18px 86px;
+    margin: 4px 16px 14px;
+    padding: 16px 38px 14px 84px;
     border-radius: 22px;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.04);
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    min-height: 88px;
+    min-height: 82px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
+    flex-shrink: 0;
 }
 
 .profile-user-card::before {
     content: '';
     position: absolute;
-    left: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 54px;
-    height: 54px;
+    left: 16px;
+    top: 20px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background-color: #cbd5e1;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z'/%3E%3C/svg%3E");
-    background-size: 34px 34px;
+    background-size: 32px 32px;
     background-position: center bottom -2px;
     background-repeat: no-repeat;
 }
@@ -21974,28 +21974,28 @@ body.product-detail-page {
     content: '';
     position: absolute;
     right: 18px;
-    top: 50%;
+    top: 42px;
     width: 8px;
     height: 8px;
     border-right: 2px solid #cbd5e1;
     border-top: 2px solid #cbd5e1;
-    transform: translateY(-50%) rotate(45deg);
+    transform: rotate(45deg);
 }
 
 .profile-user-name {
-    font-size: 18px;
+    font-size: 17.5px;
     font-weight: 700;
     color: #0f172a;
-    margin: 0 0 4px 0;
+    margin: 0 0 3px 0;
     letter-spacing: -0.3px;
     line-height: 1.25;
 }
 
 .profile-user-meta {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     color: #64748b;
     font-size: 13.5px;
     font-weight: 500;
@@ -22004,12 +22004,27 @@ body.product-detail-page {
 .profile-meta-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+}
+
+#profilePhoneMetaItem svg {
+    display: none;
+}
+
+#profileDobMetaItem {
+    width: calc(100% + 68px);
+    margin-left: -68px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0f172a;
 }
 
 .profile-meta-item svg,
 .profile-meta-item i {
-    font-size: 12.5px;
+    font-size: 13px;
     color: #94a3b8;
 }
 
@@ -22019,6 +22034,7 @@ body.product-detail-page {
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     padding: 0 16px 14px;
+    flex-shrink: 0;
 }
 
 .profile-quick-card {
@@ -22076,6 +22092,7 @@ body.product-detail-page {
     border: 1px solid rgba(15, 23, 42, 0.04);
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .profile-pill-card {
@@ -22168,6 +22185,7 @@ body.product-detail-page {
     text-transform: uppercase;
     letter-spacing: 0.8px;
     margin: 0;
+    flex-shrink: 0;
 }
 
 /* List Items - Clean Grouped White Card with Outline Icons & Right Chevrons */
@@ -22180,6 +22198,7 @@ body.product-detail-page {
     border-radius: 22px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    flex-shrink: 0;
 }
 
 .profile-list-item {
