@@ -5,9 +5,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
@@ -29,6 +33,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestNotificationPermissionIfNeeded();
+        requestBatteryOptimizationExemptionOnce();
         startOrderMonitorService();
         handleLaunchIntent(getIntent());
     }
@@ -72,6 +77,22 @@ public class MainActivity extends BridgeActivity {
                     REQ_NOTIF_PERMISSION
                 );
             }
+        }
+    }
+
+    private void requestBatteryOptimizationExemptionOnce() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                SharedPreferences prefs = getSharedPreferences("chocoloom_bg_prefs", MODE_PRIVATE);
+                boolean asked = prefs.getBoolean("asked_battery_opt", false);
+                if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName()) && !asked) {
+                    prefs.edit().putBoolean("asked_battery_opt", true).apply();
+                    Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(intent);
+                }
+            } catch (Exception ignored) { }
         }
     }
 

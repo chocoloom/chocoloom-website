@@ -1,5 +1,6 @@
 package com.chocoloom.admin;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -16,6 +17,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import androidx.core.app.NotificationCompat;
@@ -93,6 +96,23 @@ public class OrderMonitorService extends Service {
     }
 
     @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        Intent restartIntent = new Intent(getApplicationContext(), OrderMonitorService.class);
+        restartIntent.setPackage(getPackageName());
+        PendingIntent restartPi = PendingIntent.getService(
+            getApplicationContext(),
+            1002,
+            restartIntent,
+            PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
+        );
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 1000, restartPi);
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
     public IBinder onBind(Intent intent) {
         return null;
     }
@@ -165,8 +185,14 @@ public class OrderMonitorService extends Service {
     }
 
     private void checkSupabaseOrders() {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        PowerManager.WakeLock wakeLock = null;
         HttpURLConnection conn = null;
         try {
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "chocoloom:OrderPollLock");
+                wakeLock.acquire(8000);
+            }
             URL url = new URL(SUPABASE_URL + "/rest/v1/orders?select=order_number,customer_name,final_total,status,created_at&order=created_at.desc&limit=10");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
@@ -215,6 +241,9 @@ public class OrderMonitorService extends Service {
         } catch (Exception ignored) {
         } finally {
             if (conn != null) conn.disconnect();
+            try {
+                if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+            } catch (Exception ignored) { }
         }
     }
 
@@ -327,3 +356,4 @@ public class OrderMonitorService extends Service {
         } catch (Exception ignored) { }
     }
 }
+
