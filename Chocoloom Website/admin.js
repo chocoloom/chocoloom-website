@@ -7780,20 +7780,37 @@ const DEFAULT_COUPONS = [
     }
 ];
 
-// Load all coupons from LocalStorage, catalog_overrides.json or Defaults
+// Load all coupons from Cloud (Neon store_settings), LocalStorage, catalog_overrides.json or Defaults
 window.loadAllCoupons = async function (silent = false) {
     let couponsList = [];
 
-    // 1. LocalStorage
+    // 0. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
     try {
-        const stored = localStorage.getItem('chocoloom_custom_coupons');
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                couponsList = parsed;
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
+            if (rows && rows[0]?.value) {
+                const parsedCloud = JSON.parse(rows[0].value);
+                if (Array.isArray(parsedCloud)) {
+                    couponsList = parsedCloud;
+                    localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+                }
             }
         }
     } catch (e) { }
+
+    // 1. LocalStorage
+    if (!couponsList.length) {
+        try {
+            const stored = localStorage.getItem('chocoloom_custom_coupons');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    couponsList = parsed;
+                }
+            }
+        } catch (e) { }
+    }
 
     // 2. Fallback to catalog_overrides.json / save_catalog.php
     if (!couponsList.length) {
@@ -8363,21 +8380,76 @@ window.resetCouponsToDefault = function () {
     syncCouponsToServer(false).catch(() => { });
 };
 
-// Sync Coupons to Server & Broadcast Channel
+// Sync Coupons to Server, Neon Cloud, Supabase Realtime & Broadcast Channel
 window.syncCouponsToServer = async function (notify = false) {
     try {
-        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(AdminState.coupons));
+        const serializedCoupons = JSON.stringify(AdminState.coupons || []);
+        localStorage.setItem('chocoloom_custom_coupons', serializedCoupons);
 
-        if (typeof syncCatalogToServer === 'function') {
-            await syncCatalogToServer();
+        // 1. Instant Real-Time Broadcast to all open Customer Websites & Mobile Apps via Supabase Realtime
+        try {
+            if (adminLiveCatalogChannel) {
+                adminLiveCatalogChannel.send({
+                    type: 'broadcast',
+                    event: 'COUPONS_UPDATED',
+                    payload: {
+                        coupons: AdminState.coupons || [],
+                        timestamp: Date.now()
+                    }
+                }).catch(() => { });
+            } else if (supabaseClient) {
+                const ch = supabaseClient.channel('live-products-sync');
+                ch.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        ch.send({
+                            type: 'broadcast',
+                            event: 'COUPONS_UPDATED',
+                            payload: {
+                                coupons: AdminState.coupons || [],
+                                timestamp: Date.now()
+                            }
+                        }).catch(() => { });
+                    }
+                });
+            }
+        } catch (rtErr) {
+            console.warn('Supabase Realtime coupon broadcast note:', rtErr);
         }
 
+        // 2. Persist to Neon Postgres store_settings so new sessions & refreshes get live coupons
+        try {
+            const sql = getNeonClient();
+            if (sql) {
+                await sql`
+                    CREATE TABLE IF NOT EXISTS store_settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT,
+                        updated_at TIMESTAMPTZ DEFAULT NOW()
+                    );
+                `;
+                await sql`
+                    INSERT INTO store_settings (key, value, updated_at)
+                    VALUES ('coupons_json', ${serializedCoupons}, NOW())
+                    ON CONFLICT (key) DO UPDATE SET value = ${serializedCoupons}, updated_at = NOW();
+                `;
+                console.log('✅ Coupons synced to Neon Postgres cloud');
+            }
+        } catch (neonErr) {
+            console.warn('Neon coupon sync note:', neonErr);
+        }
+
+        // 3. Same-origin BroadcastChannel
         if (broadcastChannel) {
             broadcastChannel.postMessage({
                 type: 'COUPONS_UPDATED',
                 coupons: AdminState.coupons,
                 timestamp: Date.now()
             });
+        }
+
+        // 4. Legacy server / WP catalog sync (non-blocking)
+        if (typeof syncCatalogToServer === 'function') {
+            syncCatalogToServer().catch(() => { });
         }
 
         if (notify) {

@@ -1463,15 +1463,26 @@ async function fetchLiveProductsFromNeon() {
         const sql = getNeonClient();
         if (!sql) return null;
 
-        // 1. Sync store operating status from Neon
+        // 1. Sync store operating status & live coupons from Neon
         try {
-            const storeData = await sql`SELECT value FROM store_settings WHERE key = 'store_status' LIMIT 1;`;
-            if (storeData && storeData[0]?.value) {
-                const val = storeData[0].value;
-                const cur = localStorage.getItem('chocoloom_store_status');
-                if (cur !== val) {
-                    localStorage.setItem('chocoloom_store_status', val);
-                    if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+            const storeData = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json');`;
+            if (Array.isArray(storeData)) {
+                for (const row of storeData) {
+                    if (row.key === 'store_status' && row.value) {
+                        const val = row.value;
+                        const cur = localStorage.getItem('chocoloom_store_status');
+                        if (cur !== val) {
+                            localStorage.setItem('chocoloom_store_status', val);
+                            if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+                        }
+                    } else if (row.key === 'coupons_json' && row.value) {
+                        try {
+                            const parsedCoupons = JSON.parse(row.value);
+                            if (Array.isArray(parsedCoupons) && typeof window.applyLiveCouponsUpdate === 'function') {
+                                window.applyLiveCouponsUpdate(parsedCoupons);
+                            }
+                        } catch (ce) { }
+                    }
                 }
             }
         } catch (sErr) { }
@@ -2119,6 +2130,16 @@ function subscribeToSupabaseRealtime() {
                             });
                         }
                         syncSupabaseProducts([payload], false);
+                    }
+                }
+            )
+            .on(
+                'broadcast',
+                { event: 'COUPONS_UPDATED' },
+                ({ payload }) => {
+                    console.log('⚡ Supabase Realtime Broadcast COUPONS_UPDATED:', payload);
+                    if (payload && Array.isArray(payload.coupons) && typeof window.applyLiveCouponsUpdate === 'function') {
+                        window.applyLiveCouponsUpdate(payload.coupons);
                     }
                 }
             )
@@ -8783,6 +8804,31 @@ window.loadDynamicCoupons = function () {
 
             window.AVAILABLE_COUPONS = Array.from(map.values()).filter(c => c.isActive !== false);
         }
+    } catch (e) { }
+};
+
+window.applyLiveCouponsUpdate = function (couponsArray) {
+    if (!Array.isArray(couponsArray)) return;
+    try {
+        const nextStr = JSON.stringify(couponsArray);
+        const curStr = localStorage.getItem('chocoloom_custom_coupons');
+        if (curStr === nextStr) return;
+
+        localStorage.setItem('chocoloom_custom_coupons', nextStr);
+        if (typeof window.loadDynamicCoupons === 'function') {
+            window.loadDynamicCoupons();
+        }
+
+        if (typeof AppState !== 'undefined' && AppState.activeCoupon) {
+            const activeCode = String(AppState.activeCoupon).toUpperCase();
+            const stillAvailable = (window.AVAILABLE_COUPONS || []).some(c => String(c.code || '').toUpperCase() === activeCode);
+            if (!stillAvailable) {
+                AppState.activeCoupon = null;
+                try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
+            }
+        }
+
+        if (typeof updateCartUI === 'function') updateCartUI();
     } catch (e) { }
 };
 
