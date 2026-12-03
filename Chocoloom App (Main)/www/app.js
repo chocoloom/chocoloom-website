@@ -14590,6 +14590,22 @@ function initAuthSystem() {
     updateAuthUI();
 }
 
+function getCartoonAvatarSvg() {
+    return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" style="display:block;border-radius:50%;">
+        <rect width="64" height="64" rx="32" fill="#ffe8cc"/>
+        <path d="M14 58c2-11 10-16 18-16s16 5 18 16" fill="#6f3e21"/>
+        <circle cx="32" cy="30" r="15" fill="#ffd1a9"/>
+        <path d="M17 28c0-9 7-16 15-16s15 6 15 15c-3-3-7-4-11-3-3 1-6 0-9-2-4 2-7 4-10 6z" fill="#4a2511"/>
+        <circle cx="26.5" cy="30" r="2.2" fill="#23140e"/>
+        <circle cx="37.5" cy="30" r="2.2" fill="#23140e"/>
+        <circle cx="27.2" cy="29.3" r="0.7" fill="#ffffff"/>
+        <circle cx="38.2" cy="29.3" r="0.7" fill="#ffffff"/>
+        <ellipse cx="22.5" cy="33.5" rx="2.6" ry="1.5" fill="#f4978e" opacity="0.65"/>
+        <ellipse cx="41.5" cy="33.5" rx="2.6" ry="1.5" fill="#f4978e" opacity="0.65"/>
+        <path d="M27.5 35.5c1.5 2.2 7.5 2.2 9 0" fill="none" stroke="#4a2511" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+}
+
 // Update all UI elements based on authentication state
 function updateAuthUI() {
     const authBtn = document.getElementById('navAuthBtn');
@@ -14664,8 +14680,11 @@ function updateAuthUI() {
             pillRole.style.display = 'none';
             pillRole.textContent = '';
         }
-        if (avatarCircle) avatarCircle.textContent = initial;
-        if (dropdownAvatar) dropdownAvatar.textContent = initial;
+        if (avatarCircle) {
+            avatarCircle.innerHTML = getCartoonAvatarSvg();
+            avatarCircle.setAttribute('aria-label', firstName);
+        }
+        if (dropdownAvatar) dropdownAvatar.innerHTML = getCartoonAvatarSvg();
         if (dropdownName) dropdownName.textContent = AppState.currentUser.name;
         if (dropdownSub) dropdownSub.textContent = AppState.currentUser.email || AppState.currentUser.phone;
 
