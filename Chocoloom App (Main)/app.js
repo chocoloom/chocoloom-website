@@ -7858,13 +7858,7 @@ window.addToCart = function (dishId, restaurantId) {
         return;
     }
 
-    const isBento = isBentoCake(dish);
-    // Direct add for items without cake weight, cooling, and flavours, or non-cake categories (Bento cakes always open customization for flavours!)
-    if (dish && !isBento && (
-        (dish.has_weight === false && dish.has_cooling === false && dish.has_flavours === false) ||
-        dish.isDirectAdd ||
-        (dish.category && ['chocolates', 'snacks', 'desserts', 'shakes', 'brownies', 'combos', 'extras', 'dark', 'milk', 'ruby'].includes(dish.category.toLowerCase()))
-    )) {
+    if (dish) {
         addDirectItemToCart(dish);
         return;
     }
@@ -7886,15 +7880,22 @@ window.addDirectItemToCart = function (dish) {
     };
     const restaurant = (SWIGGY_DATA.restaurants && SWIGGY_DATA.restaurants.find(r => r.id === dish.restaurantId)) || defaultRest;
 
+    const isBento = typeof isBentoCake === 'function' ? isBentoCake(dish) : false;
+    const unitPrice = Number(dish.price || dish.price_half_kg || 499);
+    const defaultWeight = isBento ? 'Bento Box' : (dish.has_weight !== false ? '1/2 kg' : 'Standard');
+    const defaultWeightKey = isBento ? 'standard' : (dish.has_weight !== false ? 'half_kg' : 'standard');
+    const autoFlavour = (dish.has_flavours !== false && typeof detectDefaultFlavour === 'function') ? detectDefaultFlavour(dish, true) : null;
+
     const cartItemId = `${dish.id || dish.sql_id || dish.name}_direct`;
     const customizedDish = {
         ...dish,
-        price: Number(dish.price),
-        originalPrice: Number(dish.originalPrice || dish.price),
-        selectedWeight: (dish.has_weight !== false && (dish.category === 'Cakes' || dish.category === 'Bento Cakes')) ? 'Bento Box' : 'Standard',
-        selectedWeightKey: 'standard',
+        price: unitPrice,
+        originalPrice: Number(dish.originalPrice || unitPrice),
+        selectedWeight: defaultWeight,
+        selectedWeightKey: defaultWeightKey,
         selectedWeightLabel: dish.name,
-        weightPrice: Number(dish.price),
+        selectedFlavour: autoFlavour,
+        weightPrice: unitPrice,
         isCooling: false,
         coolingOption: 'Fresh & Ready',
         coolingPrice: 0,
