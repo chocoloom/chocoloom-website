@@ -13318,25 +13318,28 @@ function bindEvents() {
     const dockSliderThumb = document.getElementById('dockSliderThumb');
     const dockDelivery = document.getElementById('dockNavDelivery');
     const dockHistory = document.getElementById('dockNavHistory');
+    const dockWorkshop = document.getElementById('dockNavWorkshop');
     const dockUniBtn = document.getElementById('dockNavUni') || document.getElementById('dockNavDining');
-    let currentDockTab = window.IS_UNI_CHOCOLOOM_PAGE ? 'uni' : 'delivery'; // 'delivery' | 'history' | 'uni'
+    let currentDockTab = window.IS_UNI_CHOCOLOOM_PAGE ? 'uni' : 'delivery'; // 'delivery' | 'history' | 'workshop' | 'uni'
 
     function updateDockThumb(targetTab, immediate = false) {
         if (targetTab === 'uni') {
             if (dockSliderThumb) dockSliderThumb.style.opacity = '0';
             if (dockMainPill) dockMainPill.classList.remove('slider-ready');
-            [dockDelivery, dockHistory].forEach(btn => btn && btn.classList.remove('active'));
+            [dockDelivery, dockHistory, dockWorkshop].forEach(btn => btn && btn.classList.remove('active'));
             if (dockUniBtn) dockUniBtn.classList.add('active');
             currentDockTab = 'uni';
             return;
         }
         if (!dockSliderThumb || !dockMainPill) return;
-        const targetBtn = targetTab === 'history' ? dockHistory : dockDelivery;
+        const targetBtn = targetTab === 'history'
+            ? dockHistory
+            : (targetTab === 'workshop' && dockWorkshop ? dockWorkshop : dockDelivery);
         if (!targetBtn) return;
 
         // Update active state & tracked tab even if dock is temporarily hidden
         if (dockUniBtn) dockUniBtn.classList.remove('active');
-        [dockDelivery, dockHistory].forEach(btn => btn && btn.classList.remove('active'));
+        [dockDelivery, dockHistory, dockWorkshop].forEach(btn => btn && btn.classList.remove('active'));
         targetBtn.classList.add('active');
         currentDockTab = targetTab;
 
@@ -13367,6 +13370,8 @@ function bindEvents() {
     window.syncDockState = function (tabName) {
         if (tabName === 'history') {
             updateDockThumb('history');
+        } else if (tabName === 'workshop') {
+            updateDockThumb('workshop');
         } else if (tabName === 'uni') {
             updateDockThumb('uni');
         } else {
@@ -17976,7 +17981,12 @@ window.openWorkshopModal = function () {
     const modal = document.getElementById('workshopModalBackdrop');
     if (modal) {
         modal.classList.add('open');
+        const body = modal.querySelector('.workshop-page-scroll');
+        if (body) body.scrollTop = 0;
         document.body.style.overflow = 'hidden';
+        if (typeof window.syncDockState === 'function') {
+            window.syncDockState('workshop');
+        }
         renderWorkshopUI();
     }
 };
@@ -17985,104 +17995,83 @@ window.closeWorkshopModal = function () {
     const modal = document.getElementById('workshopModalBackdrop');
     if (modal) modal.classList.remove('open');
     document.body.style.overflow = '';
+    if (typeof window.syncDockState === 'function') {
+        window.syncDockState(window.IS_UNI_CHOCOLOOM_PAGE ? 'uni' : 'delivery');
+    }
 };
 
 window.ensureWorkshopModalDOM = function () {
     if (document.getElementById('workshopModalBackdrop')) return;
     const backdrop = document.createElement('div');
     backdrop.id = 'workshopModalBackdrop';
-    backdrop.className = 'game-modal-backdrop workshop-backdrop';
-    backdrop.onclick = function (e) {
-        if (e.target === backdrop) window.closeWorkshopModal();
-    };
+    backdrop.className = 'game-modal-backdrop workshop-backdrop workshop-history-page';
     backdrop.innerHTML = `
-        <div class="game-modal-card workshop-modal-card" onclick="event.stopPropagation()">
-            <!-- Banner Image & Badges -->
-            <div class="workshop-modal-banner-wrap">
-                <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" class="workshop-modal-banner-img" onerror="this.src='assets/categories/specialty_cakes.webp'">
-                <div class="workshop-modal-banner-overlay">
-                    <div class="workshop-banner-top">
-                        <span class="workshop-pill-offline" style="background:#ede8ff; color:#7c5cfc; font-weight:800;">
-                            <i class="fa-solid fa-sparkles"></i> CHOCOLOOM PRESENTS
-                        </span>
-                        <span class="workshop-pill-soon" style="background:#10b981; color:#fff; font-weight:800;">
-                            <span class="pulse-dot" style="background:#fff; width:6px; height:6px; border-radius:50%; display:inline-block;"></span> REGISTRATIONS OPEN
-                        </span>
-                        <button type="button" class="modal-close-btn" style="position:static; margin-left:auto; background:rgba(0,0,0,0.5); color:#fff; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="window.closeWorkshopModal()">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="workshop-banner-bottom">
-                        <div style="font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #fef08a; text-transform: uppercase; margin-bottom: 2px;">Create • Play • Enjoy</div>
-                        <h3 class="workshop-banner-title">Clay Art Workshop 🎂🎨</h3>
-                        <div class="workshop-banner-location">
-                            <i class="fa-solid fa-calendar-days" style="color: #f472b6;"></i>
-                            <span>15 November 2026 (Sunday) • Bhimavaram, Andhra Pradesh</span>
-                        </div>
-                    </div>
+        <div class="workshop-page-card" onclick="event.stopPropagation()">
+            <!-- Sticky History-Style Header -->
+            <header class="workshop-page-header">
+                <button type="button" class="orders-back-nav-btn" onclick="window.closeWorkshopModal()" aria-label="Back">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="workshop-page-title">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Chocoloom Workshops</span>
                 </div>
-            </div>
+                <span class="workshop-page-pill">OPEN</span>
+            </header>
 
-            <!-- Modal Content Body -->
-            <div class="workshop-modal-body">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px;">
-                    <h4 style="font-size: 18px; font-weight: 900; color: #1e1b4b; margin: 0;">Design Your Own Custom Bento Cake! 🎂</h4>
-                    <span style="background: #ede8ff; color: #7c5cfc; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">Solo ₹499 • Duo ₹899</span>
+            <!-- Scrollable Content -->
+            <div class="workshop-page-scroll">
+                <div class="workshop-page-inner">
+                    <!-- Hero Card -->
+                    <div class="workshop-hero-card">
+                        <div class="workshop-hero-media">
+                            <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='workshop/assets/workshop_hero.jpg'">
+                            <span class="workshop-hero-tag">CREATE • PLAY • ENJOY</span>
+                        </div>
+                        <div class="workshop-hero-body">
+                            <h2 class="workshop-hero-heading">Clay Art Workshop — Design Your Own Custom Bento Cake</h2>
+                            <p class="workshop-hero-sub">15 November 2026 (Sunday) • Bhimavaram, Andhra Pradesh</p>
+                            <p class="workshop-hero-desc">
+                                Sculpt, create, and customise your very own Bento Cake design using clay! Enjoy a fun-filled creative session with Chocoloom goodies, exciting games, and winners selection.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Passes & Details Grouped Card -->
+                    <div class="workshop-info-group">
+                        <div class="workshop-info-row">
+                            <div class="workshop-info-icon"><i class="fa-solid fa-user"></i></div>
+                            <div class="workshop-info-text">
+                                <strong>Solo Pass — ₹499</strong>
+                                <span>1 participant • Full clay art kit &amp; custom bento experience</span>
+                            </div>
+                        </div>
+                        <div class="workshop-info-row">
+                            <div class="workshop-info-icon"><i class="fa-solid fa-user-group"></i></div>
+                            <div class="workshop-info-text">
+                                <strong>Duo Pass — ₹899</strong>
+                                <span>2 participants • Bring your bestie, friend, or cousin</span>
+                            </div>
+                        </div>
+                        <div class="workshop-info-row">
+                            <div class="workshop-info-icon"><i class="fa-solid fa-gift"></i></div>
+                            <div class="workshop-info-text">
+                                <strong>Exclusive Chocoloom Goodies</strong>
+                                <span>Signature Tote Bag, Chef Apron, clay essentials &amp; treats</span>
+                            </div>
+                        </div>
+                        <div class="workshop-info-row">
+                            <div class="workshop-info-icon"><i class="fa-solid fa-trophy"></i></div>
+                            <div class="workshop-info-text">
+                                <strong>Special Contest &amp; Winners Selection</strong>
+                                <span>Most creative Bento Cake designs win exciting prizes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic RSVP / Registration Form Container -->
+                    <div class="workshop-rsvp-card" id="workshopRsvpContainer"></div>
                 </div>
-                <p class="workshop-overview-text">
-                    Get ready for a fun-filled creative experience with Chocoloom! Join us for an exciting <strong>Clay Art Workshop</strong> where you can sculpt, create and customise your very own <strong>Bento Cake Design using clay</strong>. Bring your imagination to life, explore your creativity and enjoy a memorable artistic experience!
-                </p>
-
-                <!-- Contest Winner Strip -->
-                <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-                    <div style="font-size: 24px;">🏆</div>
-                    <div>
-                        <div style="font-size: 11px; font-weight: 850; color: #b45309; text-transform: uppercase;">SPECIAL CONTEST</div>
-                        <div style="font-size: 13.5px; font-weight: 800; color: #78350f;">EXCITING WINNERS SELECTION!</div>
-                        <div style="font-size: 12px; color: #92400e;">The most creative and impressive Bento Cake designs will be selected as winners!</div>
-                    </div>
-                </div>
-
-                <!-- Highlights Grid -->
-                <div class="workshop-highlights-grid">
-                    <div class="workshop-highlight-item">
-                        <div class="workshop-hl-icon"><i class="fa-solid fa-user"></i></div>
-                        <div>
-                            <div class="workshop-hl-title">SOLO PASS – ₹499</div>
-                            <div class="workshop-hl-desc">1 participant • Enjoy your own creative experience • Sculpt custom bento cake.</div>
-                        </div>
-                    </div>
-                    <div class="workshop-highlight-item">
-                        <div class="workshop-hl-icon"><i class="fa-solid fa-user-group"></i></div>
-                        <div>
-                            <div class="workshop-hl-title">DUO PASS – ₹899</div>
-                            <div class="workshop-hl-desc">2 participants • Bring bestie, friend or cousin • Create & enjoy together.</div>
-                        </div>
-                    </div>
-                    <div class="workshop-highlight-item">
-                        <div class="workshop-hl-icon"><i class="fa-solid fa-gift"></i></div>
-                        <div>
-                            <div class="workshop-hl-title">Exclusive Goodies</div>
-                            <div class="workshop-hl-desc">Chocoloom Signature Tote Bag, Chef Apron, Clay essentials & surprises!</div>
-                        </div>
-                    </div>
-                    <div class="workshop-highlight-item">
-                        <div class="workshop-hl-icon"><i class="fa-solid fa-location-dot"></i></div>
-                        <div>
-                            <div class="workshop-hl-title">Event Details</div>
-                            <div class="workshop-hl-desc">15 Nov 2026 (Sun) • Bhimavaram, AP (Venue announced upon registration).</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Direct Book Button to /workshop -->
-                <a href="/workshop" class="workshop-submit-btn" style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; margin: 16px 0 14px; background:linear-gradient(135deg, #7c5cfc, #ec4899); box-shadow:0 8px 24px rgba(124,92,252,0.35); padding: 13px 20px; font-size: 13.5px; font-weight: 850; border-radius: 10px; color:#fff;">
-                    <i class="fa-solid fa-ticket"></i>
-                    <span>CHOOSE PASS & REGISTER ONLINE NOW →</span>
-                </a>
-
-                <!-- Dynamic RSVP / Success Form Container -->
-                <div id="workshopRsvpContainer"></div>
             </div>
         </div>
     `;
