@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#11071f">
@@ -24,11 +25,11 @@
             try {
                 if (window.history && window.history.replaceState && window.location) {
                     var host = window.location.hostname || '';
-                    var isLocal = host === 'localhost' || 
-                                  host === '127.0.0.1' || 
-                                  host.endsWith('.local') || 
-                                  window.location.protocol === 'file:' || 
-                                  (window.location.port && window.location.port !== '80' && window.location.port !== '443');
+                    var isLocal = host === 'localhost' ||
+                        host === '127.0.0.1' ||
+                        host.endsWith('.local') ||
+                        window.location.protocol === 'file:' ||
+                        (window.location.port && window.location.port !== '80' && window.location.port !== '443');
                     if (isLocal) return; // Preserve file extensions on local servers to avoid 404s
 
                     var p = window.location.pathname;
@@ -159,9 +160,9 @@
                                 var now = new Date();
                                 var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hour12: false });
                                 var parts = fmt.formatToParts(now);
-                                var h = parseInt(parts.find(function(p){ return p.type === 'hour'; }).value, 10);
+                                var h = parseInt(parts.find(function (p) { return p.type === 'hour'; }).value, 10);
                                 if (h === 24) h = 0;
-                                var m = parseInt(parts.find(function(p){ return p.type === 'minute'; }).value, 10);
+                                var m = parseInt(parts.find(function (p) { return p.type === 'minute'; }).value, 10);
                                 var cur = h * 60 + m;
                                 var adminStatus = localStorage.getItem('chocoloom_store_status');
                                 var testStatus = sessionStorage.getItem('chocoloom_store_test_override') || localStorage.getItem('chocoloom_store_test_override');
@@ -251,8 +252,9 @@
                 </div>
 
                 <!-- User Sign In / Profile Navigation Trigger -->
-                <a href="javascript:void(0)" onclick="if(window.isUserLoggedIn && window.isUserLoggedIn()){openProfileScreen(event);}else if(typeof openAuthModal==='function'){openAuthModal('passcode');}else{openProfileScreen(event);}" class="nav-item-auth" id="navAuthBtn" title="Account & Profile"
-                    style="text-decoration: none;">
+                <a href="javascript:void(0)"
+                    onclick="if(window.isUserLoggedIn && window.isUserLoggedIn()){openProfileScreen(event);}else if(typeof openAuthModal==='function'){openAuthModal('passcode');}else{openProfileScreen(event);}"
+                    class="nav-item-auth" id="navAuthBtn" title="Account & Profile" style="text-decoration: none;">
                     <i class="fa-regular fa-user"></i>
                     <span class="nav-text">Profile</span>
                 </a>
@@ -421,8 +423,8 @@
                         <h4 class="bento-card-title">Chocoloom<br>Wave Box</h4>
                     </div>
                     <div class="bento-card-art">
-                        <img src="assets/categories/bento_wave_box.webp" alt="Chocoloom Wave Box" class="bento-cutout-img"
-                            loading="lazy">
+                        <img src="assets/categories/bento_wave_box.webp" alt="Chocoloom Wave Box"
+                            class="bento-cutout-img" loading="lazy">
                     </div>
                 </div>
 
@@ -436,8 +438,8 @@
                         <span class="bento-wide-tag">From ₹249</span>
                     </div>
                     <div class="bento-wide-art">
-                        <img src="assets/categories/bento_curated_cake.webp" alt="Curated Bento Cakes" class="bento-cutout-img"
-                            loading="lazy">
+                        <img src="assets/categories/bento_curated_cake.webp" alt="Curated Bento Cakes"
+                            class="bento-cutout-img" loading="lazy">
                     </div>
                 </div>
             </div>
@@ -470,14 +472,17 @@
 
         <!-- Chocoloom Workshops Spotlight -->
         <section class="workshop-spotlight-section" aria-label="Chocoloom Workshops">
-            <a href="javascript:void(0)" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" class="workshop-spotlight-card">
+            <a href="javascript:void(0)" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();"
+                class="workshop-spotlight-card">
                 <div class="workshop-spotlight-media">
-                    <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Workshops in Bhimavaram" loading="lazy" onerror="this.src='workshop/assets/workshop_hero.jpg'">
+                    <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Workshops in Bhimavaram" loading="lazy"
+                        onerror="this.src='workshop/assets/workshop_hero.jpg'">
                 </div>
                 <div class="workshop-spotlight-body">
                     <span class="workshop-spotlight-eyebrow">CHOCOLOOM WORKSHOPS • BHIMAVARAM</span>
                     <h3 class="workshop-spotlight-title">Create • Play • Enjoy</h3>
-                    <p class="workshop-spotlight-desc">Hands-on Clay Art &amp; Custom Bento Cake masterclasses with Chocoloom goodies, fun games &amp; memories.</p>
+                    <p class="workshop-spotlight-desc">Hands-on Clay Art &amp; Custom Bento Cake masterclasses with
+                        Chocoloom goodies, fun games &amp; memories.</p>
                     <span class="workshop-spotlight-cta">Explore Workshops &rarr;</span>
                 </div>
             </a>
@@ -862,7 +867,8 @@
                         </button>
                         <div>
                             <h3 class="loc-modal-title" id="locModalMainTitle">Delivery Location</h3>
-                            <p class="loc-modal-sub" id="locModalMainSub">Bhimavaram &amp; surroundings &middot; within 8 km</p>
+                            <p class="loc-modal-sub" id="locModalMainSub">Bhimavaram &amp; surroundings &middot; within
+                                8 km</p>
                         </div>
                     </div>
                     <button class="loc-modal-close" id="closeLocationModalBtn" aria-label="Close">
@@ -893,7 +899,8 @@
                         <i class="fa-solid fa-chevron-right loc-gps-arrow"></i>
                     </button>
 
-                    <button type="button" class="loc-map-trigger-btn" id="openLocMapBtn" onclick="openLocationMapPicker()">
+                    <button type="button" class="loc-map-trigger-btn" id="openLocMapBtn"
+                        onclick="openLocationMapPicker()">
                         <div class="loc-map-trigger-icon">
                             <i class="fa-solid fa-map-location-dot"></i>
                         </div>
@@ -916,7 +923,8 @@
             <div class="loc-modal-body loc-map-view" id="locMapPickerView" style="display: none;">
                 <div class="loc-map-box">
                     <div id="locPickerMap" class="loc-picker-map"></div>
-                    <button type="button" class="loc-map-gps-fab" id="locMapSnapGpsBtn" onclick="snapLocMapToGPS()" title="Center on my GPS location">
+                    <button type="button" class="loc-map-gps-fab" id="locMapSnapGpsBtn" onclick="snapLocMapToGPS()"
+                        title="Center on my GPS location">
                         <i class="fa-solid fa-crosshairs"></i>
                         <span>Locate Me</span>
                     </button>
@@ -934,23 +942,27 @@
                     <div class="loc-form-row">
                         <label class="loc-form-label">Save As</label>
                         <div class="loc-tag-chips" id="locCustomTagChips">
-                            <button type="button" class="loc-tag-chip is-selected" data-tag="HOME" onclick="setLocMapTag('HOME', this)">
+                            <button type="button" class="loc-tag-chip is-selected" data-tag="HOME"
+                                onclick="setLocMapTag('HOME', this)">
                                 <i class="fa-solid fa-house"></i> Home
                             </button>
-                            <button type="button" class="loc-tag-chip" data-tag="WORK" onclick="setLocMapTag('WORK', this)">
+                            <button type="button" class="loc-tag-chip" data-tag="WORK"
+                                onclick="setLocMapTag('WORK', this)">
                                 <i class="fa-solid fa-briefcase"></i> Work
                             </button>
                         </div>
                     </div>
 
                     <div class="loc-form-row">
-                        <label class="loc-form-label" for="customLocAddressInput">Door No. &amp; Street / Building *</label>
+                        <label class="loc-form-label" for="customLocAddressInput">Door No. &amp; Street / Building
+                            *</label>
                         <input type="text" id="customLocAddressInput" class="loc-form-input"
                             placeholder="Door No., Street / Building Name" autocomplete="off">
                     </div>
 
                     <div class="loc-form-row">
-                        <label class="loc-form-label" for="customLocLandmarkInput">Near Famous Landmark / Temple / College</label>
+                        <label class="loc-form-label" for="customLocLandmarkInput">Near Famous Landmark / Temple /
+                            College</label>
                         <input type="text" id="customLocLandmarkInput" class="loc-form-input"
                             placeholder="e.g. Near Mavullamma Temple, Bhimavaram" autocomplete="off">
                     </div>
@@ -1181,7 +1193,8 @@
                 <span class="cart-header-badge" id="cartHeaderBadge">0 items</span>
             </div>
             <div class="cart-header-actions" style="display: flex; align-items: center; gap: 8px;">
-                <button type="button" class="cart-header-clear-btn" id="cartHeaderClearBtn" onclick="clearCart(true)" style="display: none;" title="Empty cart entirely">
+                <button type="button" class="cart-header-clear-btn" id="cartHeaderClearBtn" onclick="clearCart(true)"
+                    style="display: none;" title="Empty cart entirely">
                     <i class="fa-regular fa-trash-can"></i>
                     <span>Empty Cart</span>
                 </button>
@@ -1217,21 +1230,25 @@
             <div class="cart-footer-split" id="cartFooterSplit">
                 <div class="cart-pay-selector-wrap" id="cartPaySelectorWrap">
                     <div class="cart-pay-quick-menu" id="cartPayQuickMenu" style="display: none;">
-                        <button type="button" class="cart-pay-quick-option is-selected" data-pay-method="UPI / Online" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('UPI / Online');">
+                        <button type="button" class="cart-pay-quick-option is-selected" data-pay-method="UPI / Online"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('UPI / Online');">
                             <span class="cart-pay-opt-icon online"><i class="fa-solid fa-bolt"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>Online / UPI</strong>
                                 <small>Razorpay • GPay, Cards</small>
                             </span>
                         </button>
-                        <button type="button" class="cart-pay-quick-option" data-pay-method="Cash on Delivery" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Cash on Delivery');">
+                        <button type="button" class="cart-pay-quick-option" data-pay-method="Cash on Delivery"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Cash on Delivery');">
                             <span class="cart-pay-opt-icon cod"><i class="fa-solid fa-money-bill-wave"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>Cash on Delivery</strong>
                                 <small>Pay cash on arrival</small>
                             </span>
                         </button>
-                        <button type="button" class="cart-pay-quick-option is-disabled" data-pay-method="Chocowallet Card" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Chocowallet Card');">
+                        <button type="button" class="cart-pay-quick-option is-disabled"
+                            data-pay-method="Chocowallet Card"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Chocowallet Card');">
                             <span class="cart-pay-opt-icon wallet"><i class="fa-solid fa-wallet"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>ChocoWallet</strong>
@@ -1239,7 +1256,9 @@
                             </span>
                         </button>
                     </div>
-                    <button type="button" class="cart-pay-switch-pill" id="cartPaySelectorPill" onclick="if(typeof window.toggleCartPayQuickMenu==='function') window.toggleCartPayQuickMenu(event);" aria-expanded="false">
+                    <button type="button" class="cart-pay-switch-pill" id="cartPaySelectorPill"
+                        onclick="if(typeof window.toggleCartPayQuickMenu==='function') window.toggleCartPayQuickMenu(event);"
+                        aria-expanded="false">
                         <span class="cart-pay-switch-top">
                             <span>PAY VIA</span>
                             <i class="fa-solid fa-chevron-up" id="cartPaySelectorChevron"></i>
@@ -1290,71 +1309,74 @@
         <div class="tracking-card order-placed-celebration">
             <!-- Top Minimalist Architectural Route Map -->
             <div class="oc-map-stage" id="ocMapStage">
-                <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Close">
+                <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()"
+                    aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
                 <div class="oc-real-map" id="ocRealMap" aria-hidden="true"></div>
                 <svg class="oc-map-svg" viewBox="0 0 380 285" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                    <rect width="380" height="285" fill="#F4F3EC"/>
+                    <rect width="380" height="285" fill="#F4F3EC" />
                     <g transform="rotate(-32 190 142)">
-                        <rect x="-40" y="-10" width="96" height="44" rx="4" fill="#ECEADF"/>
-                        <rect x="-40" y="54" width="66" height="106" rx="4" fill="#E6E4D9"/>
-                        <rect x="44" y="64" width="46" height="34" rx="4" fill="#ECEADF"/>
-                        <rect x="44" y="108" width="46" height="44" rx="4" fill="#ECEADF"/>
-                        <path d="M56 172 H92 V264 H150 V284 H56 Z" fill="#E6E4D9"/>
-                        <path d="M108 -10 H122 V290 H108 Z" fill="#E8E6DC"/>
-                        <path d="M138 -30 H245 V38 H228 V-14 H154 V38 H138 Z" fill="#E6E4D9"/>
-                        <path d="M262 -10 H360 V68 H262 Z" fill="#ECEADF"/>
-                        <rect x="278" y="4" width="64" height="48" rx="4" fill="#F4F3EC"/>
+                        <rect x="-40" y="-10" width="96" height="44" rx="4" fill="#ECEADF" />
+                        <rect x="-40" y="54" width="66" height="106" rx="4" fill="#E6E4D9" />
+                        <rect x="44" y="64" width="46" height="34" rx="4" fill="#ECEADF" />
+                        <rect x="44" y="108" width="46" height="44" rx="4" fill="#ECEADF" />
+                        <path d="M56 172 H92 V264 H150 V284 H56 Z" fill="#E6E4D9" />
+                        <path d="M108 -10 H122 V290 H108 Z" fill="#E8E6DC" />
+                        <path d="M138 -30 H245 V38 H228 V-14 H154 V38 H138 Z" fill="#E6E4D9" />
+                        <path d="M262 -10 H360 V68 H262 Z" fill="#ECEADF" />
+                        <rect x="278" y="4" width="64" height="48" rx="4" fill="#F4F3EC" />
                         <g fill="#E1DFD4">
-                            <rect x="134" y="60" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="72" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="84" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="96" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="108" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="120" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="132" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="144" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="156" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="168" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="180" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="192" width="38" height="4.5" rx="2"/>
-                            <rect x="134" y="204" width="38" height="4.5" rx="2"/>
+                            <rect x="134" y="60" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="72" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="84" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="96" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="108" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="120" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="132" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="144" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="156" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="168" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="180" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="192" width="38" height="4.5" rx="2" />
+                            <rect x="134" y="204" width="38" height="4.5" rx="2" />
                         </g>
-                        <circle cx="290" cy="148" r="24" fill="#E3E1D6"/>
-                        <circle cx="290" cy="148" r="14" fill="#F4F3EC"/>
+                        <circle cx="290" cy="148" r="24" fill="#E3E1D6" />
+                        <circle cx="290" cy="148" r="14" fill="#F4F3EC" />
                         <g fill="#E7E5DA">
-                            <ellipse cx="290" cy="106" rx="9" ry="12"/>
-                            <ellipse cx="328" cy="126" rx="11" ry="9" transform="rotate(30 328 126)"/>
-                            <ellipse cx="328" cy="170" rx="11" ry="9" transform="rotate(-30 328 170)"/>
-                            <ellipse cx="290" cy="190" rx="9" ry="12"/>
-                            <ellipse cx="252" cy="170" rx="11" ry="9" transform="rotate(30 252 170)"/>
-                            <ellipse cx="252" cy="126" rx="11" ry="9" transform="rotate(-30 252 126)"/>
+                            <ellipse cx="290" cy="106" rx="9" ry="12" />
+                            <ellipse cx="328" cy="126" rx="11" ry="9" transform="rotate(30 328 126)" />
+                            <ellipse cx="328" cy="170" rx="11" ry="9" transform="rotate(-30 328 170)" />
+                            <ellipse cx="290" cy="190" rx="9" ry="12" />
+                            <ellipse cx="252" cy="170" rx="11" ry="9" transform="rotate(30 252 170)" />
+                            <ellipse cx="252" cy="126" rx="11" ry="9" transform="rotate(-30 252 126)" />
                         </g>
                     </g>
                     <g opacity="0.92">
-                        <circle cx="62" cy="24" r="16" fill="rgba(130, 128, 118, 0.14)"/>
-                        <circle cx="62" cy="24" r="9.5" fill="rgba(130, 128, 118, 0.22)"/>
-                        <circle cx="62" cy="24" r="5" fill="#FFFFFF"/>
-                        <circle cx="62" cy="24" r="3" fill="#181817"/>
+                        <circle cx="62" cy="24" r="16" fill="rgba(130, 128, 118, 0.14)" />
+                        <circle cx="62" cy="24" r="9.5" fill="rgba(130, 128, 118, 0.22)" />
+                        <circle cx="62" cy="24" r="5" fill="#FFFFFF" />
+                        <circle cx="62" cy="24" r="3" fill="#181817" />
                     </g>
-                    <path class="oc-map-route-glow" d="M 86 76 Q 116 58 134 86 L 266 232"/>
-                    <path class="oc-map-route-line" d="M 86 76 Q 116 58 134 86 L 266 232"/>
+                    <path class="oc-map-route-glow" d="M 86 76 Q 116 58 134 86 L 266 232" />
+                    <path class="oc-map-route-line" d="M 86 76 Q 116 58 134 86 L 266 232" />
                     <g>
-                        <circle cx="266" cy="232" r="20" fill="rgba(128, 126, 116, 0.16)"/>
-                        <circle cx="266" cy="232" r="12" fill="rgba(128, 126, 116, 0.28)"/>
-                        <circle cx="266" cy="232" r="6.5" fill="#FFFFFF"/>
-                        <circle cx="266" cy="232" r="4" fill="#141413"/>
+                        <circle cx="266" cy="232" r="20" fill="rgba(128, 126, 116, 0.16)" />
+                        <circle cx="266" cy="232" r="12" fill="rgba(128, 126, 116, 0.28)" />
+                        <circle cx="266" cy="232" r="6.5" fill="#FFFFFF" />
+                        <circle cx="266" cy="232" r="4" fill="#141413" />
                     </g>
                     <g class="oc-map-active-pin" id="ocMapActivePin" style="transform: translate(0px, 0px);">
-                        <circle class="oc-map-pin-halo" cx="86" cy="76" r="27" fill="rgba(94, 224, 138, 0.24)"/>
-                        <circle cx="86" cy="76" r="19.5" fill="rgba(94, 224, 138, 0.44)"/>
-                        <circle cx="86" cy="76" r="13.5" fill="#FFFFFF" stroke="rgba(16, 185, 129, 0.2)" stroke-width="1"/>
+                        <circle class="oc-map-pin-halo" cx="86" cy="76" r="27" fill="rgba(94, 224, 138, 0.24)" />
+                        <circle cx="86" cy="76" r="19.5" fill="rgba(94, 224, 138, 0.44)" />
+                        <circle cx="86" cy="76" r="13.5" fill="#FFFFFF" stroke="rgba(16, 185, 129, 0.2)"
+                            stroke-width="1" />
                         <g transform="translate(79, 69)" fill="#1F1F1C">
-                            <rect x="1.5" y="4" width="6.5" height="8" rx="1.2"/>
-                            <path d="M3 4V3a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="#1F1F1C" stroke-width="1.2" stroke-linecap="round"/>
-                            <path d="M9.2 5.2h3.3l-.7 6.8h-2z"/>
-                            <path d="M11 5.2l.8-2.4" stroke="#1F1F1C" stroke-width="1.1" stroke-linecap="round"/>
+                            <rect x="1.5" y="4" width="6.5" height="8" rx="1.2" />
+                            <path d="M3 4V3a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="#1F1F1C" stroke-width="1.2"
+                                stroke-linecap="round" />
+                            <path d="M9.2 5.2h3.3l-.7 6.8h-2z" />
+                            <path d="M11 5.2l.8-2.4" stroke="#1F1F1C" stroke-width="1.1" stroke-linecap="round" />
                         </g>
                     </g>
                 </svg>
@@ -1365,19 +1387,26 @@
             <div class="oc-minimal-sheet">
                 <div class="oc-heading-row">
                     <svg class="oc-heading-bag-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M5 7.5A1.5 1.5 0 0 1 6.5 6h5A1.5 1.5 0 0 1 13 7.5v10A1.5 1.5 0 0 1 11.5 19h-5A1.5 1.5 0 0 1 5 17.5v-10Z"/>
-                        <path d="M7.2 6V5a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        <path d="M14.8 9h4.6l-.9 10h-2.8L14.8 9Z"/>
-                        <path d="M17.3 9l1-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path
+                            d="M5 7.5A1.5 1.5 0 0 1 6.5 6h5A1.5 1.5 0 0 1 13 7.5v10A1.5 1.5 0 0 1 11.5 19h-5A1.5 1.5 0 0 1 5 17.5v-10Z" />
+                        <path d="M7.2 6V5a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                        <path d="M14.8 9h4.6l-.9 10h-2.8L14.8 9Z" />
+                        <path d="M17.3 9l1-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
                     </svg>
-                    <h3 class="track-status-title oc-minimal-title" id="trackStatusTitle">Baking your order! Delivery in 35–45 mins</h3>
+                    <h3 class="track-status-title oc-minimal-title" id="trackStatusTitle">Baking your order! Delivery in
+                        35–45 mins</h3>
                 </div>
-                <p class="track-subtext oc-minimal-sub" id="trackSubtext">Freshly crafted upon order! We'll pack your treats carefully and deliver them right to your doorstep.</p>
+                <p class="track-subtext oc-minimal-sub" id="trackSubtext">Freshly crafted upon order! We'll pack your
+                    treats carefully and deliver them right to your doorstep.</p>
                 <div class="oc-meta-strip">
                     <span class="oc-order-chip" id="trackOrderNumBadge">Order #CL-...</span>
-                    <button type="button" class="oc-details-toggle" id="ocDetailsToggleBtn" onclick="window.toggleOrderDetailsDrawer()">
+                    <button type="button" class="oc-details-toggle" id="ocDetailsToggleBtn"
+                        onclick="window.toggleOrderDetailsDrawer()">
                         <span id="orderSuccessEtaBadge">View details</span>
-                        <i class="fa-solid fa-chevron-down" id="ocDetailsChevron" style="font-size: 10px; transform: rotate(180deg);"></i>
+                        <i class="fa-solid fa-chevron-down" id="ocDetailsChevron"
+                            style="font-size: 10px; transform: rotate(180deg);"></i>
                     </button>
                 </div>
                 <div class="oc-receipt-drawer is-open" id="ocReceiptDrawer">
@@ -1438,7 +1467,8 @@
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <span style="color: #64748b; font-weight: 600;">Campus</span>
-                                <span style="font-weight: 700; color: #0f172a;" id="modalLoggedInCampus">General Customer</span>
+                                <span style="font-weight: 700; color: #0f172a;" id="modalLoggedInCampus">General
+                                    Customer</span>
                             </div>
                         </div>
                     </div>
@@ -1653,7 +1683,8 @@
                             <label
                                 style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin-bottom: 0;">
                                 <div style="font-size: 12.5px; font-weight: 800; color: #334155;">
-                                    <i class="fa-solid fa-graduation-cap" style="color: #16a34a;"></i> I am a College Student
+                                    <i class="fa-solid fa-graduation-cap" style="color: #16a34a;"></i> I am a College
+                                    Student
                                 </div>
                                 <input type="checkbox" id="otpNewUserIsStudent"
                                     onchange="const w = document.getElementById('modalCollegeSelectWrapper'); if(w) w.style.display = this.checked ? 'block' : 'none';"
@@ -1663,7 +1694,8 @@
                                 <select id="otpNewUserCollegeSelect"
                                     style="width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 11.5px; background: #fff; outline: none; cursor: pointer;">
                                     <option value="" disabled selected>Select Your College / Campus</option>
-                                    <option value="col_srkr">S.R.K.R. Engineering College (SRKR) - Active (25% OFF)</option>
+                                    <option value="col_srkr">S.R.K.R. Engineering College (SRKR) - Active (25% OFF)
+                                    </option>
                                     <option value="col_vishnu">Vishnu Engineering College (Bhimavaram)</option>
                                     <option value="col_gitam">GITAM University</option>
                                     <option value="col_andhra">Andhra University</option>
@@ -1704,12 +1736,16 @@
     </div>
 
     <!-- Dedicated Blinkit-Style Native Profile Screen Overlay -->
-    <div class="profile-screen-overlay" id="profileScreenOverlay" onclick="if(event.target === this) closeProfileScreen()">
+    <div class="profile-screen-overlay" id="profileScreenOverlay"
+        onclick="if(event.target === this) closeProfileScreen()">
         <div class="profile-sheet">
             <!-- Sticky Header -->
             <header class="profile-header">
                 <button type="button" class="profile-back-btn" onclick="closeProfileScreen()" aria-label="Go Back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
                 </button>
                 <h1 class="profile-title">Profile</h1>
             </header>
@@ -1719,12 +1755,22 @@
                 <h2 class="profile-user-name" id="profileUserName">Account</h2>
                 <div class="profile-user-meta" id="profileUserMeta">
                     <span class="profile-meta-item" id="profilePhoneMetaItem">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
                         <span id="profileUserPhone"></span>
                     </span>
                     <span class="profile-meta-item" id="profileDobMetaItem" style="display: none;">
                         <span id="profileDobIcon" style="display: inline-flex; align-items: center;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="10" x="3" y="11" rx="2"/><path d="M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><line x1="12" x2="12" y1="2" y2="4"/><circle cx="12" cy="1.5" r="0.5" fill="#475569"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="10" x="3" y="11" rx="2" />
+                                <path d="M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4" />
+                                <line x1="12" x2="12" y1="2" y2="4" />
+                                <circle cx="12" cy="1.5" r="0.5" fill="#475569" />
+                            </svg>
                         </span>
                         <span id="profileUserDob"></span>
                     </span>
@@ -1735,19 +1781,36 @@
             <div class="profile-quick-grid">
                 <a href="chocowallet" class="profile-quick-card" onclick="closeProfileScreen()">
                     <div class="profile-quick-icon">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="15" x="3" y="5" rx="3"/><path d="M15 12h3"/><path d="M3 10h18"/></svg>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="15" x="3" y="5" rx="3" />
+                            <path d="M15 12h3" />
+                            <path d="M3 10h18" />
+                        </svg>
                     </div>
                     <span class="profile-quick-label">Chocowallet Money</span>
                 </a>
-                <a href="https://wa.me/918886361234?text=Hi%20Chocoloom%20Support,%20I%20need%20help%20with%20my%20order!" target="_blank" rel="noopener" class="profile-quick-card" onclick="closeProfileScreen()">
+                <a href="https://wa.me/918886361234?text=Hi%20Chocoloom%20Support,%20I%20need%20help%20with%20my%20order!"
+                    target="_blank" rel="noopener" class="profile-quick-card" onclick="closeProfileScreen()">
                     <div class="profile-quick-icon">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="16" x="3" y="4" rx="3"/><line x1="7" x2="17" y1="9" y2="9"/><line x1="7" x2="13" y1="13" y2="13"/></svg>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="16" x="3" y="4" rx="3" />
+                            <line x1="7" x2="17" y1="9" y2="9" />
+                            <line x1="7" x2="13" y1="13" y2="13" />
+                        </svg>
                     </div>
                     <span class="profile-quick-label">Support</span>
                 </a>
-                <button type="button" class="profile-quick-card" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('UPI, Cards & Wallets active for checkout', 'fa-regular fa-credit-card', '#7c5cfc');">
+                <button type="button" class="profile-quick-card"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('UPI, Cards & Wallets active for checkout', 'fa-regular fa-credit-card', '#7c5cfc');">
                     <div class="profile-quick-icon">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="3"/><line x1="2" x2="22" y1="10" y2="10"/><rect width="4" height="3" x="6" y="13" rx="0.5"/></svg>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="14" x="2" y="5" rx="3" />
+                            <line x1="2" x2="22" y1="10" y2="10" />
+                            <rect width="4" height="3" x="6" y="13" rx="0.5" />
+                        </svg>
                     </div>
                     <span class="profile-quick-label">Payments</span>
                 </button>
@@ -1756,38 +1819,77 @@
             <!-- Action Pills Stack -->
             <div class="profile-pills-stack">
                 <!-- App Update Available -->
-                <div class="profile-pill-card" onclick="if(typeof showToast==='function') showToast('You are on the latest Chocoloom build v19.02.0!', 'fa-solid fa-rotate', '#16a34a');">
+                <div class="profile-pill-card"
+                    onclick="if(typeof showToast==='function') showToast('You are on the latest Chocoloom build v19.02.0!', 'fa-solid fa-rotate', '#16a34a');">
                     <div class="profile-pill-left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                            <path d="M16 21h5v-5" />
+                        </svg>
                         <span class="profile-pill-title">App Update Available</span>
                     </div>
                     <div class="profile-pill-badge-grey">
                         <span>v19.02.0</span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
                     </div>
                 </div>
 
                 <!-- Appearance -->
                 <div class="profile-pill-card" onclick="toggleAppearanceMode()">
                     <div class="profile-pill-left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" />
+                            <path d="M12 20v2" />
+                            <path d="m4.93 4.93 1.41 1.41" />
+                            <path d="m17.66 17.66 1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="m6.34 17.66-1.41 1.41" />
+                            <path d="m19.07 4.93-1.41 1.41" />
+                        </svg>
                         <span class="profile-pill-title">Appearance</span>
                     </div>
                     <div class="profile-pill-badge-grey" style="gap: 8px;">
                         <span id="profileAppearanceLabel">Light</span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
                     </div>
                 </div>
 
                 <!-- Content preferences (Featured Green Card) -->
-                <div class="profile-pill-card featured-green" onclick="if(typeof showToast==='function') showToast('Vegetarian, eggless & sugar-free preferences active', 'fa-solid fa-sliders', '#16a34a');">
+                <div class="profile-pill-card featured-green"
+                    onclick="if(typeof showToast==='function') showToast('Vegetarian, eggless & sugar-free preferences active', 'fa-solid fa-sliders', '#16a34a');">
                     <div class="profile-pill-left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon"><line x1="4" x2="14" y1="6" y2="6"/><line x1="18" x2="20" y1="6" y2="6"/><circle cx="16" cy="6" r="2"/><line x1="4" x2="8" y1="12" y2="12"/><line x1="12" x2="20" y1="12" y2="12"/><circle cx="10" cy="12" r="2"/><line x1="4" x2="16" y1="18" y2="18"/><line x1="20" x2="20" y1="18" y2="18"/><circle cx="18" cy="18" r="2"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="profile-pill-icon">
+                            <line x1="4" x2="14" y1="6" y2="6" />
+                            <line x1="18" x2="20" y1="6" y2="6" />
+                            <circle cx="16" cy="6" r="2" />
+                            <line x1="4" x2="8" y1="12" y2="12" />
+                            <line x1="12" x2="20" y1="12" y2="12" />
+                            <circle cx="10" cy="12" r="2" />
+                            <line x1="4" x2="16" y1="18" y2="18" />
+                            <line x1="20" x2="20" y1="18" y2="18" />
+                            <circle cx="18" cy="18" r="2" />
+                        </svg>
                         <span class="profile-pill-title">Content preferences</span>
                     </div>
                     <div class="profile-pill-badge-green">
                         <span class="badge-green-tag">New</span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
                     </div>
                 </div>
             </div>
@@ -1796,11 +1898,21 @@
             <div class="profile-section-title">YOUR INFORMATION</div>
             <div class="profile-list-group">
                 <button type="button" class="profile-list-item" onclick="closeProfileScreen(); openOrdersModal();">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                            <path d="M3 6h18" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg></div>
                     <span class="profile-list-item-text">Your orders</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Wishlist items saved to your account', 'fa-regular fa-heart', '#ec4899');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Wishlist items saved to your account', 'fa-regular fa-heart', '#ec4899');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                        </svg></div>
                     <span class="profile-list-item-text">Your wishlist</span>
                 </button>
             </div>
@@ -1808,16 +1920,35 @@
             <!-- Section 2: PAYMENT AND COUPONS -->
             <div class="profile-section-title">PAYMENT AND COUPONS</div>
             <div class="profile-list-group">
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Saved cards, UPI apps & netbanking active', 'fa-regular fa-credit-card', '#7c5cfc');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><circle cx="7" cy="15" r="1"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Saved cards, UPI apps & netbanking active', 'fa-regular fa-credit-card', '#7c5cfc');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="14" x="2" y="5" rx="2" />
+                            <line x1="2" x2="22" y1="10" y2="10" />
+                            <circle cx="7" cy="15" r="1" />
+                        </svg></div>
                     <span class="profile-list-item-text">Payment settings</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Enter coupon code in checkout or wallet to claim gift card', 'fa-solid fa-ticket', '#16a34a');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="3"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Enter coupon code in checkout or wallet to claim gift card', 'fa-solid fa-ticket', '#16a34a');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="14" x="3" y="5" rx="3" />
+                            <circle cx="9" cy="12" r="1.5" />
+                            <circle cx="15" cy="12" r="1.5" />
+                        </svg></div>
                     <span class="profile-list-item-text">Claim Gift Card</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Flat 25% OFF student discounts & loyalty perks', 'fa-solid fa-percent', '#f59e0b');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="9" x2="15" y1="15" y2="9"/><circle cx="9.5" cy="9.5" r="1" fill="#334155"/><circle cx="14.5" cy="14.5" r="1" fill="#334155"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Flat 25% OFF student discounts & loyalty perks', 'fa-solid fa-percent', '#f59e0b');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="9" x2="15" y1="15" y2="9" />
+                            <circle cx="9.5" cy="9.5" r="1" fill="#334155" />
+                            <circle cx="14.5" cy="14.5" r="1" fill="#334155" />
+                        </svg></div>
                     <span class="profile-list-item-text">Your collected rewards</span>
                 </button>
             </div>
@@ -1826,31 +1957,70 @@
             <div class="profile-section-title">OTHER INFORMATION</div>
             <div class="profile-list-group">
                 <button type="button" class="profile-list-item" onclick="shareChocoloomApp()">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg></div>
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                            <polyline points="16 6 12 2 8 6" />
+                            <line x1="12" x2="12" y1="2" y2="15" />
+                        </svg></div>
                     <span class="profile-list-item-text">Share the app</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof openWorkshopModal==='function') openWorkshopModal();">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof openWorkshopModal==='function') openWorkshopModal();">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                        </svg></div>
                     <span class="profile-list-item-text">Chocoloom Workshops</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Chocoloom - Premium Handcrafted Bakery & Chocolaterie', 'fa-solid fa-circle-info', '#7c5cfc');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Chocoloom - Premium Handcrafted Bakery & Chocolaterie', 'fa-solid fa-circle-info', '#7c5cfc');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="16" y2="12" />
+                            <line x1="12" x2="12.01" y1="8" y2="8" />
+                        </svg></div>
                     <span class="profile-list-item-text">About us</span>
                 </button>
-                <a href="https://wa.me/918886361234?text=Hi%20Chocoloom,%20I%20am%20interested%20in%20becoming%20a%20partner%20or%20selling%20with%20Chocoloom!" target="_blank" rel="noopener" class="profile-list-item" onclick="closeProfileScreen()">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><rect width="20" height="5" x="2" y="7" rx="1"/></svg></div>
+                <a href="https://wa.me/918886361234?text=Hi%20Chocoloom,%20I%20am%20interested%20in%20becoming%20a%20partner%20or%20selling%20with%20Chocoloom!"
+                    target="_blank" rel="noopener" class="profile-list-item" onclick="closeProfileScreen()">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                            <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                            <rect width="20" height="5" x="2" y="7" rx="1" />
+                        </svg></div>
                     <span class="profile-list-item-text">Sell on Chocoloom</span>
                 </a>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Your Chocoloom account & data are 100% encrypted', 'fa-solid fa-shield-halved', '#16a34a');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="10" x="5" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Your Chocoloom account & data are 100% encrypted', 'fa-solid fa-shield-halved', '#16a34a');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="10" x="5" y="11" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg></div>
                     <span class="profile-list-item-text">Account privacy</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Order updates & WhatsApp alerts are enabled', 'fa-regular fa-bell', '#3b82f6');">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Order updates & WhatsApp alerts are enabled', 'fa-regular fa-bell', '#3b82f6');">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                        </svg></div>
                     <span class="profile-list-item-text">Notification preferences</span>
                 </button>
-                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof handleUserLogout==='function') handleUserLogout();">
-                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></div>
+                <button type="button" class="profile-list-item"
+                    onclick="closeProfileScreen(); if(typeof handleUserLogout==='function') handleUserLogout();">
+                    <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" x2="9" y1="12" y2="12" />
+                        </svg></div>
                     <span class="profile-list-item-text">Log out</span>
                 </button>
             </div>
@@ -1858,9 +2028,14 @@
             <!-- Footer Branding -->
             <footer class="profile-footer">
                 <div class="profile-footer-logo">chocoloom</div>
-                <button type="button" class="profile-footer-version" onclick="copyAppVersion()" title="Click to copy app version">
+                <button type="button" class="profile-footer-version" onclick="copyAppVersion()"
+                    title="Click to copy app version">
                     <span>v19.01.2 (1)</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
                 </button>
             </footer>
         </div>
@@ -1992,7 +2167,10 @@
                 <img src="assets/logo.png" alt="Chocoloom" class="brand-watermark-logo">
                 <p class="watermark-crafted-line">
                     <span>Crafted with</span>
-                    <svg class="watermark-heart-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="love"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <svg class="watermark-heart-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="love">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
                     <span>in Bhimavaram, India</span>
                 </p>
             </div>
@@ -2048,7 +2226,8 @@
             </button>
 
             <!-- Workshop -->
-            <button class="dock-tab-btn" id="dockNavWorkshop" type="button" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" aria-label="Workshop">
+            <button class="dock-tab-btn" id="dockNavWorkshop" type="button"
+                onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" aria-label="Workshop">
                 <span class="dock-tab-icon">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
