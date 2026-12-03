@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.4.3';
+const CACHE_NAME = 'chocoloom-cache-v1.4.4';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -106,6 +106,23 @@ self.addEventListener('fetch', (event) => {
                     return networkResponse;
                 })
                 .catch(() => caches.match(request))
+        );
+        return;
+    }
+
+    // Immutable Supabase Storage Images: Strict Cache-First (no background re-fetch to save egress)
+    if (url.hostname.includes('supabase.co') && url.pathname.includes('/storage/v1/object/public/')) {
+        event.respondWith(
+            caches.match(request).then((cachedResponse) => {
+                if (cachedResponse) return cachedResponse;
+                return fetch(request).then((networkResponse) => {
+                    if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+                        const copy = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+                    }
+                    return networkResponse;
+                }).catch(() => new Response('Resource offline', { status: 503, statusText: 'Offline' }));
+            })
         );
         return;
     }
