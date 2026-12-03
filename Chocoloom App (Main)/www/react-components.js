@@ -161,36 +161,36 @@
 
         const dishImg = getAsset(dish.image || 'assets/logo.png');
 
-        return e('div', { className: 'react-cake-studio-card', style: { padding: '16px', background: '#ffffff', borderRadius: '16px' } },
-            // Header summary
-            e('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' } },
+        return e('div', { className: 'react-cake-studio-card', style: { padding: '14px', background: '#f4f5f7', borderRadius: '20px' } },
+            // Header summary card
+            e('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '12px', padding: '14px', background: '#ffffff', borderRadius: '18px', border: '1px solid rgba(15, 23, 42, 0.05)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)' } },
                 e('img', {
                     src: dishImg,
                     alt: dish.name || 'Cake',
-                    style: { width: '70px', height: '70px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #e2e8f0', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' },
+                    style: { width: '68px', height: '68px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #f1f5f9', flexShrink: 0 },
                     onError: (ev) => { ev.target.src = getAsset('assets/logo.png'); }
                 }),
-                e('div', { style: { flex: 1 } },
-                    e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
-                        e('span', { style: { fontSize: '10px', fontWeight: '800', background: 'rgba(124, 92, 252, 0.1)', color: '#7c5cfc', padding: '2px 8px', borderRadius: '999px', textTransform: 'uppercase' } },
+                e('div', { style: { flex: 1, minWidth: 0 } },
+                    e('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '5px' } },
+                        e('span', { style: { fontSize: '10px', fontWeight: '700', background: '#f1f5f9', color: '#475569', padding: '3px 8px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.4px' } },
                             dish.category || 'Artisan Cake'
                         ),
-                        e('span', { style: { fontSize: '10px', fontWeight: '800', background: isEggless ? '#dcfce7' : '#fef3c7', color: isEggless ? '#15803d' : '#b45309', padding: '2px 8px', borderRadius: '999px' } },
+                        e('span', { style: { fontSize: '10px', fontWeight: '700', background: isEggless ? '#dcfce7' : '#fef3c7', color: isEggless ? '#15803d' : '#b45309', padding: '3px 8px', borderRadius: '999px' } },
                             isEggless ? '🌱 100% Eggless' : '🥚 With Egg'
                         )
                     ),
-                    e('h3', { style: { margin: '0 0 2px', fontSize: '17px', fontWeight: '800', color: '#0f172a' } }, dish.name || 'Artisan Celebration Cake'),
-                    e('div', { style: { fontSize: '12px', color: '#64748b' } }, 'Handcrafted fresh per order in Bhimavaram')
+                    e('h3', { style: { margin: '0 0 3px', fontSize: '16.5px', fontWeight: '800', color: '#0f172a', lineHeight: '1.25' } }, dish.name || 'Artisan Celebration Cake'),
+                    e('div', { style: { fontSize: '12px', color: '#64748b', fontWeight: '500' } }, 'Handcrafted fresh per order in Bhimavaram')
                 )
             ),
 
             // Section 1: Weight Selector
-            dish.has_weight !== false ? e('div', { style: { marginBottom: '18px' } },
+            dish.has_weight !== false ? e('div', { style: { marginBottom: '12px', background: '#ffffff', borderRadius: '18px', padding: '14px', border: '1px solid rgba(15, 23, 42, 0.05)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)' } },
                 e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
-                    e('span', { style: { fontSize: '13px', fontWeight: '800', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '6px' } },
-                        '⚖️ Choose Cake Weight / Size'
+                    e('span', { style: { fontSize: '13px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' } },
+                        'Choose Cake Weight'
                     ),
-                    e('span', { style: { fontSize: '11px', color: '#64748b', fontWeight: '600' } }, 'Select portion size')
+                    e('span', { style: { fontSize: '11px', color: '#64748b', fontWeight: '600' } }, 'Select size')
                 ),
                 e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: '8px' } },
                     weights.map(w => {
@@ -201,43 +201,44 @@
                             onClick: () => setWeightKey(w.key),
                             style: {
                                 padding: '10px 8px',
-                                borderRadius: '12px',
-                                border: isSelected ? '2px solid #7c5cfc' : '1.5px solid #e2e8f0',
-                                background: isSelected ? 'linear-gradient(135deg, #faf5ff, #f3e8ff)' : '#ffffff',
-                                color: isSelected ? '#581c87' : '#334155',
+                                borderRadius: '14px',
+                                border: isSelected ? '2px solid #0f172a' : '1px solid #e2e8f0',
+                                background: isSelected ? '#f8fafc' : '#ffffff',
+                                color: '#0f172a',
                                 cursor: 'pointer',
                                 textAlign: 'center',
                                 transition: 'all 0.15s ease',
-                                boxShadow: isSelected ? '0 4px 12px rgba(124, 92, 252, 0.15)' : 'none'
+                                boxShadow: isSelected ? '0 4px 12px rgba(15, 23, 42, 0.08)' : 'none'
                             }
                         },
                             e('div', { style: { fontSize: '14px', marginBottom: '2px' } }, w.icon),
                             e('div', { style: { fontSize: '13px', fontWeight: '800' } }, w.label),
-                            e('div', { style: { fontSize: '10px', color: isSelected ? '#7c5cfc' : '#94a3b8', marginTop: '2px' } }, w.serves),
-                            e('div', { style: { fontSize: '11px', fontWeight: '800', color: isSelected ? '#581c87' : '#0f172a', marginTop: '3px' } }, '₹' + ((typeof window.getDishFlavourPrice === 'function' && flavour) ? window.getDishFlavourPrice(dish, flavour, w.key) : ((typeof window.getWeightPrice === 'function') ? window.getWeightPrice(dish, w.key) : Number(dish.price || 499))))
+                            e('div', { style: { fontSize: '10px', color: '#64748b', marginTop: '2px' } }, w.serves),
+                            e('div', { style: { fontSize: '11.5px', fontWeight: '800', color: '#0f172a', marginTop: '3px' } }, '₹' + ((typeof window.getDishFlavourPrice === 'function' && flavour) ? window.getDishFlavourPrice(dish, flavour, w.key) : ((typeof window.getWeightPrice === 'function') ? window.getWeightPrice(dish, w.key) : Number(dish.price || 499))))
                         );
                     })
                 )
             ) : e('div', {
                 style: {
-                    background: 'linear-gradient(135deg, #fdf4ff, #fae8ff)',
-                    border: '1.5px solid #f0abfc',
-                    borderRadius: '14px',
-                    padding: '12px 16px',
-                    marginBottom: '18px',
+                    background: '#ffffff',
+                    border: '1px solid rgba(15, 23, 42, 0.05)',
+                    borderRadius: '18px',
+                    padding: '13px 16px',
+                    marginBottom: '12px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between'
+                    justifyContent: 'space-between',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
                 }
             },
-                e('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-                    e('span', { style: { fontSize: '20px' } }, isBento ? '🍱' : '📦'),
+                e('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
+                    e('span', { style: { fontSize: '20px', width: '38px', height: '38px', borderRadius: '12px', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } }, isBento ? '🍱' : '📦'),
                     e('div', null,
-                        e('div', { style: { fontSize: '13px', fontWeight: '800', color: '#701a75' } }, isBento ? 'Bento Box Cake (Single Size)' : 'Standard Unit (No Weight Selection)'),
-                        e('div', { style: { fontSize: '11px', color: '#a21caf', fontWeight: '500' } }, isBento ? 'Personal mini cake (1–2 servings) • Only choose flavours below!' : 'Fixed standard portion')
+                        e('div', { style: { fontSize: '13.5px', fontWeight: '700', color: '#0f172a' } }, isBento ? 'Bento Box Cake (Single Size)' : 'Standard Unit'),
+                        e('div', { style: { fontSize: '11.5px', color: '#64748b', fontWeight: '500', marginTop: '1px' } }, isBento ? 'Personal mini cake (1–2 servings)' : 'Fixed standard portion')
                     )
                 ),
-                e('div', { style: { fontSize: '16px', fontWeight: '900', color: '#a21caf' } }, `₹${basePrice}`)
+                e('div', { style: { fontSize: '16px', fontWeight: '800', color: '#0f172a' } }, `₹${basePrice}`)
             ),
 
             // Section 2: Preferences (Eggless & Cooling Cake)
@@ -246,88 +247,90 @@
                     display: 'grid',
                     gridTemplateColumns: dish.has_cooling !== false ? '1fr 1fr' : '1fr',
                     gap: '10px',
-                    marginBottom: '18px'
+                    marginBottom: '14px'
                 }
             },
                 // Eggless Card
                 e('div', {
                     onClick: () => setIsEggless(!isEggless),
                     style: {
-                        padding: '10px 12px',
-                        borderRadius: '12px',
-                        border: isEggless ? '1.5px solid #16a34a' : '1px solid #e2e8f0',
+                        padding: '12px 14px',
+                        borderRadius: '16px',
+                        border: isEggless ? '1.5px solid #16a34a' : '1px solid rgba(15, 23, 42, 0.05)',
                         background: isEggless ? '#f0fdf4' : '#ffffff',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between'
+                        justifyContent: 'space-between',
+                        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
                     }
                 },
                     e('div', null,
-                        e('div', { style: { fontSize: '12px', fontWeight: '800', color: isEggless ? '#15803d' : '#334155' } }, '🌱 100% Eggless'),
-                        e('div', { style: { fontSize: '10px', color: '#64748b' } }, isEggless ? '+₹30 included' : 'Tap to enable')
+                        e('div', { style: { fontSize: '13px', fontWeight: '700', color: isEggless ? '#15803d' : '#0f172a' } }, '🌱 100% Eggless'),
+                        e('div', { style: { fontSize: '11px', color: '#64748b', marginTop: '2px' } }, isEggless ? 'Pure veg enabled' : 'Tap to switch to pure veg')
                     ),
-                    e('input', { type: 'checkbox', checked: isEggless, readOnly: true, style: { accentColor: '#16a34a' } })
+                    e('input', { type: 'checkbox', checked: isEggless, readOnly: true, style: { width: '18px', height: '18px', accentColor: '#16a34a', cursor: 'pointer' } })
                 ),
 
                 // Cooling Cake Card (rendered only when has_cooling !== false)
                 dish.has_cooling !== false && e('div', {
                     onClick: () => handleToggleCooling(!isCooling),
                     style: {
-                        padding: '10px 12px',
-                        borderRadius: '12px',
-                        border: isCooling ? '1.5px solid #0284c7' : '1px solid #e2e8f0',
+                        padding: '12px 14px',
+                        borderRadius: '16px',
+                        border: isCooling ? '1.5px solid #0284c7' : '1px solid rgba(15, 23, 42, 0.05)',
                         background: isCooling ? '#f0f9ff' : '#ffffff',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between'
+                        justifyContent: 'space-between',
+                        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
                     }
                 },
                     e('div', null,
-                        e('div', { style: { fontSize: '12px', fontWeight: '800', color: isCooling ? '#0369a1' : '#334155' } }, '❄️ Cooling Cake'),
-                        e('div', { style: { fontSize: '10px', color: '#64748b' } }, isCooling ? `+₹${coolingPrice} (15 Flavours)` : 'Tap for Chilled (15 Flavours)')
+                        e('div', { style: { fontSize: '13px', fontWeight: '700', color: isCooling ? '#0369a1' : '#0f172a' } }, '❄️ Cooling Cake'),
+                        e('div', { style: { fontSize: '11px', color: '#64748b', marginTop: '2px' } }, isCooling ? `+₹${coolingPrice} (15 Flavours)` : 'Tap for Chilled')
                     ),
-                    e('input', { type: 'checkbox', checked: isCooling, readOnly: true, style: { accentColor: '#0284c7' } })
+                    e('input', { type: 'checkbox', checked: isCooling, readOnly: true, style: { width: '18px', height: '18px', accentColor: '#0284c7', cursor: 'pointer' } })
                 )
             ),
 
-            // Section 3: Flavour Selector
-            dish.has_flavours !== false && e('div', { id: 'reactFlavoursSection', style: { marginBottom: '18px' } },
-                e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
-                    e('span', { style: { fontSize: '13px', fontWeight: '800', color: '#1e293b' } }, '🍫 Choose Cake Flavour'),
+            // Section 3: Flavour Selector (Clean Grouped White Card)
+            dish.has_flavours !== false && e('div', { id: 'reactFlavoursSection', style: { marginBottom: '14px' } },
+                e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px', marginBottom: '8px' } },
+                    e('span', { style: { fontSize: '11.5px', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.7px' } }, 'Choose Cake Flavour'),
                     e('span', {
                         style: {
                             fontSize: '11px',
                             fontWeight: '700',
-                            padding: '2px 8px',
-                            borderRadius: '6px',
-                            background: !flavour ? '#fef2f2' : (isCooling ? '#e0f2fe' : '#fdf2f8'),
-                            color: !flavour ? '#dc2626' : (isCooling ? '#0284c7' : '#db2777'),
-                            border: !flavour ? '1px solid #fecaca' : 'none'
+                            padding: '3px 9px',
+                            borderRadius: '999px',
+                            background: !flavour ? '#fef2f2' : '#ffffff',
+                            color: !flavour ? '#dc2626' : '#475569',
+                            border: !flavour ? '1px solid #fecaca' : '1px solid #e2e8f0'
                         }
-                    }, !flavour ? '⚠️ Required: Choose 1 Flavour' : (isCooling ? '❄️ 15 Cooling Flavours' : '🎂 5 Normal Flavours'))
+                    }, !flavour ? 'Required' : (isCooling ? '15 Cooling Flavours' : '5 Normal Flavours'))
                 ),
                 !flavour && e('div', {
                     style: {
-                        background: 'linear-gradient(135deg, #fffbeb, #fef3c7)',
-                        border: '1.5px dashed #f59e0b',
-                        borderRadius: '10px',
+                        background: '#fffbeb',
+                        border: '1px solid #fde68a',
+                        borderRadius: '12px',
                         padding: '9px 12px',
                         marginBottom: '10px',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
                         fontSize: '12px',
-                        fontWeight: '800',
+                        fontWeight: '600',
                         color: '#92400e'
                     }
                 },
-                    e('span', { style: { fontSize: '16px' } }, '👉'),
-                    e('span', null, 'Please tap your favourite flavour below to enable Add to Cart!')
+                    e('span', { style: { fontSize: '15px' } }, '👇'),
+                    e('span', null, 'Tap a cake flavour below to continue')
                 ),
-                e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' } },
-                    activeFlavoursList.map(f => {
+                e('div', { style: { display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '18px', border: '1px solid rgba(15, 23, 42, 0.05)', overflow: 'hidden', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)' } },
+                    activeFlavoursList.map((f, fIdx) => {
                         const isSelected = flavour && (flavour.toLowerCase() === f.name.toLowerCase());
                         const fExtra = (typeof window.getFlavourExtraPrice === 'function') 
                             ? window.getFlavourExtraPrice(dish, f.name, weightKey) 
@@ -339,33 +342,34 @@
                             style: {
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px',
-                                padding: '8px 10px',
-                                borderRadius: '10px',
-                                border: isSelected ? '1.5px solid #7c5cfc' : '1px solid #e2e8f0',
-                                background: isSelected ? '#faf5ff' : '#ffffff',
+                                gap: '12px',
+                                padding: '12px 14px',
+                                borderBottom: fIdx < activeFlavoursList.length - 1 ? '1px solid #f1f5f9' : 'none',
+                                background: isSelected ? '#f8fafc' : '#ffffff',
                                 cursor: 'pointer',
-                                transition: 'all 0.15s ease'
+                                transition: 'background 0.15s ease'
                             }
                         },
-                            e('span', { style: { fontSize: '18px' } }, f.icon || '🎂'),
+                            e('span', { style: { fontSize: '19px', width: '28px', textAlign: 'center', flexShrink: 0 } }, f.icon || '🎂'),
                             e('div', { style: { flex: 1, minWidth: 0 } },
-                                e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px' } },
-                                    e('span', { style: { fontSize: '12px', fontWeight: isSelected ? '800' : '700', color: isSelected ? '#6b21a8' : '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, f.name),
-                                    e('span', { style: { fontSize: '9px', fontWeight: '800', padding: '1px 4px', borderRadius: '4px', background: isSelected ? '#f3e8ff' : '#f1f5f9', color: isSelected ? '#7c3aed' : '#64748b' } }, f.tier || f.tag)
-                                ),
-                                e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' } },
-                                    e('span', { style: { fontSize: '10px', fontWeight: '800', color: fExtra > 0 ? '#db2777' : '#16a34a', background: fExtra > 0 ? '#fdf2f8' : '#dcfce7', padding: '1px 5px', borderRadius: '4px' } }, fExtra > 0 ? `+₹${fExtra}` : 'FREE (+₹0)'),
-                                    e('span', { style: { fontSize: '10.5px', fontWeight: '800', color: '#0f172a' } }, `₹${fTotal}`)
+                                e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                                    e('span', { style: { fontSize: '14px', fontWeight: isSelected ? '700' : '600', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, f.name),
+                                    e('span', { style: { fontSize: '10px', fontWeight: '600', padding: '1px 6px', borderRadius: '999px', background: '#f1f5f9', color: '#64748b' } }, f.tier || f.tag)
                                 )
                             ),
-                            e('input', {
-                                type: 'radio',
-                                name: 'reactFlavourPicker',
-                                checked: Boolean(isSelected),
-                                readOnly: true,
-                                style: { accentColor: '#7c5cfc' }
-                            })
+                            e('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 } },
+                                e('div', { style: { textAlign: 'right' } },
+                                    e('div', { style: { fontSize: '13.5px', fontWeight: '700', color: '#0f172a' } }, `₹${fTotal}`),
+                                    e('div', { style: { fontSize: '10px', fontWeight: '600', color: fExtra > 0 ? '#64748b' : '#16a34a' } }, fExtra > 0 ? `+₹${fExtra}` : 'Included')
+                                ),
+                                e('input', {
+                                    type: 'radio',
+                                    name: 'reactFlavourPicker',
+                                    checked: Boolean(isSelected),
+                                    readOnly: true,
+                                    style: { width: '17px', height: '17px', accentColor: '#0f172a', cursor: 'pointer' }
+                                })
+                            )
                         );
                     })
                 )
