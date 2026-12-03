@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.3.8';
+const CACHE_NAME = 'chocoloom-cache-v1.3.9';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -133,6 +133,19 @@ self.addEventListener('fetch', (event) => {
                 // Asset offline fallback
                 return new Response('Resource offline', { status: 503, statusText: 'Offline' });
             });
+        })
+    );
+});
+
+// Handle Mobile Notification Tap - Focus existing app window or open store
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if ('focus' in client) return client.focus();
+            }
+            if (clients.openWindow) return clients.openWindow('./order.html');
         })
     );
 });

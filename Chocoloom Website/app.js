@@ -11957,6 +11957,14 @@ function showOrderSuccessModal(createdOrder = null) {
         orderNumBadge.textContent = `Order #${orderNum}`;
     }
 
+    if (typeof window.sendCustomerOrderNotification === 'function') {
+        window.sendCustomerOrderNotification(
+            'Order Confirmed! 🎉',
+            `Order #${orderNum}${finalTotal ? ` (₹${finalTotal})` : ''} is placed! Freshly preparing your order.`,
+            orderNum
+        );
+    }
+
     updateOrderSuccessProgress(createdOrder?.status || 'confirmed', createdOrder);
 
     const avatarInitial = custName && String(custName).trim()
@@ -20269,3 +20277,75 @@ function updateWishlistIcons(prodId) {
         syncOfflineState();
     }
 })();
+
+// Customer Mobile Order Notification Controller (Heads-Up Banner + Native System Notification)
+window.sendCustomerOrderNotification = async function (title, body, orderNum = '') {
+    try {
+        // 1. In-App Mobile Heads-Up Notification Banner (works across Web, iOS, Android WebView)
+        let banner = document.getElementById('chocoMobileNotifBanner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'chocoMobileNotifBanner';
+            banner.className = 'choco-mobile-notif-banner';
+            banner.setAttribute('role', 'status');
+            banner.setAttribute('aria-live', 'polite');
+            banner.innerHTML = `
+                <img src="assets/icons/icon-192x192.png" alt="Chocoloom" class="choco-notif-icon">
+                <div class="choco-notif-body">
+                    <div class="choco-notif-head">
+                        <span class="choco-notif-app">Chocoloom</span>
+                        <span class="choco-notif-time">now</span>
+                    </div>
+                    <div class="choco-notif-title" id="chocoNotifTitle"></div>
+                    <div class="choco-notif-text" id="chocoNotifText"></div>
+                </div>
+            `;
+            document.body.appendChild(banner);
+        }
+        const tEl = document.getElementById('chocoNotifTitle');
+        const pEl = document.getElementById('chocoNotifText');
+        if (tEl) tEl.textContent = title || 'Order Update';
+        if (pEl) pEl.textContent = body || '';
+
+        clearTimeout(window.__chocoNotifTimer);
+        banner.classList.remove('is-visible');
+        void banner.offsetWidth;
+        banner.classList.add('is-visible');
+        window.__chocoNotifTimer = setTimeout(() => {
+            banner.classList.remove('is-visible');
+        }, 4800);
+
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([80, 40, 100]);
+        }
+
+        // 2. Native / Browser System Notification
+        if (typeof Notification === 'undefined') return;
+        let perm = Notification.permission;
+        if (perm === 'default') {
+            perm = await Notification.requestPermission();
+        }
+        if (perm !== 'granted') return;
+
+        const options = {
+            body: body || '',
+            icon: 'assets/icons/icon-192x192.png',
+            badge: 'assets/icons/icon-192x192.png',
+            tag: orderNum ? `chocoloom-order-${orderNum}` : 'chocoloom-order',
+            renotify: true,
+            vibrate: [120, 60, 120],
+            data: { orderNumber: orderNum }
+        };
+
+        if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && typeof reg.showNotification === 'function') {
+                await reg.showNotification(title || 'Chocoloom Order', options);
+                return;
+            }
+        }
+        new Notification(title || 'Chocoloom Order', options);
+    } catch (err) {
+        console.warn('Order notification notice:', err);
+    }
+};

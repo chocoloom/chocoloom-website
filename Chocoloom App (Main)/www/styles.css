@@ -25320,3 +25320,72 @@ body:has(#dockNavUni.active) main {
         animation: none !important;
     }
 }
+
+/* ==================== MOBILE HEADS-UP ORDER NOTIFICATION BANNER ==================== */
+.choco-mobile-notif-banner {
+    position: fixed;
+    top: calc(10px + max(env(safe-area-inset-top, 0px), 16px));
+    left: 50%;
+    transform: translate3d(-50%, -140%, 0);
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+    z-index: 2147483645;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.choco-mobile-notif-banner.is-visible {
+    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.choco-notif-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.choco-notif-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.choco-notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+
+.choco-notif-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.choco-notif-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.35;
+    margin-top: 1px;
+}
