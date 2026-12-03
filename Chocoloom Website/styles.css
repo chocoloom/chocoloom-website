@@ -6083,8 +6083,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     backdrop-filter: blur(28px) saturate(200%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 9999px;
-    padding: 3px;
-    height: 48px;
+    padding: 4px;
+    height: 52px;
     padding: 4px;
     height: 52px;
     display: flex;
@@ -6113,8 +6113,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
 /* Fluid Sliding Liquid Glass Thumb */
 .dock-slider-thumb {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
+    top: 4px;
+    bottom: 4px;
     top: 4px;
     bottom: 4px;
     left: 0;
@@ -6142,7 +6142,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     justify-content: center;
     gap: 5px;
     padding: 0 11px;
-    height: 40px;
+    height: 44px;
     height: 44px;
     border: 1px solid transparent;
     background: transparent;
@@ -6240,7 +6240,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 9999px;
     padding: 0 11px !important;
-    height: 48px !important;
+    height: 52px !important;
     height: 52px !important;
     min-width: 68px !important;
     max-width: 78px !important;
@@ -6359,22 +6359,22 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     .dock-main-pill,
     .dock-dining-pill,
     .dock-uni-pill {
-        height: 46px !important;
+        height: 50px !important;
         height: 50px !important;
     }
 
     .dock-one-logo {
-        height: 22px !important;
+        height: 23px !important;
         height: 23px !important;
         width: auto !important;
         max-width: 48px !important;
-        max-height: 22px !important;
+        max-height: 23px !important;
         max-height: 23px !important;
     }
 
     .dock-uni-pill {
         padding: 0 11px !important;
-        height: 46px !important;
+        height: 50px !important;
         height: 50px !important;
         min-width: 66px !important;
         max-width: 76px !important;
@@ -6391,12 +6391,12 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     .dock-main-pill,
     .dock-dining-pill,
     .dock-uni-pill {
-        height: 44px !important;
+        height: 48px !important;
         height: 48px !important;
     }
 
     .dock-slider-thumb {
-        height: 38px !important;
+        height: 40px !important;
         height: 40px !important;
     }
 
@@ -6404,7 +6404,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
         padding: 0 8px;
         gap: 4px;
         font-size: 11px;
-        height: 38px;
+        height: 40px;
         height: 40px;
     }
 

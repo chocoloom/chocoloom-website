@@ -17999,7 +17999,7 @@ window.ensureWorkshopModalDOM = function () {
         <div class="game-modal-card workshop-modal-card" onclick="event.stopPropagation()">
             <!-- Banner Image & Badges -->
             <div class="workshop-modal-banner-wrap">
-                <img src="assets/workshop_banner.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" class="workshop-modal-banner-img" onerror="this.src='assets/categories/specialty_cakes.webp'">
+                <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" class="workshop-modal-banner-img" onerror="this.src='assets/categories/specialty_cakes.webp'">
                 <div class="workshop-modal-banner-overlay">
                     <div class="workshop-banner-top">
                         <span class="workshop-pill-offline" style="background:#ede8ff; color:#7c5cfc; font-weight:800;">

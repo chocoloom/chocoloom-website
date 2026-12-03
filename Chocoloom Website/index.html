@@ -471,7 +471,7 @@
 
         <!-- Chocoloom Workshops Spotlight -->
         <section class="workshop-spotlight-section" aria-label="Chocoloom Workshops">
-            <a href="workshop/" class="workshop-spotlight-card">
+            <a href="javascript:void(0)" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" class="workshop-spotlight-card">
                 <div class="workshop-spotlight-media">
                     <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Workshops in Bhimavaram" loading="lazy" onerror="this.src='workshop/assets/workshop_hero.jpg'">
                 </div>
@@ -1959,14 +1959,14 @@
                         </svg></div>
                     <span class="profile-list-item-text">Share the app</span>
                 </button>
-                <a href="workshop/" class="profile-list-item" onclick="closeProfileScreen()">
+                <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof openWorkshopModal==='function') openWorkshopModal();">
                     <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                             stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                             <path d="M6 12v5c3 3 9 3 12 0v-5" />
                         </svg></div>
                     <span class="profile-list-item-text">Chocoloom Workshops</span>
-                </a>
+                </button>
                 <button type="button" class="profile-list-item"
                     onclick="closeProfileScreen(); if(typeof showToast==='function') showToast('Chocoloom - Premium Handcrafted Bakery & Chocolaterie', 'fa-solid fa-circle-info', '#7c5cfc');">
                     <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -2215,7 +2215,7 @@
             </button>
 
             <!-- Workshop -->
-            <a class="dock-tab-btn" id="dockNavWorkshop" href="workshop/" aria-label="Workshop">
+            <button class="dock-tab-btn" id="dockNavWorkshop" type="button" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" aria-label="Workshop">
                 <span class="dock-tab-icon">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
@@ -2224,7 +2224,7 @@
                     </svg>
                 </span>
                 <span>Workshop</span>
-            </a>
+            </button>
         </nav>
 
         <!-- 2. Right Pill (One / Uni Chocoloom) -->
