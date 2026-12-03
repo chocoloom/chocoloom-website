@@ -882,7 +882,7 @@
                     <div class="loc-form-row">
                         <label class="loc-form-label" for="customLocAddressInput">Door No. &amp; Street / Building *</label>
                         <input type="text" id="customLocAddressInput" class="loc-form-input"
-                            placeholder="e.g. D.No 20-1-6, Sri Sai Residency, JP Road" autocomplete="off">
+                            placeholder="Door No., Street / Building Name" autocomplete="off">
                     </div>
 
                     <div class="loc-form-row">
