@@ -18096,12 +18096,6 @@ window.ensureWorkshopModalDOM = function () {
                 <div class="ws-fullbleed-hero">
                     <img src="assets/workshop_hero_banner.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='assets/workshop_spotlight.jpg'">
                     <div class="ws-hero-scrim"></div>
-                    <div class="ws-hero-overlay-content">
-                        <div class="ws-hero-badges-row">
-                            <span class="workshop-hero-tag">CREATE • PLAY • ENJOY</span>
-                            <span class="ws-seat-badge"><i class="fa-solid fa-fire"></i> 20 Seats / Batch</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Overlapping Curved Cream Sheet -->
