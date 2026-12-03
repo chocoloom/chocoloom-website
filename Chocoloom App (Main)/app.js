@@ -7417,16 +7417,20 @@ function renderCustomizationModalContent() {
     currentCustomization.isCooling = isCooling;
     const isFlavourChosen = !hasFlavours || Boolean(currentFlavour);
 
+    const categoryName = dish.category || 'Specialty Cakes';
+    const catLower = categoryName.toLowerCase().trim();
+    const isNonCakeItem = ['chocolates', 'snacks', 'snacks & munchies', 'desserts', 'shakes', 'brownies', 'combos', 'combo gifts', 'extras', 'dark', 'milk', 'ruby'].includes(catLower);
+    const hasEggOption = (dish.has_egg_option !== false) && (hasWeight || isBento) && !isNonCakeItem;
+
     const baseWeightPrice = hasWeight ? getWeightPrice(dish, currentWeightKey) : Number(dish.price || 0);
     const flavourPriceForWeight = (hasFlavours && currentFlavour) ? getDishFlavourPrice(dish, currentFlavour, currentWeightKey) : baseWeightPrice;
     const selectedCoolingPrice = hasCooling ? getCoolingCharge(dish, currentWeightKey) : 0;
     const currentCoolingCharge = (hasCooling && isCooling) ? selectedCoolingPrice : 0;
-    const currentEgglessPrice = isEggless ? getEgglessPrice(currentWeightKey) : 0;
+    const currentEgglessPrice = (hasEggOption && isEggless) ? getEgglessPrice(currentWeightKey) : 0;
     const totalUnit = flavourPriceForWeight + currentCoolingCharge + currentEgglessPrice;
 
     const dishImg = dish.image || 'assets/logo.png';
-    const isVeg = isEggless;
-    const categoryName = dish.category || 'Specialty Cakes';
+    const isVeg = hasEggOption ? isEggless : (dish.isVeg !== false);
 
     body.innerHTML = `
         <!-- Dish Banner Summary -->
@@ -7436,9 +7440,9 @@ function renderCustomizationModalContent() {
                 <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
                     <span class="${isVeg ? 'veg-icon' : 'non-veg-icon'}"></span>
                     <span style="font-size: 11px; font-weight: 700; color: var(--primary); background: rgba(124, 92, 252, 0.1); padding: 1px 6px; border-radius: 4px;">${categoryName}</span>
-                    <span style="font-size: 10.5px; font-weight: 700; color: ${isEggless ? '#15803d' : '#b45309'}; background: ${isEggless ? '#dcfce7' : '#fef3c7'}; padding: 1px 6px; border-radius: 4px;">
+                    ${hasEggOption ? `<span style="font-size: 10.5px; font-weight: 700; color: ${isEggless ? '#15803d' : '#b45309'}; background: ${isEggless ? '#dcfce7' : '#fef3c7'}; padding: 1px 6px; border-radius: 4px;">
                         ${isEggless ? '🌱 100% Eggless' : '🥚 With Egg'}
-                    </span>
+                    </span>` : `<span style="font-size: 10.5px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 4px;">🌱 100% Pure Veg</span>`}
                 </div>
                 <h4 class="customization-product-title" title="${dish.name}">${dish.name}</h4>
                 <div class="customization-product-meta">
@@ -7491,6 +7495,7 @@ function renderCustomizationModalContent() {
         </div>
         `}
 
+        ${hasEggOption ? `
         <!-- Section 2: Dietary Preference (Egg or Eggless) -->
         <div class="customization-section-card">
             <div class="customization-section-header">
@@ -7532,6 +7537,7 @@ function renderCustomizationModalContent() {
                 </label>
             </div>
         </div>
+        ` : ''}
 
         ${hasCooling ? `
         <!-- Section 3: Choose Cake Cooling Option -->
@@ -19638,26 +19644,31 @@ window.renderProductDetailPageContent = function () {
     currentCustomization.isCooling = isCooling;
     const isFlavourChosen = !hasFlavours || Boolean(currentFlavour);
 
+    const categoryName = dish.category || 'Specialty Cakes';
+    const catLower = categoryName.toLowerCase().trim();
+    const isNonCakeItem = ['chocolates', 'snacks', 'snacks & munchies', 'desserts', 'shakes', 'brownies', 'combos', 'combo gifts', 'extras', 'dark', 'milk', 'ruby'].includes(catLower);
+    const hasEggOption = (dish.has_egg_option !== false) && (hasWeight || isBento) && !isNonCakeItem;
+
     const baseWeightPrice = hasWeight ? getWeightPrice(dish, currentWeightKey) : Number(dish.price || 0);
     const flavourPriceForWeight = (hasFlavours && currentFlavour) ? getDishFlavourPrice(dish, currentFlavour, currentWeightKey) : baseWeightPrice;
     const selectedCoolingPrice = hasCooling ? getCoolingCharge(dish, currentWeightKey) : 0;
     const currentCoolingCharge = (hasCooling && isCooling) ? selectedCoolingPrice : 0;
-    const currentEgglessPrice = isEggless ? getEgglessPrice(currentWeightKey) : 0;
+    const currentEgglessPrice = (hasEggOption && isEggless) ? getEgglessPrice(currentWeightKey) : 0;
     const totalUnit = flavourPriceForWeight + currentCoolingCharge + currentEgglessPrice;
 
     const weightOpt = WEIGHT_CONFIG.find(w => w.key === currentWeightKey) || WEIGHT_CONFIG[0];
     const originalPrice = dish.originalPrice ? Math.round(Number(dish.originalPrice) * (hasWeight ? (weightOpt.key === 'half_kg' ? 1 : (weightOpt.key === '1kg' ? 1.5 : (weightOpt.key === '1_5kg' ? 2 : (weightOpt.key === '2kg' ? 2.5 : 3.5)))) : 1)) : 0;
     const hasDiscount = originalPrice > totalUnit;
     const discountPercent = hasDiscount ? Math.round(((originalPrice - totalUnit) / originalPrice) * 100) : 0;
-    const isVeg = isEggless;
-    const categoryName = dish.category || 'Specialty Cakes';
+    const isVeg = hasEggOption ? isEggless : (dish.isVeg !== false);
 
     // Specs summary string for sticky bar
     const specsArr = [];
     if (hasWeight) specsArr.push(weightOpt.weightTag);
     else if (isBento) specsArr.push('Bento Box');
     if (currentFlavour) specsArr.push(currentFlavour);
-    specsArr.push(isEggless ? '🌱 Eggless' : '🥚 With Egg');
+    if (hasEggOption) specsArr.push(isEggless ? '🌱 Eggless' : '🥚 With Egg');
+    else specsArr.push('🌱 100% Pure Veg');
     if (hasCooling && isCooling) specsArr.push('❄️ Cooling');
     const specsText = specsArr.join(' • ');
 
@@ -19675,8 +19686,8 @@ window.renderProductDetailPageContent = function () {
                 <span>${dish.rating || '4.9'} (${dish.reviewsCount || '180+'} ratings)</span>
             </span>
             <span class="pdp-cat-pill">${categoryName}</span>
-            <span style="font-size: 11px; font-weight: 800; color: ${isEggless ? '#15803d' : '#b45309'}; background: ${isEggless ? '#dcfce7' : '#fef3c7'}; padding: 4px 10px; border-radius: 8px;">
-                ${isEggless ? '🌱 100% PURE VEG' : '🥚 CLASSIC RECIPE'}
+            <span style="font-size: 11px; font-weight: 800; color: ${isVeg ? '#15803d' : '#b45309'}; background: ${isVeg ? '#dcfce7' : '#fef3c7'}; padding: 4px 10px; border-radius: 8px;">
+                ${isVeg ? '🌱 100% PURE VEG' : '🥚 CLASSIC RECIPE'}
             </span>
         </div>
 
@@ -19695,6 +19706,7 @@ window.renderProductDetailPageContent = function () {
             <span>Freshly baked upon order • Handcrafted & Delivered in <strong>25–40 mins</strong> in Bhimavaram</span>
         </div>
 
+        ${hasEggOption ? `
         <!-- Segmented Dietary Preference Switch -->
         <div class="pdp-dietary-switch">
             <button type="button" class="pdp-dietary-btn ${!isEggless ? 'active' : ''}" onclick="selectCustomEggless(false)">
@@ -19705,6 +19717,7 @@ window.renderProductDetailPageContent = function () {
                 <span class="diet-badge">+₹${getEgglessPrice(currentWeightKey)}</span>
             </button>
         </div>
+        ` : ''}
 
         <p class="pdp-desc">
             ${dish.description || 'Indulge in freshly baked artisan confectionery crafted with premium ingredients, real rich cocoa, and master culinary passion by Chocoloom.'}
