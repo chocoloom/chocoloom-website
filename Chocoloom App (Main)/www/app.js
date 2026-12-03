@@ -5797,9 +5797,9 @@ window.syncBottomDockVisibility = function () {
 
     const hasNonHomeModalOpen = Boolean(
         document.querySelector(
-            '.modal-backdrop.open:not(#userOrdersModalBackdrop), ' +
+            '.modal-backdrop.open:not(#userOrdersModalBackdrop):not(#workshopModalBackdrop), ' +
             '.bespoke-modal-backdrop.open, ' +
-            '.game-modal-backdrop.open, ' +
+            '.game-modal-backdrop.open:not(#workshopModalBackdrop), ' +
             '.tombola-coming-soon-backdrop.open, ' +
             '.custom-modal-backdrop.open, ' +
             '.buy-card-modal-backdrop, ' +
@@ -16931,6 +16931,9 @@ window.closeOrdersModal = function () {
     if (typeof window.syncBottomDockVisibility === 'function') {
         window.syncBottomDockVisibility();
     }
+    if (typeof window.syncBottomDockVisibility === 'function') {
+        window.syncBottomDockVisibility();
+    }
 };
 
 // Global Backdrop Click-to-Close for User Orders Modal
@@ -18043,6 +18046,9 @@ window.openWorkshopModal = function () {
         if (typeof window.syncDockState === 'function') {
             window.syncDockState('workshop');
         }
+        if (typeof window.syncBottomDockVisibility === 'function') {
+            window.syncBottomDockVisibility();
+        }
         renderWorkshopUI();
     }
 };
@@ -18053,6 +18059,9 @@ window.closeWorkshopModal = function () {
     document.body.style.overflow = '';
     if (typeof window.syncDockState === 'function') {
         window.syncDockState(window.IS_UNI_CHOCOLOOM_PAGE ? 'uni' : 'delivery');
+    }
+    if (typeof window.syncBottomDockVisibility === 'function') {
+        window.syncBottomDockVisibility();
     }
 };
 
