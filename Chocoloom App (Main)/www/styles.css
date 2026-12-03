@@ -6135,8 +6135,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 0 18px;
+    gap: 6px;
+    padding: 0 12px;
     height: 44px;
     border: 1px solid transparent;
     background: transparent;
@@ -6144,7 +6144,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     cursor: pointer;
     text-decoration: none;
     color: #e2e8f0;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.2px;
@@ -6156,6 +6156,24 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     -webkit-tap-highlight-color: transparent;
     box-sizing: border-box;
     z-index: 2;
+}
+
+@media (max-width: 410px) {
+    .dock-tab-btn {
+        padding: 0 10px;
+        gap: 5px;
+        font-size: 11.5px;
+    }
+
+    .dock-tab-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .dock-tab-icon svg {
+        width: 18px;
+        height: 18px;
+    }
 }
 
 .dock-tab-btn span:not(.dock-tab-icon) {
