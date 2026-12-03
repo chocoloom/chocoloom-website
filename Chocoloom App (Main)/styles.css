@@ -5934,15 +5934,15 @@ body.ad-fullscreen-active {
 
 .chocoloom-bottom-dock {
     position: fixed;
-    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     justify-content: center;
     width: max-content;
-    max-width: calc(100vw - 16px);
-    gap: 8px;
+    max-width: calc(100vw - 24px);
+    gap: 6px;
     z-index: 100005;
     pointer-events: auto;
     user-select: none;
@@ -6006,7 +6006,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
 /* Grounded floating position with comfortable bottom spacing */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
     .chocoloom-bottom-dock {
-        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -6083,18 +6083,19 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     backdrop-filter: blur(28px) saturate(200%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 9999px;
-    padding: 4px;
-    height: 52px;
+    padding: 3px;
+    height: 48px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     box-sizing: border-box;
     box-shadow:
         inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.35),
         inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.25),
         0 12px 30px -4px rgba(0, 0, 0, 0.45),
         0 4px 10px rgba(0, 0, 0, 0.25);
-    flex-shrink: 0;
+    flex: 0 1 auto;
+    min-width: 0;
     position: relative;
     overflow: hidden;
     touch-action: pan-y;
@@ -6110,8 +6111,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
 /* Fluid Sliding Liquid Glass Thumb */
 .dock-slider-thumb {
     position: absolute;
-    top: 4px;
-    bottom: 4px;
+    top: 3px;
+    bottom: 3px;
     left: 0;
     width: 0;
     border-radius: 9999px;
@@ -6135,16 +6136,16 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 12px;
-    height: 44px;
+    gap: 5px;
+    padding: 0 11px;
+    height: 40px;
     border: 1px solid transparent;
     background: transparent;
     border-radius: 9999px;
     cursor: pointer;
     text-decoration: none;
     color: #e2e8f0;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.2px;
@@ -6158,21 +6159,21 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     z-index: 2;
 }
 
-@media (max-width: 410px) {
+@media (max-width: 420px) {
     .dock-tab-btn {
-        padding: 0 10px;
-        gap: 5px;
+        padding: 0 9px;
+        gap: 4px;
         font-size: 11.5px;
     }
 
     .dock-tab-icon {
-        width: 18px;
-        height: 18px;
+        width: 17px !important;
+        height: 17px !important;
     }
 
     .dock-tab-icon svg {
-        width: 18px;
-        height: 18px;
+        width: 17px !important;
+        height: 17px !important;
     }
 }
 
@@ -6233,10 +6234,10 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     backdrop-filter: blur(28px) saturate(200%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 9999px;
-    padding: 0 16px !important;
-    height: 52px !important;
-    min-width: 82px !important;
-    max-width: 96px !important;
+    padding: 0 11px !important;
+    height: 48px !important;
+    min-width: 68px !important;
+    max-width: 78px !important;
     width: auto !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -6352,53 +6353,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     .dock-main-pill,
     .dock-dining-pill,
     .dock-uni-pill {
-        height: 52px !important;
-    }
-
-    .dock-one-logo {
-        height: 26px !important;
-        width: auto !important;
-        max-width: 58px !important;
-        max-height: 26px !important;
-    }
-
-    .dock-uni-pill {
-        padding: 0 14px !important;
-        height: 52px !important;
-        min-width: 76px !important;
-        max-width: 90px !important;
-    }
-}
-
-/* Responsiveness on smaller mobile devices (<= 380px) */
-@media (max-width: 380px) {
-    .chocoloom-bottom-dock {
-        gap: 5px;
-        max-width: calc(100vw - 12px);
-    }
-
-    .dock-main-pill,
-    .dock-dining-pill,
-    .dock-uni-pill {
         height: 46px !important;
-    }
-
-    .dock-slider-thumb {
-        height: 38px !important;
-    }
-
-    .dock-tab-btn {
-        padding: 0 12px;
-        font-size: 12px;
-        height: 38px;
-    }
-
-    .dock-dining-pill,
-    .dock-uni-pill {
-        padding: 0 10px !important;
-        font-size: 12px;
-        min-width: 62px !important;
-        max-width: 72px !important;
     }
 
     .dock-one-logo {
@@ -6408,9 +6363,56 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
         max-height: 22px !important;
     }
 
+    .dock-uni-pill {
+        padding: 0 11px !important;
+        height: 46px !important;
+        min-width: 66px !important;
+        max-width: 76px !important;
+    }
+}
+
+/* Responsiveness on smaller mobile devices (<= 380px) */
+@media (max-width: 380px) {
+    .chocoloom-bottom-dock {
+        gap: 5px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .dock-main-pill,
+    .dock-dining-pill,
+    .dock-uni-pill {
+        height: 44px !important;
+    }
+
+    .dock-slider-thumb {
+        height: 38px !important;
+    }
+
+    .dock-tab-btn {
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 11px;
+        height: 38px;
+    }
+
+    .dock-dining-pill,
+    .dock-uni-pill {
+        padding: 0 9px !important;
+        font-size: 11px;
+        min-width: 58px !important;
+        max-width: 68px !important;
+    }
+
+    .dock-one-logo {
+        height: 20px !important;
+        width: auto !important;
+        max-width: 44px !important;
+        max-height: 20px !important;
+    }
+
     .dock-tab-icon svg {
-        width: 18px;
-        height: 18px;
+        width: 16px !important;
+        height: 16px !important;
     }
 }
 
