@@ -18094,7 +18094,7 @@ window.ensureWorkshopModalDOM = function () {
             <div class="workshop-page-scroll">
                 <!-- Edge-to-Edge Full-Bleed Hero -->
                 <div class="ws-fullbleed-hero">
-                    <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='workshop/assets/workshop_hero.jpg'">
+                    <img src="assets/workshop_hero_banner.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='assets/workshop_spotlight.jpg'">
                     <div class="ws-hero-scrim"></div>
                     <div class="ws-hero-overlay-content">
                         <div class="ws-hero-badges-row">
