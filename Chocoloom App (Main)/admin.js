@@ -810,6 +810,9 @@ function handleIncomingOrder(order, triggerAlert = true) {
         playOrderChime();
         sendDesktopNotification(normalized);
         showNewOrderToast(normalized);
+        if (normalized.status === 'Confirmed' && typeof window.showIncomingOrderPopup === 'function') {
+            window.showIncomingOrderPopup(normalized);
+        }
     }
 
     if (orderKey) seenOrderKeys.add(orderKey);
@@ -1884,7 +1887,14 @@ function createOrderCardHTML(order) {
 
             <!-- Stepper Actions -->
             <div class="order-actions">
-                ${nextBtnDisplay ? `
+                ${order.status === 'Confirmed' ? `
+                    <button class="action-btn advance-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;" onclick="acceptIncomingOrder('${orderNum}')">
+                        <i class="fa-solid fa-check"></i> Accept Order
+                    </button>
+                    <button class="action-btn" style="background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); font-weight: 700;" onclick="rejectIncomingOrder('${orderNum}')">
+                        <i class="fa-solid fa-xmark"></i> Reject
+                    </button>
+                ` : nextBtnDisplay ? `
                     <button class="action-btn advance-btn" onclick="advanceOrderStatus('${orderNum}')">
                         ${nextBtnText}
                     </button>
@@ -1899,7 +1909,7 @@ function createOrderCardHTML(order) {
                 <button class="action-btn icon-only" title="View Full Order Details" onclick="openOrderDetailsModal('${orderNum}')">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
-                ${order.status !== 'Cancelled' && order.status !== 'Delivered' ? `
+                ${order.status !== 'Cancelled' && order.status !== 'Delivered' && order.status !== 'Confirmed' ? `
                     <button class="action-btn icon-only" title="Cancel Order" style="color: #dc2626;" onclick="updateOrderStatus('${orderNum}', 'Cancelled')">
                         <i class="fa-solid fa-ban"></i>
                     </button>
@@ -3363,40 +3373,61 @@ window.processAndUploadProductImage = async function (file) {
     try {
         let generatedUrl = null;
 
-        // 1. Try Supabase Storage (with client-side WebP compression and 1-year immutable cache)
-        if (supabaseClient && supabaseClient.storage) {
+        // Compress client-side to WebP (<100KB) before uploading
+        const compressedBlob = await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                let w = img.width;
+                let h = img.height;
+                const maxDim = 1000;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
+            };
+            img.onerror = () => resolve(file);
+            img.src = URL.createObjectURL(file);
+        });
+
+        const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
+        const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
+
+        // 1. Primary: Upload to Cloudflare R2 (Unlimited $0 egress + 1-year immutable cache)
+        try {
+            const r2Res = await fetch('https://chocoloom-images-upload.chocoloom.workers.dev/upload', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': uploadPayload.type || 'image/webp',
+                    'X-Upload-Key': 'chl_r2_9f4c2a8e1d7b6035a9c4e2f8b1d0736a',
+                    'X-File-Name': fileName
+                },
+                body: uploadPayload
+            });
+            if (r2Res.ok) {
+                const r2Data = await r2Res.json();
+                if (r2Data && r2Data.success && r2Data.url) {
+                    generatedUrl = r2Data.url;
+                    console.log('✅ Uploaded optimized WebP to Cloudflare R2:', generatedUrl);
+                }
+            }
+        } catch (r2Err) {
+            console.warn('Cloudflare R2 upload fallback:', r2Err);
+        }
+
+        // 2. Fallback: Try Supabase Storage if R2 is unavailable
+        if (!generatedUrl && supabaseClient && supabaseClient.storage) {
             try {
-                // Compress client-side to WebP (<100KB) before uploading to save Supabase Egress
-                const compressedBlob = await new Promise((resolve) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        const maxDim = 1000;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
-                    };
-                    img.onerror = () => resolve(file);
-                    img.src = URL.createObjectURL(file);
-                });
-
-                const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
-                const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
-
-                // 1-year browser cache (31536000s) prevents repeated downloads from Supabase Storage
                 const { data, error } = await supabaseClient.storage
                     .from('products')
                     .upload(fileName, uploadPayload, {
@@ -3409,7 +3440,7 @@ window.processAndUploadProductImage = async function (file) {
                     const { data: pubData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
                     if (pubData && pubData.publicUrl) {
                         generatedUrl = pubData.publicUrl;
-                        console.log('✅ Uploaded optimized WebP to Supabase Storage (1-year cache):', generatedUrl);
+                        console.log('✅ Uploaded optimized WebP to Supabase Storage (fallback):', generatedUrl);
                     }
                 }
             } catch (supErr) {
@@ -7780,20 +7811,37 @@ const DEFAULT_COUPONS = [
     }
 ];
 
-// Load all coupons from LocalStorage, catalog_overrides.json or Defaults
+// Load all coupons from Cloud (Neon store_settings), LocalStorage, catalog_overrides.json or Defaults
 window.loadAllCoupons = async function (silent = false) {
     let couponsList = [];
 
-    // 1. LocalStorage
+    // 0. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
     try {
-        const stored = localStorage.getItem('chocoloom_custom_coupons');
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                couponsList = parsed;
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
+            if (rows && rows[0]?.value) {
+                const parsedCloud = JSON.parse(rows[0].value);
+                if (Array.isArray(parsedCloud)) {
+                    couponsList = parsedCloud;
+                    localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+                }
             }
         }
     } catch (e) { }
+
+    // 1. LocalStorage
+    if (!couponsList.length) {
+        try {
+            const stored = localStorage.getItem('chocoloom_custom_coupons');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    couponsList = parsed;
+                }
+            }
+        } catch (e) { }
+    }
 
     // 2. Fallback to catalog_overrides.json / save_catalog.php
     if (!couponsList.length) {
@@ -8363,21 +8411,76 @@ window.resetCouponsToDefault = function () {
     syncCouponsToServer(false).catch(() => { });
 };
 
-// Sync Coupons to Server & Broadcast Channel
+// Sync Coupons to Server, Neon Cloud, Supabase Realtime & Broadcast Channel
 window.syncCouponsToServer = async function (notify = false) {
     try {
-        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(AdminState.coupons));
+        const serializedCoupons = JSON.stringify(AdminState.coupons || []);
+        localStorage.setItem('chocoloom_custom_coupons', serializedCoupons);
 
-        if (typeof syncCatalogToServer === 'function') {
-            await syncCatalogToServer();
+        // 1. Instant Real-Time Broadcast to all open Customer Websites & Mobile Apps via Supabase Realtime
+        try {
+            if (adminLiveCatalogChannel) {
+                adminLiveCatalogChannel.send({
+                    type: 'broadcast',
+                    event: 'COUPONS_UPDATED',
+                    payload: {
+                        coupons: AdminState.coupons || [],
+                        timestamp: Date.now()
+                    }
+                }).catch(() => { });
+            } else if (supabaseClient) {
+                const ch = supabaseClient.channel('live-products-sync');
+                ch.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        ch.send({
+                            type: 'broadcast',
+                            event: 'COUPONS_UPDATED',
+                            payload: {
+                                coupons: AdminState.coupons || [],
+                                timestamp: Date.now()
+                            }
+                        }).catch(() => { });
+                    }
+                });
+            }
+        } catch (rtErr) {
+            console.warn('Supabase Realtime coupon broadcast note:', rtErr);
         }
 
+        // 2. Persist to Neon Postgres store_settings so new sessions & refreshes get live coupons
+        try {
+            const sql = getNeonClient();
+            if (sql) {
+                await sql`
+                    CREATE TABLE IF NOT EXISTS store_settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT,
+                        updated_at TIMESTAMPTZ DEFAULT NOW()
+                    );
+                `;
+                await sql`
+                    INSERT INTO store_settings (key, value, updated_at)
+                    VALUES ('coupons_json', ${serializedCoupons}, NOW())
+                    ON CONFLICT (key) DO UPDATE SET value = ${serializedCoupons}, updated_at = NOW();
+                `;
+                console.log('✅ Coupons synced to Neon Postgres cloud');
+            }
+        } catch (neonErr) {
+            console.warn('Neon coupon sync note:', neonErr);
+        }
+
+        // 3. Same-origin BroadcastChannel
         if (broadcastChannel) {
             broadcastChannel.postMessage({
                 type: 'COUPONS_UPDATED',
                 coupons: AdminState.coupons,
                 timestamp: Date.now()
             });
+        }
+
+        // 4. Legacy server / WP catalog sync (non-blocking)
+        if (typeof syncCatalogToServer === 'function') {
+            syncCatalogToServer().catch(() => { });
         }
 
         if (notify) {
@@ -8392,3 +8495,290 @@ window.syncCouponsToServer = async function (notify = false) {
 
 
 
+
+// ==================== ORDERS-ONLY RECEIVER MODE & APP WAKE LOCK ====================
+(function () {
+    let screenWakeLock = null;
+
+    async function requestAdminWakeLock() {
+        try {
+            if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+                screenWakeLock = await navigator.wakeLock.request('screen');
+                screenWakeLock.addEventListener('release', () => {
+                    screenWakeLock = null;
+                });
+            }
+        } catch (e) {}
+    }
+
+    function releaseAdminWakeLock() {
+        try {
+            if (screenWakeLock) {
+                screenWakeLock.release();
+                screenWakeLock = null;
+            }
+        } catch (e) {}
+    }
+
+    function applyOrdersOnlyMode(enabled) {
+        if (enabled) {
+            document.body.classList.add('orders-only-mode');
+            if (typeof window.switchAdminTab === 'function') {
+                window.switchAdminTab('orders');
+            }
+            requestAdminWakeLock();
+        } else {
+            document.body.classList.remove('orders-only-mode');
+            releaseAdminWakeLock();
+        }
+
+        document.querySelectorAll('.orders-only-btn').forEach((btn) => {
+            btn.classList.toggle('active', enabled);
+            const label = btn.querySelector('.orders-only-label');
+            if (label) {
+                label.textContent = enabled ? 'Orders Only: ON' : 'Orders Only: OFF';
+            }
+        });
+    }
+
+    window.toggleOrdersOnlyMode = function () {
+        const nextState = !document.body.classList.contains('orders-only-mode');
+        localStorage.setItem('chocoloom_orders_only_mode', nextState ? '1' : '0');
+        applyOrdersOnlyMode(nextState);
+        if (typeof showToast === 'function') {
+            showToast(
+                nextState
+                    ? 'Orders-Only Receiver Mode ON (focused on live orders)'
+                    : 'Full Admin Mode ON (all tabs visible)',
+                'fa-solid fa-inbox',
+                '#7c5cfc'
+            );
+        }
+    };
+
+    function initOrdersReceiverMode() {
+        const params = new URLSearchParams(window.location.search);
+        const urlMode = params.get('mode');
+        const isStandaloneApp =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true ||
+            (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+        let enabled = false;
+        if (urlMode === 'orders') {
+            enabled = true;
+            localStorage.setItem('chocoloom_orders_only_mode', '1');
+        } else if (urlMode === 'full') {
+            enabled = false;
+            localStorage.setItem('chocoloom_orders_only_mode', '0');
+        } else {
+            const saved = localStorage.getItem('chocoloom_orders_only_mode');
+            enabled = saved !== null ? saved === '1' : isStandaloneApp;
+        }
+
+        applyOrdersOnlyMode(enabled);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && document.body.classList.contains('orders-only-mode')) {
+                requestAdminWakeLock();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initOrdersReceiverMode);
+    } else {
+        initOrdersReceiverMode();
+    }
+})();
+
+// ==================== INCOMING ORDER SIREN POPUP & ACCEPT / REJECT ====================
+(function () {
+    let sirenInterval = null;
+    let activePopupOrderNumber = null;
+    const incomingPopupQueue = [];
+
+    function playSirenPulse() {
+        try {
+            if (typeof AdminState !== 'undefined' && AdminState.soundEnabled === false) return;
+            const ctx = (typeof getAudioContext === 'function') ? getAudioContext() : null;
+            if (!ctx) return;
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => { });
+            }
+
+            const now = ctx.currentTime;
+            const notes = [880, 1174.66, 880, 1174.66];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now + i * 0.18);
+
+                gain.gain.setValueAtTime(0.001, now + i * 0.18);
+                gain.gain.exponentialRampToValueAtTime(0.24, now + i * 0.18 + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.16);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.18);
+                osc.stop(now + i * 0.18 + 0.17);
+            });
+        } catch (e) { }
+    }
+
+    window.startOrderSiren = function () {
+        window.stopOrderSiren();
+        playSirenPulse();
+        sirenInterval = setInterval(playSirenPulse, 1400);
+        try {
+            if (navigator.vibrate) {
+                navigator.vibrate([450, 200, 450, 200, 650]);
+            }
+        } catch (e) { }
+    };
+
+    window.stopOrderSiren = function () {
+        if (sirenInterval) {
+            clearInterval(sirenInterval);
+            sirenInterval = null;
+        }
+        try {
+            if (navigator.vibrate) navigator.vibrate(0);
+        } catch (e) { }
+    };
+
+    function renderIncomingPopup(order) {
+        const modal = document.getElementById('incomingOrderAlertModal');
+        const titleEl = document.getElementById('incomingOrderTitle');
+        const bodyEl = document.getElementById('incomingOrderBody');
+        const acceptBtn = document.getElementById('incomingAcceptBtn');
+        const rejectBtn = document.getElementById('incomingRejectBtn');
+
+        if (!modal || !bodyEl) return;
+
+        activePopupOrderNumber = order.order_number;
+        if (titleEl) titleEl.textContent = `Order #${order.order_number}`;
+
+        const items = Array.isArray(order.items) ? order.items : [];
+        const itemsHtml = items.map(it => `
+            <div class="incoming-item-row">
+                <div>
+                    <strong>${it.quantity || 1}x ${escapeHtml(it.name || 'Bakery Item')}</strong>
+                    <div style="font-size: 12px; color: #64748b;">
+                        ${escapeHtml(it.options_summary || it.selected_weight || it.weight || 'Standard')}
+                    </div>
+                </div>
+                <span style="font-weight: 800; color: #0f172a;">₹${Number(it.price || 0) * Number(it.quantity || 1)}</span>
+            </div>
+        `).join('');
+
+        bodyEl.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1;">
+                <div>
+                    <div style="font-size: 16px; font-weight: 800; color: #0f172a;">${escapeHtml(order.customer_name || 'Customer')}</div>
+                    <div style="font-size: 13px; color: #475569;"><i class="fa-solid fa-phone"></i> ${escapeHtml(order.customer_phone || 'N/A')}</div>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 11px; font-weight: 700; color: #059669; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">
+                        ${escapeHtml(order.payment_method || 'COD')} (${order.payment_status === 'completed' ? 'Paid' : 'Pending'})
+                    </span>
+                    <div style="font-size: 22px; font-weight: 900; color: #7c5cfc; margin-top: 4px;">₹${order.final_total || 0}</div>
+                </div>
+            </div>
+            <div style="font-size: 12.5px; color: #475569; background: #f8fafc; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;">
+                <i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> ${escapeHtml(order.delivery_address || 'Delivery address not provided')}
+                ${order.delivery_notes ? `<div style="margin-top: 6px; color: #b45309;"><strong>Note:</strong> ${escapeHtml(order.delivery_notes)}</div>` : ''}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${itemsHtml || '<div>No item details</div>'}
+            </div>
+        `;
+
+        if (acceptBtn) {
+            acceptBtn.onclick = () => window.acceptIncomingOrder(order.order_number);
+        }
+        if (rejectBtn) {
+            rejectBtn.onclick = () => window.rejectIncomingOrder(order.order_number);
+        }
+
+        modal.classList.add('open');
+        window.startOrderSiren();
+    }
+
+    function showNextQueuedOrder() {
+        while (incomingPopupQueue.length > 0) {
+            const nextOrder = incomingPopupQueue.shift();
+            const live = (AdminState.orders || []).find(o => o.order_number === nextOrder.order_number) || nextOrder;
+            if (live.status === 'Confirmed') {
+                renderIncomingPopup(live);
+                return;
+            }
+        }
+        activePopupOrderNumber = null;
+        window.stopOrderSiren();
+        const modal = document.getElementById('incomingOrderAlertModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    window.showIncomingOrderPopup = function (order) {
+        if (!order || !order.order_number) return;
+        if (activePopupOrderNumber === order.order_number) return;
+        if (activePopupOrderNumber) {
+            if (!incomingPopupQueue.some(o => o.order_number === order.order_number)) {
+                incomingPopupQueue.push(order);
+            }
+            return;
+        }
+        renderIncomingPopup(order);
+    };
+
+    window.acceptIncomingOrder = async function (orderNumber) {
+        window.stopOrderSiren();
+        if (typeof updateOrderStatus === 'function') {
+            await updateOrderStatus(orderNumber, 'Preparing');
+        }
+        if (typeof showToast === 'function') {
+            showToast(`✅ Order #${orderNumber} Accepted & Sent to Kitchen!`, 'fa-solid fa-circle-check', '#10b981');
+        }
+        if (activePopupOrderNumber === orderNumber) {
+            showNextQueuedOrder();
+        }
+    };
+
+    window.rejectIncomingOrder = async function (orderNumber) {
+        window.stopOrderSiren();
+        if (typeof updateOrderStatus === 'function') {
+            await updateOrderStatus(orderNumber, 'Cancelled');
+        }
+        if (typeof showToast === 'function') {
+            showToast(`❌ Order #${orderNumber} Rejected`, 'fa-solid fa-ban', '#ef4444');
+        }
+        if (activePopupOrderNumber === orderNumber) {
+            showNextQueuedOrder();
+        }
+    };
+
+    // Bridge called by Android MainActivity when background service detects or updates an order
+    window.onAndroidOrderEvent = async function (orderNumber, triggerPopup) {
+        if (typeof loadAllOrders === 'function') {
+            await loadAllOrders(false);
+        }
+        if (triggerPopup && orderNumber) {
+            const found = (AdminState.orders || []).find(o => o.order_number === orderNumber);
+            if (found && found.status === 'Confirmed') {
+                window.showIncomingOrderPopup(found);
+            }
+        }
+    };
+
+    // Unlock Web Audio on first user interaction so siren always plays cleanly
+    ['touchstart', 'click'].forEach(evt => {
+        document.addEventListener(evt, function unlockAudioOnce() {
+            try {
+                const ctx = (typeof getAudioContext === 'function') ? getAudioContext() : null;
+                if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => { });
+            } catch (e) { }
+        }, { once: true, passive: true });
+    });
+})();

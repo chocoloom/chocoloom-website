@@ -3373,40 +3373,61 @@ window.processAndUploadProductImage = async function (file) {
     try {
         let generatedUrl = null;
 
-        // 1. Try Supabase Storage (with client-side WebP compression and 1-year immutable cache)
-        if (supabaseClient && supabaseClient.storage) {
+        // Compress client-side to WebP (<100KB) before uploading
+        const compressedBlob = await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                let w = img.width;
+                let h = img.height;
+                const maxDim = 1000;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
+            };
+            img.onerror = () => resolve(file);
+            img.src = URL.createObjectURL(file);
+        });
+
+        const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
+        const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
+
+        // 1. Primary: Upload to Cloudflare R2 (Unlimited $0 egress + 1-year immutable cache)
+        try {
+            const r2Res = await fetch('https://chocoloom-images-upload.chocoloom.workers.dev/upload', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': uploadPayload.type || 'image/webp',
+                    'X-Upload-Key': 'chl_r2_9f4c2a8e1d7b6035a9c4e2f8b1d0736a',
+                    'X-File-Name': fileName
+                },
+                body: uploadPayload
+            });
+            if (r2Res.ok) {
+                const r2Data = await r2Res.json();
+                if (r2Data && r2Data.success && r2Data.url) {
+                    generatedUrl = r2Data.url;
+                    console.log('✅ Uploaded optimized WebP to Cloudflare R2:', generatedUrl);
+                }
+            }
+        } catch (r2Err) {
+            console.warn('Cloudflare R2 upload fallback:', r2Err);
+        }
+
+        // 2. Fallback: Try Supabase Storage if R2 is unavailable
+        if (!generatedUrl && supabaseClient && supabaseClient.storage) {
             try {
-                // Compress client-side to WebP (<100KB) before uploading to save Supabase Egress
-                const compressedBlob = await new Promise((resolve) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        const maxDim = 1000;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
-                    };
-                    img.onerror = () => resolve(file);
-                    img.src = URL.createObjectURL(file);
-                });
-
-                const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
-                const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
-
-                // 1-year browser cache (31536000s) prevents repeated downloads from Supabase Storage
                 const { data, error } = await supabaseClient.storage
                     .from('products')
                     .upload(fileName, uploadPayload, {
@@ -3419,7 +3440,7 @@ window.processAndUploadProductImage = async function (file) {
                     const { data: pubData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
                     if (pubData && pubData.publicUrl) {
                         generatedUrl = pubData.publicUrl;
-                        console.log('✅ Uploaded optimized WebP to Supabase Storage (1-year cache):', generatedUrl);
+                        console.log('✅ Uploaded optimized WebP to Supabase Storage (fallback):', generatedUrl);
                     }
                 }
             } catch (supErr) {

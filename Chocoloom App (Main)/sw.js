@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.4.4';
+const CACHE_NAME = 'chocoloom-cache-v1.4.5';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -61,10 +61,10 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
 
-    // Bypass API / database sync requests from caching
+    // Bypass API / database sync requests from caching (keep Supabase Storage public images cacheable)
     if (url.pathname.includes('/save_catalog') ||
         url.pathname.includes('/api/') ||
-        url.hostname.includes('supabase.co') ||
+        (url.hostname.includes('supabase.co') && !url.pathname.includes('/storage/v1/object/public/')) ||
         url.hostname.includes('neon.tech')) {
         return;
     }
@@ -110,8 +110,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Immutable Supabase Storage Images: Strict Cache-First (no background re-fetch to save egress)
-    if (url.hostname.includes('supabase.co') && url.pathname.includes('/storage/v1/object/public/')) {
+    // Immutable Product Images (Cloudflare R2 & legacy Supabase Storage): Strict Cache-First (no background re-fetch)
+    if (url.hostname.endsWith('.r2.dev') ||
+        url.hostname === 'chocoloom-images-upload.chocoloom.workers.dev' ||
+        (url.hostname.includes('supabase.co') && url.pathname.includes('/storage/v1/object/public/'))) {
         event.respondWith(
             caches.match(request).then((cachedResponse) => {
                 if (cachedResponse) return cachedResponse;
