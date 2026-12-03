@@ -6085,6 +6085,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     border-radius: 9999px;
     padding: 3px;
     height: 48px;
+    padding: 4px;
+    height: 52px;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -6113,6 +6115,8 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     position: absolute;
     top: 3px;
     bottom: 3px;
+    top: 4px;
+    bottom: 4px;
     left: 0;
     width: 0;
     border-radius: 9999px;
@@ -6139,6 +6143,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     gap: 5px;
     padding: 0 11px;
     height: 40px;
+    height: 44px;
     border: 1px solid transparent;
     background: transparent;
     border-radius: 9999px;
@@ -6236,6 +6241,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     border-radius: 9999px;
     padding: 0 11px !important;
     height: 48px !important;
+    height: 52px !important;
     min-width: 68px !important;
     max-width: 78px !important;
     width: auto !important;
@@ -6354,18 +6360,22 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     .dock-dining-pill,
     .dock-uni-pill {
         height: 46px !important;
+        height: 50px !important;
     }
 
     .dock-one-logo {
         height: 22px !important;
+        height: 23px !important;
         width: auto !important;
         max-width: 48px !important;
         max-height: 22px !important;
+        max-height: 23px !important;
     }
 
     .dock-uni-pill {
         padding: 0 11px !important;
         height: 46px !important;
+        height: 50px !important;
         min-width: 66px !important;
         max-width: 76px !important;
     }
@@ -6382,10 +6392,12 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
     .dock-dining-pill,
     .dock-uni-pill {
         height: 44px !important;
+        height: 48px !important;
     }
 
     .dock-slider-thumb {
         height: 38px !important;
+        height: 40px !important;
     }
 
     .dock-tab-btn {
@@ -6393,6 +6405,7 @@ body:has(#razorpayUpiModal[style*="display: flex"]) .chocoloom-bottom-dock {
         gap: 4px;
         font-size: 11px;
         height: 38px;
+        height: 40px;
     }
 
     .dock-dining-pill,
@@ -23760,7 +23773,7 @@ body.product-detail-page {
    Cart Footer Split Bar - Payment Gateway Selector Pill + Proceed to Pay
    ========================================================================== */
 .cart-footer-split {
-    display: flex;
+    ... [truncated for diff preview] display: flex;
     align-items: stretch;
     gap: 10px;
     width: 100%;
@@ -24213,18 +24226,41 @@ body.chocoloom-scroll-locked {
 }
 
 @keyframes chocoOfflineFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
 }
 
 @keyframes chocoOfflinePulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(0.92); opacity: 0.72; }
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(0.92);
+        opacity: 0.72;
+    }
 }
 
 @keyframes chocoOfflineRing {
-    0% { transform: scale(0.95); opacity: 0.7; }
-    100% { transform: scale(1.18); opacity: 0; }
+    0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.18);
+        opacity: 0;
+    }
 }
 
 .offline-overlay-title {
@@ -25028,6 +25064,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 1;
         transform: translate3d(0, 0, 0);
     }
+
     to {
         opacity: 0.72;
         transform: translate3d(-18px, 0, 0);
@@ -25039,6 +25076,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0.01;
         transform: translate3d(24px, 0, 0);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -25058,6 +25096,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0.85;
         transform: translate3d(14px, 0, 0);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -25065,6 +25104,7 @@ body.product-detail-page .pdp-floating-badges {
 }
 
 @supports not (view-transition-name: none) {
+
     main,
     .auth-page-container {
         animation: 0.2s cubic-bezier(0.22, 1, 0.36, 1) chocoPageEnterFallback;
@@ -25072,6 +25112,7 @@ body.product-detail-page .pdp-floating-badges {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     ::view-transition-old(root),
     ::view-transition-new(root),
     .profile-screen-overlay,
@@ -25189,6 +25230,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0.7;
         transform: translate3d(42px, 0, 0);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -25200,6 +25242,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0.6;
         transform: translate3d(0, 56px, 0) scale(0.985);
     }
+
     100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
@@ -25211,6 +25254,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0;
         transform: translate3d(0, 20px, 0);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -25222,6 +25266,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0;
         transform: translate3d(0, 32px, 0) scale(0.975);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
@@ -25233,6 +25278,7 @@ body.product-detail-page .pdp-floating-badges {
         opacity: 0;
         transform: scale(0.955) translate3d(0, 14px, 0);
     }
+
     to {
         opacity: 1;
         transform: scale(1) translate3d(0, 0, 0);
@@ -25240,9 +25286,12 @@ body.product-detail-page .pdp-floating-badges {
 }
 
 @keyframes chocoOneLogoFloat {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translateY(0) scale(1);
     }
+
     50% {
         transform: translateY(-1.5px) scale(1.04);
     }
@@ -25252,9 +25301,11 @@ body.product-detail-page .pdp-floating-badges {
     0% {
         transform: scale(0.86);
     }
+
     65% {
         transform: scale(1.06);
     }
+
     100% {
         transform: scale(1);
     }
@@ -25310,6 +25361,7 @@ body:has(#dockNavUni.active) main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .cart-drawer.open,
     .search-page-overlay.open,
     #userOrdersModalBackdrop.open .orders-modal-card,
