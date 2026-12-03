@@ -20122,10 +20122,14 @@ function updateWishlistIcons(prodId) {
     }, { capture: true });
 })();
 
-// Offline Network Screen (Dog chewed wire illustration)
+// Offline Network Screen (Chocoloom animation + real-time auto-reload on reconnect)
 (function initOfflineNetworkWatcher() {
     if (typeof window === 'undefined' || typeof document === 'undefined' || window.__chocoloomOfflineWatcherInit) return;
     window.__chocoloomOfflineWatcherInit = true;
+
+    let wasOffline = false;
+    let isReloading = false;
+    let probeInterval = null;
 
     function ensureOfflineOverlay() {
         let el = document.getElementById('chocoloomOfflineOverlay');
@@ -20138,9 +20142,17 @@ function updateWishlistIcons(prodId) {
         el.setAttribute('aria-label', 'No Internet Connection');
         el.innerHTML = `
             <div class="offline-overlay-card">
+                <div class="offline-brand-anim">
+                    <img src="assets/logo.png" alt="Chocoloom" class="offline-brand-logo">
+                    <span class="offline-brand-pulse"></span>
+                </div>
                 <img src="assets/offline-dog.png" alt="No internet connection" class="offline-dog-img">
                 <h2 class="offline-overlay-title">Connect to Network</h2>
-                <p class="offline-overlay-sub">Looks like someone chewed the network wire! Please turn on Wi-Fi or mobile data to continue ordering.</p>
+                <p class="offline-overlay-sub">Waiting for internet connection. The app will automatically reload as soon as you're back online.</p>
+                <div class="offline-live-pill">
+                    <span class="offline-live-dot"></span>
+                    <span>Listening for network...</span>
+                </div>
                 <button type="button" class="offline-retry-btn" id="offlineRetryBtn">
                     <i class="fa-solid fa-rotate-right"></i>
                     <span>Try Again</span>
@@ -20154,14 +20166,10 @@ function updateWishlistIcons(prodId) {
                 retryBtn.disabled = true;
                 const span = retryBtn.querySelector('span');
                 if (span) span.textContent = 'Checking...';
-                try {
-                    const res = await fetch(`./manifest.json?ping=${Date.now()}`, { cache: 'no-store' });
-                    if (res.ok || navigator.onLine) {
-                        syncOfflineState(true);
-                    }
-                } catch (e) {
-                    if (navigator.onLine) syncOfflineState(true);
-                } finally {
+                const onlineNow = await probeInternetConnection();
+                if (onlineNow) {
+                    triggerAutoReload();
+                } else {
                     retryBtn.disabled = false;
                     if (span) span.textContent = 'Try Again';
                 }
@@ -20170,19 +20178,91 @@ function updateWishlistIcons(prodId) {
         return el;
     }
 
-    function syncOfflineState(forceOnline) {
-        const isOnline = forceOnline === true ? true : (typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
-        if (!isOnline) {
-            const el = ensureOfflineOverlay();
-            el.classList.add('is-visible');
-        } else {
-            const el = document.getElementById('chocoloomOfflineOverlay');
-            if (el) el.classList.remove('is-visible');
+    async function probeInternetConnection() {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return false;
+        }
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3500);
+            const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || window.location.protocol === 'file:' || window.location.protocol === 'capacitor:';
+            const probeUrl = isLocal
+                ? `https://chocoloom.com/manifest.json?ping=${Date.now()}`
+                : `./manifest.json?ping=${Date.now()}`;
+            await fetch(probeUrl, {
+                mode: isLocal ? 'no-cors' : 'same-origin',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            clearTimeout(timer);
+            return true;
+        } catch (e) {
+            return false;
         }
     }
 
+    function triggerAutoReload() {
+        if (isReloading) return;
+        isReloading = true;
+        const el = document.getElementById('chocoloomOfflineOverlay');
+        if (el) {
+            const pill = el.querySelector('.offline-live-pill span:last-child');
+            if (pill) pill.textContent = 'Connected! Reloading Chocoloom...';
+        }
+        setTimeout(() => {
+            window.location.reload();
+        }, 250);
+    }
+
+    function showOfflineScreen() {
+        wasOffline = true;
+        const el = ensureOfflineOverlay();
+        el.classList.add('is-visible');
+        if (!probeInterval) {
+            probeInterval = setInterval(async () => {
+                if (await probeInternetConnection()) {
+                    triggerAutoReload();
+                }
+            }, 2500);
+        }
+    }
+
+    async function syncOfflineState(forceOnline) {
+        if (forceOnline === false) {
+            showOfflineScreen();
+            return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            showOfflineScreen();
+            return;
+        }
+        const reachable = await probeInternetConnection();
+        if (!reachable) {
+            showOfflineScreen();
+            return;
+        }
+        if (wasOffline) {
+            triggerAutoReload();
+            return;
+        }
+        const el = document.getElementById('chocoloomOfflineOverlay');
+        if (el) el.classList.remove('is-visible');
+    }
+
+    window.checkChocoloomNetworkStatus = syncOfflineState;
+
     window.addEventListener('offline', () => syncOfflineState(false));
-    window.addEventListener('online', () => syncOfflineState(true));
+    window.addEventListener('online', async () => {
+        if (wasOffline && await probeInternetConnection()) {
+            triggerAutoReload();
+        } else {
+            syncOfflineState();
+        }
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncOfflineState();
+    });
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => syncOfflineState());
     } else {

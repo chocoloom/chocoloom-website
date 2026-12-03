@@ -24137,6 +24137,74 @@ body.chocoloom-scroll-locked {
     mix-blend-mode: multiply;
     user-select: none;
     pointer-events: none;
+    animation: chocoOfflineFloat 2.8s ease-in-out infinite;
+}
+
+.offline-brand-anim {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid rgba(70, 23, 7, 0.10);
+    box-shadow: 0 8px 22px rgba(70, 23, 7, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.offline-brand-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    animation: chocoOfflinePulse 1.8s ease-in-out infinite;
+}
+
+.offline-brand-pulse {
+    position: absolute;
+    inset: -6px;
+    border-radius: 24px;
+    border: 2px solid rgba(138, 90, 60, 0.28);
+    animation: chocoOfflineRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    pointer-events: none;
+}
+
+.offline-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3b1609;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.offline-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    animation: chocoOfflinePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes chocoOfflineFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes chocoOfflinePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.92); opacity: 0.72; }
+}
+
+@keyframes chocoOfflineRing {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    100% { transform: scale(1.18); opacity: 0; }
 }
 
 .offline-overlay-title {
