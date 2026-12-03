@@ -13402,6 +13402,10 @@ function bindEvents() {
                 const modal = document.getElementById('userOrdersModalBackdrop');
                 if (modal && modal.classList.contains('open')) window.closeOrdersModal();
             }
+            if (typeof window.closeWorkshopModal === 'function') {
+                const wModal = document.getElementById('workshopModalBackdrop');
+                if (wModal && wModal.classList.contains('open')) window.closeWorkshopModal();
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
@@ -13409,6 +13413,10 @@ function bindEvents() {
     if (dockHistory) {
         dockHistory.addEventListener('click', () => {
             document.querySelectorAll('.dock-dining-pill').forEach(b => b.classList.remove('active'));
+            if (typeof window.closeWorkshopModal === 'function') {
+                const wModal = document.getElementById('workshopModalBackdrop');
+                if (wModal && wModal.classList.contains('open')) window.closeWorkshopModal();
+            }
             updateDockThumb('history');
             if (typeof window.openOrdersModal === 'function') {
                 window.openOrdersModal();
@@ -13416,43 +13424,68 @@ function bindEvents() {
         });
     }
 
-    // ==================== HOLD & SWIPE GESTURE ====================
+    // ==================== HOLD & SWIPE GESTURE (3 MAIN TABS) ====================
     if (dockMainPill && dockDelivery && dockHistory && dockSliderThumb) {
+        const dockTabs = dockWorkshop
+            ? [
+                { key: 'delivery', el: dockDelivery },
+                { key: 'history', el: dockHistory },
+                { key: 'workshop', el: dockWorkshop }
+            ]
+            : [
+                { key: 'delivery', el: dockDelivery },
+                { key: 'history', el: dockHistory }
+            ];
+
+        const activateDockTab = (tabKey) => {
+            document.querySelectorAll('.dock-dining-pill').forEach(b => b.classList.remove('active'));
+            updateDockThumb(tabKey);
+            if (tabKey === 'history') {
+                const wModal = document.getElementById('workshopModalBackdrop');
+                if (wModal && wModal.classList.contains('open') && typeof window.closeWorkshopModal === 'function') {
+                    window.closeWorkshopModal();
+                }
+                if (typeof window.openOrdersModal === 'function') window.openOrdersModal();
+            } else if (tabKey === 'workshop') {
+                const oModal = document.getElementById('userOrdersModalBackdrop');
+                if (oModal && oModal.classList.contains('open') && typeof window.closeOrdersModal === 'function') {
+                    window.closeOrdersModal();
+                }
+                if (typeof window.openWorkshopModal === 'function') window.openWorkshopModal();
+            } else {
+                const oModal = document.getElementById('userOrdersModalBackdrop');
+                if (oModal && oModal.classList.contains('open') && typeof window.closeOrdersModal === 'function') {
+                    window.closeOrdersModal();
+                }
+                const wModal = document.getElementById('workshopModalBackdrop');
+                if (wModal && wModal.classList.contains('open') && typeof window.closeWorkshopModal === 'function') {
+                    window.closeWorkshopModal();
+                }
+                if (window.IS_UNI_CHOCOLOOM_PAGE) {
+                    window.location.href = window.getAppUrl ? window.getAppUrl('order') : 'order';
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        };
+
         let isSwiping = false;
         let startX = 0;
         let startY = 0;
-        let startThumbX = 0;
-        let startThumbW = 0;
-        let targetThumbX = 0;
-        let targetThumbW = 0;
-        let totalTravel = 0;
-        let startTab = 'delivery';
+        let startTabIndex = 0;
+        let tabMetrics = [];
 
         const onPointerDown = (e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             if (currentDockTab === 'uni') return;
 
             const pillRect = dockMainPill.getBoundingClientRect();
-            const delivRect = dockDelivery.getBoundingClientRect();
-            const histRect = dockHistory.getBoundingClientRect();
+            tabMetrics = dockTabs.map(t => {
+                const r = t.el.getBoundingClientRect();
+                return { key: t.key, el: t.el, x: r.left - pillRect.left, w: r.width };
+            });
 
-            const delivX = delivRect.left - pillRect.left;
-            const histX = histRect.left - pillRect.left;
-            totalTravel = histX - delivX;
-
-            startTab = currentDockTab;
-            if (startTab === 'delivery') {
-                startThumbX = delivX;
-                startThumbW = delivRect.width;
-                targetThumbX = histX;
-                targetThumbW = histRect.width;
-            } else {
-                startThumbX = histX;
-                startThumbW = histRect.width;
-                targetThumbX = delivX;
-                targetThumbW = delivRect.width;
-            }
-
+            startTabIndex = Math.max(0, tabMetrics.findIndex(m => m.key === currentDockTab));
             startX = e.clientX;
             startY = e.clientY;
             isSwiping = true;
@@ -13462,13 +13495,12 @@ function bindEvents() {
         };
 
         const onPointerMove = (e) => {
-            if (!isSwiping) return;
+            if (!isSwiping || tabMetrics.length === 0) return;
             const currentX = e.clientX;
             const currentY = e.clientY;
             const deltaX = currentX - startX;
             const deltaY = currentY - startY;
 
-            // If user is clearly scrolling page vertically, cancel dock swipe
             if (Math.abs(deltaY) > 30 && Math.abs(deltaY) > Math.abs(deltaX) * 1.4) {
                 onPointerUp();
                 return;
@@ -13478,27 +13510,38 @@ function bindEvents() {
                 e.preventDefault();
             }
 
-            let progress = 0;
-            if (startTab === 'delivery') {
-                progress = Math.max(0, Math.min(1.12, deltaX / (totalTravel || 1)));
-            } else {
-                progress = Math.max(0, Math.min(1.12, -deltaX / (totalTravel || 1)));
+            const base = tabMetrics[startTabIndex];
+            const minX = tabMetrics[0].x;
+            const maxX = tabMetrics[tabMetrics.length - 1].x;
+            const rawX = Math.max(minX - 6, Math.min(maxX + 6, base.x + deltaX));
+
+            // Interpolate width between nearest two tabs
+            let interpW = base.w;
+            for (let i = 0; i < tabMetrics.length - 1; i++) {
+                const a = tabMetrics[i];
+                const b = tabMetrics[i + 1];
+                if (rawX >= a.x && rawX <= b.x) {
+                    const t = (rawX - a.x) / Math.max(1, b.x - a.x);
+                    interpW = a.w + (b.w - a.w) * t;
+                    break;
+                }
             }
 
-            const currentThumbX = startThumbX + (targetThumbX - startThumbX) * Math.min(1, progress) + (progress > 1 ? (progress - 1) * 8 : 0);
-            const currentThumbW = startThumbW + (targetThumbW - startThumbW) * Math.min(1, progress);
+            dockSliderThumb.style.transform = `translateX(${rawX}px)`;
+            dockSliderThumb.style.width = `${interpW}px`;
 
-            dockSliderThumb.style.transform = `translateX(${currentThumbX}px)`;
-            dockSliderThumb.style.width = `${currentThumbW}px`;
-
-            if (progress >= 0.5) {
-                const previewTab = startTab === 'delivery' ? 'history' : 'delivery';
-                [dockDelivery, dockHistory].forEach(b => b.classList.remove('active'));
-                (previewTab === 'history' ? dockHistory : dockDelivery).classList.add('active');
-            } else {
-                [dockDelivery, dockHistory].forEach(b => b.classList.remove('active'));
-                (startTab === 'delivery' ? dockDelivery : dockHistory).classList.add('active');
+            // Highlight closest tab
+            let closest = tabMetrics[0];
+            let bestDist = Infinity;
+            for (const m of tabMetrics) {
+                const d = Math.abs(rawX - m.x);
+                if (d < bestDist) {
+                    bestDist = d;
+                    closest = m;
+                }
             }
+            tabMetrics.forEach(m => m.el.classList.remove('active'));
+            closest.el.classList.add('active');
         };
 
         const onPointerUp = (e) => {
@@ -13511,30 +13554,28 @@ function bindEvents() {
 
             dockSliderThumb.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
 
-            const threshold = Math.max(26, (totalTravel || 80) * 0.35);
+            if (Math.abs(deltaX) < 22 || tabMetrics.length === 0) {
+                updateDockThumb(dockTabs[startTabIndex]?.key || currentDockTab);
+                return;
+            }
 
-            if (startTab === 'delivery' && deltaX > threshold) {
-                // Swiped from Delivery to History!
+            const base = tabMetrics[startTabIndex];
+            const targetX = base.x + deltaX;
+            let closest = tabMetrics[startTabIndex];
+            let bestDist = Infinity;
+            for (const m of tabMetrics) {
+                const d = Math.abs(targetX - m.x);
+                if (d < bestDist) {
+                    bestDist = d;
+                    closest = m;
+                }
+            }
+
+            if (closest.key !== dockTabs[startTabIndex]?.key) {
                 if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) { }
-                updateDockThumb('history');
-                if (typeof window.openOrdersModal === 'function') {
-                    window.openOrdersModal();
-                }
-            } else if (startTab === 'history' && deltaX < -threshold) {
-                // Swiped from History to Delivery!
-                if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) { }
-                updateDockThumb('delivery');
-                if (typeof window.closeOrdersModal === 'function') {
-                    window.closeOrdersModal();
-                }
-                if (window.IS_UNI_CHOCOLOOM_PAGE) {
-                    window.location.href = window.getAppUrl ? window.getAppUrl('order') : 'order';
-                } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
+                activateDockTab(closest.key);
             } else {
-                // Snap back to startTab
-                updateDockThumb(startTab);
+                updateDockThumb(closest.key);
             }
         };
 
@@ -13552,6 +13593,10 @@ function bindEvents() {
                 const ordersModal = document.getElementById('userOrdersModalBackdrop');
                 if (ordersModal && ordersModal.classList.contains('open') && typeof window.closeOrdersModal === 'function') {
                     window.closeOrdersModal();
+                }
+                const workshopModal = document.getElementById('workshopModalBackdrop');
+                if (workshopModal && workshopModal.classList.contains('open') && typeof window.closeWorkshopModal === 'function') {
+                    window.closeWorkshopModal();
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
@@ -16737,6 +16782,10 @@ window.trackSpecificOrder = function (orderNum) {
 };
 
 window.openOrdersModal = async function () {
+    const workshopModal = document.getElementById('workshopModalBackdrop');
+    if (workshopModal && workshopModal.classList.contains('open') && typeof window.closeWorkshopModal === 'function') {
+        window.closeWorkshopModal();
+    }
     const modal = document.getElementById('userOrdersModalBackdrop');
     const listBody = document.getElementById('ordersListBody');
     if (!modal || !listBody) return;
@@ -17980,6 +18029,10 @@ window.applyDiwaliCoupon = function (code) {
 
 // ==================== BHIMAVARAM OFFLINE WORKSHOP EVENT MODAL ====================
 window.openWorkshopModal = function () {
+    const ordersModal = document.getElementById('userOrdersModalBackdrop');
+    if (ordersModal && ordersModal.classList.contains('open') && typeof window.closeOrdersModal === 'function') {
+        window.closeOrdersModal();
+    }
     window.ensureWorkshopModalDOM();
     const modal = document.getElementById('workshopModalBackdrop');
     if (modal) {
