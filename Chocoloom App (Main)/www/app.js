@@ -18079,30 +18079,35 @@ window.ensureWorkshopModalDOM = function () {
     backdrop.className = 'game-modal-backdrop workshop-backdrop workshop-history-page';
     backdrop.innerHTML = `
         <div class="workshop-page-card" onclick="event.stopPropagation()">
-            <!-- Sticky Editorial Header -->
-            <header class="workshop-page-header">
-                <button type="button" class="orders-back-nav-btn ws-back-btn" onclick="window.closeWorkshopModal()" aria-label="Back">
+            <!-- Floating Transparent Top Bar over Full-Bleed Hero -->
+            <header class="workshop-page-header ws-immersive-header">
+                <button type="button" class="ws-back-btn" onclick="window.closeWorkshopModal()" aria-label="Back">
                     <i class="fa-solid fa-arrow-left"></i>
                 </button>
                 <div class="workshop-page-title">
-                    <span class="ws-title-dot"></span>
                     <span>Chocoloom Workshops</span>
                 </div>
-                <span class="workshop-page-pill">OPEN</span>
+                <span class="workshop-page-pill"><span class="ws-live-dot"></span> OPEN</span>
             </header>
 
             <!-- Scrollable Content -->
             <div class="workshop-page-scroll">
-                <div class="workshop-page-inner">
-                    <!-- Editorial Hero Card -->
-                    <div class="workshop-hero-card">
-                        <div class="workshop-hero-media">
-                            <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='workshop/assets/workshop_hero.jpg'">
-                            <div class="ws-hero-scrim"></div>
-                            <span class="ws-seat-badge"><i class="fa-solid fa-sparkles"></i> Only 20 Seats / Batch</span>
+                <!-- Edge-to-Edge Full-Bleed Hero -->
+                <div class="ws-fullbleed-hero">
+                    <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='workshop/assets/workshop_hero.jpg'">
+                    <div class="ws-hero-scrim"></div>
+                    <div class="ws-hero-overlay-content">
+                        <div class="ws-hero-badges-row">
                             <span class="workshop-hero-tag">CREATE • PLAY • ENJOY</span>
+                            <span class="ws-seat-badge"><i class="fa-solid fa-fire"></i> 20 Seats / Batch</span>
                         </div>
-                        <div class="workshop-hero-body">
+                    </div>
+                </div>
+
+                <!-- Overlapping Curved Cream Sheet -->
+                <div class="ws-curved-sheet">
+                    <div class="workshop-page-inner">
+                        <div class="ws-intro-block">
                             <div class="ws-meta-pills">
                                 <span class="ws-meta-pill"><i class="fa-regular fa-calendar"></i> 15 Nov 2026</span>
                                 <span class="ws-meta-pill"><i class="fa-solid fa-location-dot"></i> Bhimavaram</span>
@@ -18113,7 +18118,6 @@ window.ensureWorkshopModalDOM = function () {
                                 Sculpt, frost, and customize your very own keepsake Bento Cake using clay! A cozy hands-on session with Chocoloom goodies, fun games, and live winners.
                             </p>
                         </div>
-                    </div>
 
                     <!-- Pass Selector (2-Column Ticket Cards) -->
                     <div class="ws-section-label">Choose Your Pass</div>
@@ -18166,6 +18170,7 @@ window.ensureWorkshopModalDOM = function () {
 
                     <!-- Dynamic RSVP / Registration Form Container -->
                     <div class="workshop-rsvp-card" id="workshopRsvpContainer"></div>
+                    </div>
                 </div>
             </div>
         </div>
