@@ -18065,6 +18065,13 @@ window.closeWorkshopModal = function () {
     }
 };
 
+window.selectedWorkshopPass = 'Solo Pass — ₹499';
+window.selectWorkshopPass = function (passLabel, el) {
+    window.selectedWorkshopPass = passLabel;
+    document.querySelectorAll('.ws-pass-card').forEach(c => c.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+};
+
 window.ensureWorkshopModalDOM = function () {
     if (document.getElementById('workshopModalBackdrop')) return;
     const backdrop = document.createElement('div');
@@ -18072,13 +18079,13 @@ window.ensureWorkshopModalDOM = function () {
     backdrop.className = 'game-modal-backdrop workshop-backdrop workshop-history-page';
     backdrop.innerHTML = `
         <div class="workshop-page-card" onclick="event.stopPropagation()">
-            <!-- Sticky History-Style Header -->
+            <!-- Sticky Editorial Header -->
             <header class="workshop-page-header">
-                <button type="button" class="orders-back-nav-btn" onclick="window.closeWorkshopModal()" aria-label="Back">
+                <button type="button" class="orders-back-nav-btn ws-back-btn" onclick="window.closeWorkshopModal()" aria-label="Back">
                     <i class="fa-solid fa-arrow-left"></i>
                 </button>
                 <div class="workshop-page-title">
-                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span class="ws-title-dot"></span>
                     <span>Chocoloom Workshops</span>
                 </div>
                 <span class="workshop-page-pill">OPEN</span>
@@ -18087,50 +18094,73 @@ window.ensureWorkshopModalDOM = function () {
             <!-- Scrollable Content -->
             <div class="workshop-page-scroll">
                 <div class="workshop-page-inner">
-                    <!-- Hero Card -->
+                    <!-- Editorial Hero Card -->
                     <div class="workshop-hero-card">
                         <div class="workshop-hero-media">
                             <img src="assets/workshop_spotlight.jpg" alt="Chocoloom Clay Art Workshop Bhimavaram" onerror="this.src='workshop/assets/workshop_hero.jpg'">
+                            <div class="ws-hero-scrim"></div>
+                            <span class="ws-seat-badge"><i class="fa-solid fa-sparkles"></i> Only 20 Seats / Batch</span>
                             <span class="workshop-hero-tag">CREATE • PLAY • ENJOY</span>
                         </div>
                         <div class="workshop-hero-body">
+                            <div class="ws-meta-pills">
+                                <span class="ws-meta-pill"><i class="fa-regular fa-calendar"></i> 15 Nov 2026</span>
+                                <span class="ws-meta-pill"><i class="fa-solid fa-location-dot"></i> Bhimavaram</span>
+                                <span class="ws-meta-pill"><i class="fa-regular fa-clock"></i> 2.5 Hrs</span>
+                            </div>
                             <h2 class="workshop-hero-heading">Clay Art Workshop — Design Your Own Custom Bento Cake</h2>
-                            <p class="workshop-hero-sub">15 November 2026 (Sunday) • Bhimavaram, Andhra Pradesh</p>
                             <p class="workshop-hero-desc">
-                                Sculpt, create, and customise your very own Bento Cake design using clay! Enjoy a fun-filled creative session with Chocoloom goodies, exciting games, and winners selection.
+                                Sculpt, frost, and customize your very own keepsake Bento Cake using clay! A cozy hands-on session with Chocoloom goodies, fun games, and live winners.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Passes & Details Grouped Card -->
-                    <div class="workshop-info-group">
-                        <div class="workshop-info-row">
-                            <div class="workshop-info-icon"><i class="fa-solid fa-user"></i></div>
-                            <div class="workshop-info-text">
-                                <strong>Solo Pass — ₹499</strong>
-                                <span>1 participant • Full clay art kit &amp; custom bento experience</span>
+                    <!-- Pass Selector (2-Column Ticket Cards) -->
+                    <div class="ws-section-label">Choose Your Pass</div>
+                    <div class="ws-passes-grid">
+                        <button type="button" class="ws-pass-card selected" onclick="window.selectWorkshopPass('Solo Pass — ₹499', this)">
+                            <div class="ws-pass-top">
+                                <span class="ws-pass-icon"><i class="fa-solid fa-user"></i></span>
+                                <span class="ws-pass-check"><i class="fa-solid fa-circle-check"></i></span>
                             </div>
+                            <div class="ws-pass-name">Solo Pass</div>
+                            <div class="ws-pass-price">₹499</div>
+                            <div class="ws-pass-sub">1 participant • Full clay kit &amp; bento box</div>
+                        </button>
+                        <button type="button" class="ws-pass-card" onclick="window.selectWorkshopPass('Duo Pass — ₹899', this)">
+                            <span class="ws-pass-save">SAVE ₹99</span>
+                            <div class="ws-pass-top">
+                                <span class="ws-pass-icon"><i class="fa-solid fa-user-group"></i></span>
+                                <span class="ws-pass-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </div>
+                            <div class="ws-pass-name">Duo Pass</div>
+                            <div class="ws-pass-price">₹899</div>
+                            <div class="ws-pass-sub">2 participants • Bestie, friend or cousin</div>
+                        </button>
+                    </div>
+
+                    <!-- Highlights 2x2 Grid -->
+                    <div class="ws-section-label">What's Included</div>
+                    <div class="ws-perks-grid">
+                        <div class="ws-perk-card">
+                            <div class="ws-perk-icon cocoa"><i class="fa-solid fa-palette"></i></div>
+                            <strong>Full Clay Kit</strong>
+                            <span>Tools, pastel clays &amp; mini bento box</span>
                         </div>
-                        <div class="workshop-info-row">
-                            <div class="workshop-info-icon"><i class="fa-solid fa-user-group"></i></div>
-                            <div class="workshop-info-text">
-                                <strong>Duo Pass — ₹899</strong>
-                                <span>2 participants • Bring your bestie, friend, or cousin</span>
-                            </div>
+                        <div class="ws-perk-card">
+                            <div class="ws-perk-icon rose"><i class="fa-solid fa-bag-shopping"></i></div>
+                            <strong>Goodie Bag</strong>
+                            <span>Signature Tote Bag &amp; Chef Apron</span>
                         </div>
-                        <div class="workshop-info-row">
-                            <div class="workshop-info-icon"><i class="fa-solid fa-gift"></i></div>
-                            <div class="workshop-info-text">
-                                <strong>Exclusive Chocoloom Goodies</strong>
-                                <span>Signature Tote Bag, Chef Apron, clay essentials &amp; treats</span>
-                            </div>
+                        <div class="ws-perk-card">
+                            <div class="ws-perk-icon gold"><i class="fa-solid fa-mug-hot"></i></div>
+                            <strong>Sweet Treats</strong>
+                            <span>Fresh Chocoloom bites &amp; drinks</span>
                         </div>
-                        <div class="workshop-info-row">
-                            <div class="workshop-info-icon"><i class="fa-solid fa-trophy"></i></div>
-                            <div class="workshop-info-text">
-                                <strong>Special Contest &amp; Winners Selection</strong>
-                                <span>Most creative Bento Cake designs win exciting prizes</span>
-                            </div>
+                        <div class="ws-perk-card">
+                            <div class="ws-perk-icon mint"><i class="fa-solid fa-trophy"></i></div>
+                            <strong>Live Contest</strong>
+                            <span>Most creative bento wins prizes</span>
                         </div>
                     </div>
 
@@ -18153,33 +18183,25 @@ window.renderWorkshopUI = function () {
     } catch (e) { }
 
     if (savedRsvp && savedRsvp.phone) {
-        // Already registered! Show VIP status
         container.innerHTML = `
-            <div class="workshop-success-box">
-                <div style="width: 48px; height: 48px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-                <div style="font-size: 11px; font-weight: 800; color: #16a34a; letter-spacing: 0.6px; text-transform: uppercase;">
-                    🎉 VIP EARLY ACCESS PASS CONFIRMED
-                </div>
-                <h4 style="font-size: 16px; font-weight: 850; color: #065f46; margin: 4px 0 6px;">
-                    You're On The VIP List, ${savedRsvp.name || 'Foodie'}!
-                </h4>
-                <p style="font-size: 12.5px; color: #047857; margin: 0 0 12px; line-height: 1.45;">
-                    We will WhatsApp you at <strong>${savedRsvp.phone}</strong> as soon as the exact dates, venue, and early-bird ticket booking go live in Bhimavaram!
+            <div class="ws-vip-ticket">
+                <div class="ws-vip-badge"><i class="fa-solid fa-circle-check"></i> VIP EARLY PASS CONFIRMED</div>
+                <h4 class="ws-vip-heading">You're on the VIP List, ${savedRsvp.name || 'Friend'}!</h4>
+                <p class="ws-vip-copy">
+                    We'll message you on WhatsApp at <strong>${savedRsvp.phone}</strong> as soon as batch seats &amp; venue details go live in Bhimavaram.
                 </p>
-                <div style="display: flex; gap: 8px; justify-content: center;">
-                    <button type="button" onclick="window.resetWorkshopRSVP()" style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 7px 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
-                        Change Details
-                    </button>
-                    <button type="button" onclick="window.closeWorkshopModal()" style="background: #10b981; border: none; color: #ffffff; padding: 7px 18px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;">
-                        Got It, Thanks!
-                    </button>
+                <div class="ws-vip-divider"></div>
+                <div class="ws-vip-meta">
+                    <span><i class="fa-solid fa-ticket"></i> ${savedRsvp.pass || window.selectedWorkshopPass || 'Solo Pass — ₹499'}</span>
+                    <span><i class="fa-solid fa-location-dot"></i> ${savedRsvp.campus || 'Bhimavaram'}</span>
+                </div>
+                <div class="ws-vip-actions">
+                    <button type="button" class="ws-vip-btn-sec" onclick="window.resetWorkshopRSVP()">Change Details</button>
+                    <button type="button" class="ws-vip-btn-pri" onclick="window.closeWorkshopModal()">Back to Menu</button>
                 </div>
             </div>
         `;
     } else {
-        // Show RSVP Form
         const profile = (typeof AppState !== 'undefined' && AppState.customerProfile) ? AppState.customerProfile : {};
         const prefillName = profile.name || '';
         const prefillPhone = profile.phone || '';
@@ -18187,11 +18209,11 @@ window.renderWorkshopUI = function () {
         container.innerHTML = `
             <div class="workshop-rsvp-box">
                 <div class="workshop-rsvp-title">
-                    <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 16px;"></i>
-                    <span>Get VIP WhatsApp Notification & Early Pass</span>
-                </div>
-                <div class="workshop-rsvp-sub">
-                    Offline batch seats are strictly limited (max 20 per batch). Register your interest below to receive first-priority booking before public announcement.
+                    <span class="ws-wa-pill"><i class="fa-brands fa-whatsapp"></i></span>
+                    <div>
+                        <div class="ws-rsvp-head">Get Early Pass on WhatsApp</div>
+                        <div class="ws-rsvp-caption">First-priority booking before public release</div>
+                    </div>
                 </div>
                 <form id="workshopRsvpForm" onsubmit="window.handleWorkshopRSVPSubmit(event)">
                     <input type="text" id="workshopInputName" class="workshop-input-field" placeholder="Your Full Name *" required value="${prefillName}">
@@ -18205,7 +18227,8 @@ window.renderWorkshopUI = function () {
                     </select>
                     <button type="submit" class="workshop-submit-btn">
                         <i class="fa-solid fa-bell"></i>
-                        <span>NOTIFY ME ON WHATSAPP & GET VIP PASS</span>
+                        <span>Reserve VIP Early Pass</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
             </div>
@@ -18234,6 +18257,7 @@ window.handleWorkshopRSVPSubmit = function (e) {
         name: name,
         phone: phone,
         campus: campus,
+        pass: window.selectedWorkshopPass || 'Solo Pass — ₹499',
         timestamp: new Date().toISOString()
     };
 

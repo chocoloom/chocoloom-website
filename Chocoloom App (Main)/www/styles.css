@@ -25459,7 +25459,7 @@ body:has(#dockNavUni.active) main {
     margin-top: 1px;
 }
 
-/* ==================== FULL-SCREEN HISTORY-STYLE WORKSHOP PAGE ==================== */
+/* ==================== FULL-SCREEN CHOCOLOOM CREAM & ESPRESSO WORKSHOP PAGE ==================== */
 #workshopModalBackdrop.workshop-history-page {
     position: fixed !important;
     inset: 0 !important;
@@ -25468,7 +25468,7 @@ body:has(#dockNavUni.active) main {
     height: 100dvh !important;
     padding: 0 !important;
     margin: 0 !important;
-    background: #f4f5f7 !important;
+    background: #faf6f0 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     align-items: stretch !important;
@@ -25479,7 +25479,7 @@ body:has(#dockNavUni.active) main {
 .workshop-page-card {
     width: 100%;
     height: 100%;
-    background: #f4f5f7;
+    background: #faf6f0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -25487,10 +25487,10 @@ body:has(#dockNavUni.active) main {
 }
 
 .workshop-page-header {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid #e5e2d8;
+    background: rgba(250, 246, 240, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(92, 58, 38, 0.1);
     padding: calc(14px + max(env(safe-area-inset-top, 0px), 16px)) max(18px, calc((100% - 520px) / 2)) 14px;
     display: flex;
     align-items: center;
@@ -25503,9 +25503,16 @@ body:has(#dockNavUni.active) main {
     flex-shrink: 0;
 }
 
+.ws-back-btn {
+    background: #ffffff !important;
+    border: 1px solid rgba(92, 58, 38, 0.12) !important;
+    color: #2b1d17 !important;
+    box-shadow: 0 2px 8px rgba(43, 29, 23, 0.06);
+}
+
 .workshop-page-title {
-    color: #1f1f1c;
-    font-size: 17px;
+    color: #2b1d17;
+    font-size: 16.5px;
     font-weight: 800;
     letter-spacing: -0.02em;
     display: flex;
@@ -25513,12 +25520,22 @@ body:has(#dockNavUni.active) main {
     gap: 8px;
 }
 
+.ws-title-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c26d3a, #7c3f1d);
+    display: inline-block;
+}
+
 .workshop-page-pill {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    color: #15803d;
+    letter-spacing: 0.6px;
+    color: #166534;
     background: #dcfce7;
-    padding: 4px 10px;
+    border: 1px solid #bbf7d0;
+    padding: 5px 11px;
     border-radius: 999px;
 }
 
@@ -25531,23 +25548,23 @@ body:has(#dockNavUni.active) main {
 .workshop-page-inner {
     max-width: 520px;
     margin: 0 auto;
-    padding: 16px 16px 110px;
+    padding: 16px 16px 118px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
 }
 
 .workshop-hero-card {
     background: #ffffff;
-    border-radius: 22px;
-    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: 26px;
+    border: 1px solid rgba(92, 58, 38, 0.09);
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 10px 28px rgba(43, 29, 23, 0.07);
 }
 
 .workshop-hero-media {
     position: relative;
-    height: 190px;
+    height: 215px;
     background: #f3eadf;
 }
 
@@ -25558,100 +25575,394 @@ body:has(#dockNavUni.active) main {
     display: block;
 }
 
+.ws-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(28, 16, 10, 0.12) 0%, transparent 45%, rgba(28, 16, 10, 0.62) 100%);
+    pointer-events: none;
+}
+
+.ws-seat-badge {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    color: #5c3a26;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
 .workshop-hero-tag {
     position: absolute;
-    left: 12px;
-    bottom: 12px;
-    background: rgba(35, 20, 14, 0.84);
+    left: 14px;
+    bottom: 14px;
+    background: rgba(43, 29, 23, 0.88);
+    backdrop-filter: blur(8px);
     color: #fffaf4;
     font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.7px;
-    padding: 5px 10px;
+    letter-spacing: 0.9px;
+    padding: 6px 12px;
     border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .workshop-hero-body {
     padding: 16px 18px 18px;
 }
 
-.workshop-hero-heading {
-    margin: 0 0 6px;
-    font-size: 18px;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.25;
+.ws-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
 }
 
-.workshop-hero-sub {
-    margin: 0 0 8px;
-    font-size: 12.5px;
+.ws-meta-pill {
+    font-size: 11px;
     font-weight: 700;
-    color: #8a5a3c;
+    color: #6b442c;
+    background: #f8f2e8;
+    border: 1px solid #eadfcd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.workshop-hero-heading {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 900;
+    color: #2b1d17;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
 }
 
 .workshop-hero-desc {
     margin: 0;
     font-size: 13px;
-    color: #475569;
-    line-height: 1.5;
+    color: #5c4b41;
+    line-height: 1.52;
 }
 
-.workshop-info-group {
+.ws-section-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #7c5640;
+    padding-left: 4px;
+    margin-bottom: -6px;
+}
+
+.ws-passes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.ws-pass-card {
+    position: relative;
     background: #ffffff;
-    border-radius: 22px;
-    border: 1px solid rgba(15, 23, 42, 0.05);
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    border: 2px solid rgba(92, 58, 38, 0.1);
+    border-radius: 20px;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    box-shadow: 0 4px 14px rgba(43, 29, 23, 0.04);
+    font-family: inherit;
 }
 
-.workshop-info-row {
+.ws-pass-card:active {
+    transform: scale(0.98);
+}
+
+.ws-pass-card.selected {
+    border-color: #2b1d17;
+    background: linear-gradient(180deg, #fffdf9 0%, #f8f0e4 100%);
+    box-shadow: 0 8px 22px rgba(43, 29, 23, 0.11);
+}
+
+.ws-pass-save {
+    position: absolute;
+    top: -9px;
+    right: 12px;
+    background: linear-gradient(135deg, #d97706, #b45309);
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(180, 83, 9, 0.25);
+}
+
+.ws-pass-top {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    border-bottom: 1px solid #f1f5f9;
+    justify-content: space-between;
+    margin-bottom: 10px;
 }
 
-.workshop-info-row:last-child {
-    border-bottom: none;
-}
-
-.workshop-info-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: #f8fafc;
-    color: #0f172a;
+.ws-pass-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: #f5ede2;
+    color: #4a2e1f;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    flex-shrink: 0;
+    font-size: 14px;
 }
 
-.workshop-info-text {
+.ws-pass-check {
+    color: #d6ccc0;
+    font-size: 16px;
+    transition: color 0.18s ease;
+}
+
+.ws-pass-card.selected .ws-pass-check {
+    color: #2b1d17;
+}
+
+.ws-pass-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5c4b41;
+}
+
+.ws-pass-price {
+    font-size: 22px;
+    font-weight: 900;
+    color: #2b1d17;
+    letter-spacing: -0.02em;
+    margin: 2px 0 4px;
+}
+
+.ws-pass-sub {
+    font-size: 11.5px;
+    color: #7a665a;
+    line-height: 1.35;
+}
+
+.ws-perks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.ws-perk-card {
+    background: #ffffff;
+    border: 1px solid rgba(92, 58, 38, 0.08);
+    border-radius: 18px;
+    padding: 13px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
+    box-shadow: 0 3px 10px rgba(43, 29, 23, 0.03);
 }
 
-.workshop-info-text strong {
+.ws-perk-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
+    margin-bottom: 4px;
 }
 
-.workshop-info-text span {
-    font-size: 12px;
-    color: #64748b;
+.ws-perk-icon.cocoa { background: #f3e8dd; color: #6b3f24; }
+.ws-perk-icon.rose { background: #fce7f3; color: #be185d; }
+.ws-perk-icon.gold { background: #fef3c7; color: #b45309; }
+.ws-perk-icon.mint { background: #dcfce7; color: #15803d; }
+
+.ws-perk-card strong {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #2b1d17;
+}
+
+.ws-perk-card span {
+    font-size: 11.5px;
+    color: #6b5b52;
     line-height: 1.35;
 }
 
 .workshop-rsvp-card {
     background: #ffffff;
-    border-radius: 22px;
-    border: 1px solid rgba(15, 23, 42, 0.05);
-    padding: 16px;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    border-radius: 24px;
+    border: 1px solid rgba(92, 58, 38, 0.1);
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(43, 29, 23, 0.06);
+}
+
+.workshop-rsvp-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.ws-wa-pill {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.ws-rsvp-head {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #2b1d17;
+    line-height: 1.2;
+}
+
+.ws-rsvp-caption {
+    font-size: 12px;
+    color: #7a665a;
+    margin-top: 2px;
+}
+
+.workshop-rsvp-card .workshop-input-field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #eadfcd;
+    background: #faf6f0;
+    color: #2b1d17;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    outline: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.workshop-rsvp-card .workshop-input-field:focus {
+    border-color: #5c3a26;
+    background: #ffffff;
+}
+
+.workshop-rsvp-card .workshop-submit-btn {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(135deg, #2b1d17 0%, #5c3a26 100%);
+    color: #fffaf4;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(43, 29, 23, 0.22);
+    margin-top: 2px;
+}
+
+.ws-vip-ticket {
+    text-align: center;
+    padding: 6px 4px;
+}
+
+.ws-vip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.ws-vip-heading {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 900;
+    color: #2b1d17;
+}
+
+.ws-vip-copy {
+    margin: 0;
+    font-size: 12.5px;
+    color: #5c4b41;
+    line-height: 1.5;
+}
+
+.ws-vip-divider {
+    border-top: 1.5px dashed #e5d8c5;
+    margin: 14px 0;
+}
+
+.ws-vip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4a2e1f;
+    margin-bottom: 14px;
+}
+
+.ws-vip-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #faf6f0;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.ws-vip-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.ws-vip-btn-sec {
+    background: #faf6f0;
+    border: 1px solid #d9cbb8;
+    color: #2b1d17;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ws-vip-btn-pri {
+    background: #2b1d17;
+    border: none;
+    color: #fffaf4;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
 }
