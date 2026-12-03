@@ -4719,10 +4719,8 @@ function renderCategories() {
 
     let categories = (SWIGGY_DATA.categories || []).filter(c => c.name !== 'Uni Chocoloom' && !c.name.toLowerCase().includes('uni chocoloom'));
     if (window.IS_UNI_CHOCOLOOM_PAGE) {
-        const uniSpecialNames = ['Chocolates', 'Snacks & Munchies', 'Bento Cakes', 'Desserts'];
-        const priorityCats = categories.filter(c => uniSpecialNames.includes(c.name));
-        const otherCats = categories.filter(c => !uniSpecialNames.includes(c.name));
-        categories = [...priorityCats, ...otherCats];
+        const uniSpecialNames = ['Chocolates', 'Snacks & Munchies', 'Bento Cakes', 'Desserts', 'Combo Gifts'];
+        categories = categories.filter(c => uniSpecialNames.includes(c.name));
     }
 
     DOM.categoryScrollContainer.innerHTML = categories.map(cat => {
@@ -6581,6 +6579,79 @@ function renderProductsGrid(resetPagination = true) {
 
     // Build HTML for the 5-card Curated Occasions & Combos widget
     function createCuratedCollectionsWidgetHtml() {
+        if (window.IS_UNI_CHOCOLOOM_PAGE) {
+            return `
+        <div class="curated-collections-section" id="curatedCollectionsWidget">
+            <div class="curated-collections-header">
+                <div>
+                    <span class="curated-sub">Curated For Students</span>
+                    <h3 class="curated-title">Campus Collections &amp; Combos</h3>
+                </div>
+            </div>
+            <div class="curated-collections-grid">
+                <!-- 1. Chocolates -->
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Chocolates'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/chocolates_box.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Chocolates</span>
+                            <span class="curated-editorial-sub">Handcrafted campus cravings</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
+                    </div>
+                </div>
+
+                <!-- 2. Snacks & Munchies -->
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Snacks & Munchies'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/snacks.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Snacks &amp; Munchies</span>
+                            <span class="curated-editorial-sub">Hostel &amp; late-night bites</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
+                    </div>
+                </div>
+
+                <!-- 3. Bento Cakes -->
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Bento Cakes'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/curated_bento_cake.jpg');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Bento Cakes</span>
+                            <span class="curated-editorial-sub">Mini dorm celebration cakes</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
+                    </div>
+                </div>
+
+                <!-- 4. Desserts -->
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Desserts'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/desserts.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Desserts</span>
+                            <span class="curated-editorial-sub">Sweet study-break treats</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
+                    </div>
+                </div>
+
+                <!-- 5. Hostel Combos -->
+                <div class="curated-collection-card curated-editorial-card" onclick="if(typeof filterByCategory==='function'){ filterByCategory('Combo Gifts'); }">
+                    <div class="curated-editorial-media" style="background-image: url('assets/categories/combo_gifts.webp');"></div>
+                    <div class="curated-editorial-body">
+                        <div class="curated-editorial-text">
+                            <span class="curated-editorial-heading">Campus Combos</span>
+                            <span class="curated-editorial-sub">Squad &amp; hostel party packs</span>
+                        </div>
+                        <span class="curated-editorial-pill" aria-hidden="true">Explore &rarr;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+        }
         return `
         <div class="curated-collections-section" id="curatedCollectionsWidget">
             <div class="curated-collections-header">
