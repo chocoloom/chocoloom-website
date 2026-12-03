@@ -1145,7 +1145,7 @@ button {
 /* Transparent Top Dock Over Hero Ad */
 body:has(.hero-ad-section) .navbar:not(.scrolled),
 body.has-hero-ad .navbar:not(.scrolled) {
-    background: linear-gradient(180deg, rgba(8, 37, 78, 0.35) 0%, rgba(8, 37, 78, 0.12) 65%, transparent 100%) !important;
+    background: linear-gradient(180deg, rgba(8, 37, 78, 0.35) 0%, rgba(8, 37, 78, 0.12) 65%, rgba(8, 37, 78, 0) 100%) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-bottom: none !important;
@@ -25029,7 +25029,7 @@ body.product-detail-page .pdp-floating-badges {
 @media (max-width: 768px) {
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {
         height: auto !important;
-        min-height: calc(100vw + 60px + env(safe-area-inset-top, 0px)) !important;
+        min-height: calc(210px + 58vw + env(safe-area-inset-top, 0px)) !important;
         max-height: none !important;
         align-self: stretch !important;
     }
@@ -25041,11 +25041,25 @@ body.product-detail-page .pdp-floating-badges {
         height: 100% !important;
         min-height: 100% !important;
         aspect-ratio: auto !important;
+        display: block !important;
+    }
+
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-picture {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
     }
 
     .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide .graphic-ad-photo {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
         object-fit: cover !important;
         object-position: center bottom !important;
+        display: block !important;
     }
 }
 

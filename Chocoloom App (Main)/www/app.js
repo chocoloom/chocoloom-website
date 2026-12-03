@@ -4534,14 +4534,17 @@ function renderBanners() {
             const fallbackSrc = isCraft ? 'assets/craft_happy_moments.jpg' : (window.getThemeAssetUrl ? window.getThemeAssetUrl('assets/tombola-banner.png?v=3') : 'assets/tombola-banner.png?v=3');
             const slideBg = ban.bgColor || (isCraft ? '#0871dc' : '#ffd735');
             const imgObjStyle = isRoadtrip
-                ? 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; object-position: center 78%; display: block;'
+                ? 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; object-position: center bottom; display: block;'
                 : 'width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block;';
+            const pictureStyle = isRoadtrip
+                ? 'position: absolute; inset: 0; width: 100%; height: 100%; display: block;'
+                : 'position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;';
 
             return `
         <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''} ${isRoadtrip ? 'hero-ad-roadtrip-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
             <!-- Full-Bleed Graphic Poster Media with Responsive Desktop / Mobile Picture -->
             <div class="ad-bg-media graphic-ad-bg-media" style="background-color: ${slideBg} !important;">
-                <picture class="graphic-ad-picture" style="position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                <picture class="graphic-ad-picture" style="${pictureStyle}">
                     ${mobileSrc ? `<source media="(max-width: 768px)" srcset="${mobileSrc}">` : ''}
                     <img src="${imgSrc}" alt="${ban.title || 'Chocoloom Offer Advertisement'}" class="ad-bg-photo graphic-ad-photo ${isCraft ? 'craft-ad-photo' : ''}" loading="${index === 0 ? 'eager' : 'lazy'}" style="${imgObjStyle}" onerror="if(this.dataset.triedFallback!=='1'){this.dataset.triedFallback='1';this.src='${fallbackSrc}';}else{this.onerror=null;}">
                 </picture>
