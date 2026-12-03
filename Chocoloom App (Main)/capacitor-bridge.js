@@ -104,6 +104,80 @@
     }
     applyNativeAppClass();
 
+    // Inject permanent Capacitor mobile layout & safe-area overrides (survives styles.css updates)
+    (function injectCapacitorLayoutStyles() {
+        if (document.getElementById('chocoloomCapacitorLayoutStyles')) return;
+        var style = document.createElement('style');
+        style.id = 'chocoloomCapacitorLayoutStyles';
+        style.textContent = [
+            '@media (max-width: 850px) {',
+            '  html.capacitor-native-app .navbar,',
+            '  body.capacitor-native-app .navbar {',
+            '    min-height: calc(134px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '    padding-top: calc(16px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '  }',
+            '  html.capacitor-native-app .navbar:has(.header-order-notice-pill),',
+            '  body.capacitor-native-app .navbar:has(.header-order-notice-pill) {',
+            '    min-height: calc(208px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '    padding-top: calc(20px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '  }',
+            '  html.capacitor-native-app .navbar.scrolled,',
+            '  body.capacitor-native-app .navbar.scrolled {',
+            '    min-height: calc(134px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '  }',
+            '  body:not(.category-view-active):has(.hero-ad-section) .navbar,',
+            '  body.has-hero-ad:not(.category-view-active) .navbar {',
+            '    position: fixed !important;',
+            '    top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important;',
+            '  }',
+            '  body:has(.hero-ad-section) .hero-ad-section.full-bleed,',
+            '  body.has-hero-ad .hero-ad-section.full-bleed,',
+            '  .hero-ad-section.full-bleed {',
+            '    margin-top: 0 !important; padding-top: 0 !important;',
+            '  }',
+            '  html.capacitor-native-app .chocoloom-bottom-dock,',
+            '  body.capacitor-native-app .chocoloom-bottom-dock {',
+            '    bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;',
+            '    left: 50% !important;',
+            '    transform: translateX(-50%) !important;',
+            '  }',
+            '  html.capacitor-native-app body,',
+            '  body.capacitor-native-app {',
+            '    padding-bottom: calc(76px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;',
+            '  }',
+            '}',
+            '@media (max-width: 768px) {',
+            '  .hero-ad-slide.hero-ad-graphic-slide.hero-ad-roadtrip-slide {',
+            '    min-height: calc(100vw + 60px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) !important;',
+            '  }',
+            '}'
+        ].join('\n');
+        (document.head || document.documentElement).appendChild(style);
+    })();
+
+    // Patch window.getAppUrl permanently for Capacitor html5mode (.html required)
+    (function patchGetAppUrlForCapacitor() {
+        var isNative = document.documentElement.classList.contains('capacitor-native-app') ||
+                       (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        if (!isNative) return;
+        window.getAppUrl = function(target) {
+            if (!target || typeof target !== 'string') return target;
+            if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(target) || target.startsWith('#')) return target;
+            var cleanTarget = target.split('?')[0].split('#')[0].replace(/^\/+/, '');
+            var idx = target.indexOf(cleanTarget);
+            var queryAndHash = target.slice(cleanTarget.length + (idx > -1 ? idx : 0));
+            if (cleanTarget === 'order.html' || cleanTarget === 'order' || cleanTarget === 'index.html' || cleanTarget === '') {
+                var qh = queryAndHash ? (queryAndHash.startsWith('?') || queryAndHash.startsWith('#') ? queryAndHash : '?' + queryAndHash) : '';
+                return 'order.html' + qh;
+            }
+            if (cleanTarget.endsWith('/')) {
+                return cleanTarget + 'index.html' + queryAndHash;
+            }
+            var cleanNoExt = cleanTarget.replace(/\.html$/, '');
+            return cleanNoExt + '.html' + queryAndHash;
+        };
+    })();
+
     document.addEventListener('DOMContentLoaded', function() {
         applyNativeAppClass();
         autoDetectSafeAreas();
@@ -129,6 +203,15 @@
     }
 
     function processBackAction() {
+        // 0. Close native Rapido/Swiggy-style alert sheet if open
+        const activeAlertOverlay = document.getElementById('chocoloomNativeAlertOverlay');
+        if (activeAlertOverlay && activeAlertOverlay.classList.contains('is-open')) {
+            if (typeof window.__dismissChocoloomNativeAlert === 'function') {
+                window.__dismissChocoloomNativeAlert();
+                return;
+            }
+        }
+
         // 1. Close any open modals / bottom sheets / overlays first
         const openModalCloseBtn = document.querySelector('.modal.show .btn-close, .modal.active .btn-close, .cart-sheet.open .close-btn, .mobile-menu.open .close-btn, [data-dismiss="modal"]');
         if (openModalCloseBtn) {
@@ -226,4 +309,151 @@
             }
         }
     });
+
+    // 3. Rapido / Swiggy Partner Style Bottom-Sheet Alert (Replaces ugly Android system alert)
+    (function initNativeStyledAlert() {
+        var alertQueue = [];
+        var isShowing = false;
+
+        function ensureAlertStyles() {
+            if (document.getElementById('chocoloomNativeAlertStyles')) return;
+            var style = document.createElement('style');
+            style.id = 'chocoloomNativeAlertStyles';
+            style.textContent = [
+                '#chocoloomNativeAlertOverlay {',
+                '  position: fixed; inset: 0; z-index: 2147483646;',
+                '  background: rgba(15, 23, 42, 0.56);',
+                '  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);',
+                '  display: flex; align-items: flex-end; justify-content: center;',
+                '  opacity: 0; visibility: hidden; pointer-events: none;',
+                '  transition: opacity 0.22s ease, visibility 0.22s ease;',
+                '}',
+                '#chocoloomNativeAlertOverlay.is-open {',
+                '  opacity: 1; visibility: visible; pointer-events: auto;',
+                '}',
+                '.cl-partner-alert-sheet {',
+                '  width: 100%; max-width: 520px;',
+                '  background: #ffffff;',
+                '  border-radius: 24px 24px 0 0;',
+                '  padding: 12px 20px calc(22px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));',
+                '  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);',
+                '  transform: translateY(100%);',
+                '  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);',
+                '  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;',
+                '  box-sizing: border-box;',
+                '}',
+                '#chocoloomNativeAlertOverlay.is-open .cl-partner-alert-sheet {',
+                '  transform: translateY(0);',
+                '}',
+                '.cl-partner-alert-handle {',
+                '  width: 40px; height: 4px; border-radius: 999px;',
+                '  background: #e2e8f0; margin: 0 auto 16px;',
+                '}',
+                '.cl-partner-alert-head {',
+                '  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;',
+                '}',
+                '.cl-partner-alert-icon {',
+                '  width: 42px; height: 42px; border-radius: 14px;',
+                '  display: flex; align-items: center; justify-content: center;',
+                '  font-size: 19px; flex-shrink: 0;',
+                '}',
+                '.cl-partner-alert-icon.is-warn { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }',
+                '.cl-partner-alert-icon.is-success { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }',
+                '.cl-partner-alert-icon.is-info { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }',
+                '.cl-partner-alert-title {',
+                '  font-size: 17px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.25;',
+                '}',
+                '.cl-partner-alert-msg {',
+                '  font-size: 14.5px; font-weight: 500; color: #475569; line-height: 1.55;',
+                '  margin: 0 0 20px 0; word-break: break-word;',
+                '}',
+                '.cl-partner-alert-btn {',
+                '  width: 100%; height: 48px; border: none; border-radius: 14px;',
+                '  background: #111827; color: #ffffff;',
+                '  font-size: 15px; font-weight: 700; letter-spacing: 0.2px;',
+                '  cursor: pointer; transition: transform 0.14s ease, opacity 0.14s ease;',
+                '}',
+                '.cl-partner-alert-btn:active { transform: scale(0.98); opacity: 0.92; }'
+            ].join('\n');
+            (document.head || document.documentElement).appendChild(style);
+        }
+
+        function classifyAlert(msg) {
+            var lower = String(msg || '').toLowerCase();
+            if (lower.includes('saved') || lower.includes('success') || msg.indexOf('✅') !== -1) {
+                return { cls: 'is-success', icon: 'fa-solid fa-circle-check', title: 'Confirmed' };
+            }
+            if (lower.includes('closed') || lower.includes('not completed') || lower.includes('cancelled') || lower.includes('please ') || lower.includes('error') || lower.includes('failed')) {
+                return { cls: 'is-warn', icon: 'fa-solid fa-circle-exclamation', title: 'Attention' };
+            }
+            return { cls: 'is-info', icon: 'fa-solid fa-bell', title: 'Chocoloom Notice' };
+        }
+
+        function showNextAlert() {
+            if (isShowing || alertQueue.length === 0) return;
+            if (!document.body) {
+                document.addEventListener('DOMContentLoaded', showNextAlert, { once: true });
+                return;
+            }
+            isShowing = true;
+            ensureAlertStyles();
+
+            var rawMsg = alertQueue.shift();
+            var cleanMsg = String(rawMsg == null ? '' : rawMsg).replace(/^✅\s*/, '').trim();
+            var meta = classifyAlert(rawMsg);
+
+            var overlay = document.getElementById('chocoloomNativeAlertOverlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'chocoloomNativeAlertOverlay';
+                overlay.setAttribute('role', 'alertdialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.innerHTML =
+                    '<div class="cl-partner-alert-sheet">' +
+                        '<div class="cl-partner-alert-handle"></div>' +
+                        '<div class="cl-partner-alert-head">' +
+                            '<div class="cl-partner-alert-icon" id="clAlertIcon"><i id="clAlertIconI"></i></div>' +
+                            '<h3 class="cl-partner-alert-title" id="clAlertTitle"></h3>' +
+                        '</div>' +
+                        '<p class="cl-partner-alert-msg" id="clAlertMsg"></p>' +
+                        '<button type="button" class="cl-partner-alert-btn" id="clAlertOkBtn">Got it</button>' +
+                    '</div>';
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', function(ev) {
+                    if (ev.target === overlay) dismissCurrentAlert();
+                });
+                var okBtn = document.getElementById('clAlertOkBtn');
+                if (okBtn) okBtn.addEventListener('click', dismissCurrentAlert);
+            }
+
+            var iconWrap = document.getElementById('clAlertIcon');
+            var iconI = document.getElementById('clAlertIconI');
+            var titleEl = document.getElementById('clAlertTitle');
+            var msgEl = document.getElementById('clAlertMsg');
+
+            if (iconWrap) iconWrap.className = 'cl-partner-alert-icon ' + meta.cls;
+            if (iconI) iconI.className = meta.icon;
+            if (titleEl) titleEl.textContent = meta.title;
+            if (msgEl) msgEl.textContent = cleanMsg;
+
+            requestAnimationFrame(function() {
+                overlay.classList.add('is-open');
+            });
+        }
+
+        function dismissCurrentAlert() {
+            var overlay = document.getElementById('chocoloomNativeAlertOverlay');
+            if (overlay) overlay.classList.remove('is-open');
+            isShowing = false;
+            if (alertQueue.length > 0) {
+                setTimeout(showNextAlert, 240);
+            }
+        }
+
+        window.__dismissChocoloomNativeAlert = dismissCurrentAlert;
+        window.alert = function(message) {
+            alertQueue.push(message);
+            showNextAlert();
+        };
+    })();
 })();
