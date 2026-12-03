@@ -24732,6 +24732,14 @@ body.product-detail-page .pdp-floating-badges {
     color: #94a3b8 !important;
 }
 
+.search-page-body {
+    padding: 8px 0 28px !important;
+}
+
+.search-section-block {
+    margin-bottom: 20px !important;
+}
+
 .search-trending-tags {
     display: flex !important;
     flex-wrap: nowrap !important;
