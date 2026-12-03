@@ -24099,7 +24099,7 @@ body.chocoloom-scroll-locked {
 }
 
 [data-theme="dark"] .chocoloom-brand-watermark-footer .brand-watermark-logo {
-    ... [truncated for diff preview] filter: brightness(0) invert(1) opacity(0.38);
+    filter: brightness(0) invert(1) opacity(0.38);
 }
 
 .chocoloom-brand-watermark-footer .watermark-crafted-line {
