@@ -25060,3 +25060,105 @@ body.product-detail-page .pdp-floating-badges {
         transition: none !important;
     }
 }
+
+/* ==================== CHOCOLOOM WORKSHOPS SPOTLIGHT CARD ==================== */
+.workshop-spotlight-section {
+    padding: 8px 0 26px;
+}
+
+.workshop-spotlight-card {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(135deg, #fffdf9 0%, #f9f2e8 100%);
+    border: 1px solid rgba(70, 23, 7, 0.10);
+    border-radius: 22px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 8px 24px rgba(45, 22, 12, 0.06);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.workshop-spotlight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(45, 22, 12, 0.11);
+}
+
+.workshop-spotlight-media {
+    width: 240px;
+    min-height: 170px;
+    flex-shrink: 0;
+    background: #f3eadf;
+    overflow: hidden;
+}
+
+.workshop-spotlight-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.workshop-spotlight-body {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.workshop-spotlight-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    color: #8a5a3c;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+}
+
+.workshop-spotlight-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #23140e;
+    letter-spacing: -0.3px;
+}
+
+.workshop-spotlight-desc {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #6b4c3b;
+    line-height: 1.45;
+}
+
+.workshop-spotlight-cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    background: #3b1609;
+    color: #fffaf4;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 680px) {
+    .workshop-spotlight-card {
+        flex-direction: column;
+    }
+
+    .workshop-spotlight-media {
+        width: 100%;
+        height: 160px;
+        min-height: 160px;
+    }
+
+    .workshop-spotlight-body {
+        padding: 16px;
+    }
+
+    .workshop-spotlight-title {
+        font-size: 18px;
+    }
+}
