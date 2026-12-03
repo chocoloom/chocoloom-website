@@ -18241,6 +18241,21 @@ window.renderWorkshopUI = function () {
     }
 };
 
+window.buildWorkshopWhatsAppUrl = function (rsvpData) {
+    const pass = (rsvpData && rsvpData.pass) || window.selectedWorkshopPass || 'Solo Pass — ₹499';
+    const name = (rsvpData && rsvpData.name) || '';
+    const phone = (rsvpData && rsvpData.phone) || '';
+    const campus = (rsvpData && rsvpData.campus) || 'Bhimavaram Town Area';
+    const msg =
+        `Hi Chocoloom! I'd like to book a pre-slot for the Clay Art Bento Cake Workshop (15 Nov 2026, Bhimavaram).\n\n` +
+        `• Name: ${name}\n` +
+        `• WhatsApp: ${phone}\n` +
+        `• Pass: ${pass}\n` +
+        `• Campus / Area: ${campus}\n\n` +
+        `Please confirm my VIP pre-slot!`;
+    return `https://wa.me/919849783788?text=${encodeURIComponent(msg)}`;
+};
+
 window.handleWorkshopRSVPSubmit = function (e) {
     if (e && e.preventDefault) e.preventDefault();
     const nameEl = document.getElementById('workshopInputName');
@@ -18272,8 +18287,13 @@ window.handleWorkshopRSVPSubmit = function (e) {
 
     renderWorkshopUI();
 
+    const waUrl = window.buildWorkshopWhatsAppUrl(rsvpData);
     if (typeof showToast === 'function') {
-        showToast('🎉 VIP Waitlist Confirmed! We will message you on WhatsApp first.', 'fa-solid fa-certificate', '#10b981');
+        showToast('🎉 Redirecting to WhatsApp to confirm your pre-slot...', 'fa-brands fa-whatsapp', '#25d366');
+    }
+    const win = window.open(waUrl, '_blank', 'noopener');
+    if (!win) {
+        window.location.href = waUrl;
     }
     return false;
 };
