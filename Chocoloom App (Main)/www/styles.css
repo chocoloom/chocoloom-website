@@ -25459,7 +25459,7 @@ body:has(#dockNavUni.active) main {
     margin-top: 1px;
 }
 
-/* ==================== FULL-SCREEN CHOCOLOOM CREAM & ESPRESSO WORKSHOP PAGE ==================== */
+/* ==================== LOGIN-STYLE CLEAN WHITE WORKSHOP SCREEN ==================== */
 #workshopModalBackdrop.workshop-history-page {
     position: fixed !important;
     inset: 0 !important;
@@ -25468,12 +25468,331 @@ body:has(#dockNavUni.active) main {
     height: 100dvh !important;
     padding: 0 !important;
     margin: 0 !important;
-    background: #faf6f0 !important;
+    background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     align-items: stretch !important;
     justify-content: stretch !important;
     z-index: 100000 !important;
+}
+
+.workshop-page-card.ws-login-theme {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: chocoOrdersPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ws-login-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: calc(12px + max(env(safe-area-inset-top, 0px), 14px)) max(18px, calc((100% - 460px) / 2)) 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.ws-login-topbar > * {
+    pointer-events: auto;
+}
+
+.ws-login-back {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    padding: 0;
+}
+
+.ws-login-status-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ws-login-rings-hero {
+    position: relative;
+    height: calc(200px + env(safe-area-inset-top, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.ws-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.055);
+    pointer-events: none;
+}
+
+.ws-ring-1 { width: 155px; height: 155px; }
+.ws-ring-2 { width: 255px; height: 255px; }
+.ws-ring-3 { width: 355px; height: 355px; }
+
+.ws-login-brand-box {
+    position: relative;
+    z-index: 2;
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: #0d0d0d;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 0.95;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.ws-login-card-wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 0 18px 118px;
+}
+
+.ws-login-card {
+    background: #ffffff;
+    border: 1px solid #eef0f4;
+    border-radius: 28px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 12px 38px rgba(15, 23, 42, 0.06);
+}
+
+.ws-login-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f3f4f6;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 13px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+}
+
+.ws-login-heading {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 900;
+    color: #111827;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.ws-login-sub {
+    margin: 0 0 20px;
+    font-size: 13.5px;
+    color: #6b7280;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.ws-login-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 10px;
+}
+
+.ws-login-hint-right {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #16a34a;
+}
+
+.ws-login-pass-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.ws-login-pass-box {
+    position: relative;
+    background: #f9fafb;
+    border: 1.5px solid #d1d5db;
+    border-radius: 16px;
+    padding: 12px 13px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.ws-login-pass-box.selected {
+    background: #ffffff;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3.5px rgba(139, 92, 246, 0.16);
+}
+
+.ws-login-save-tag {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.ws-login-pass-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #4b5563;
+}
+
+.ws-login-pass-price {
+    font-size: 20px;
+    font-weight: 900;
+    color: #111827;
+    margin: 2px 0;
+}
+
+.ws-login-pass-sub {
+    font-size: 11px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.ws-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ws-login-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #e5e7eb;
+    background: #f9fafb;
+    color: #111827;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.ws-login-input:focus {
+    background: #ffffff;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3.5px rgba(139, 92, 246, 0.14);
+}
+
+.ws-login-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.ws-login-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ws-login-dots .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d1d5db;
+}
+
+.ws-login-dots .bar {
+    width: 18px;
+    height: 5px;
+    border-radius: 999px;
+    background: #111827;
+}
+
+.ws-login-submit-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.ws-login-submit-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.ws-login-submit-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #0d0d0d;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease;
+}
+
+.ws-login-submit-wrap:active .ws-login-submit-circle {
+    transform: scale(0.94);
+}
+
+.ws-login-footer-note {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #f3f4f6;
+    text-align: center;
+    font-size: 11.5px;
+    color: #6b7280;
+    line-height: 1.45;
+}
+
+.ws-login-confirmed {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 16px 14px;
 }
 
 .workshop-page-card {
