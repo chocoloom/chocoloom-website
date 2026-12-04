@@ -20499,48 +20499,50 @@ function updateWishlistIcons(prodId) {
     }
 })();
 
-// Customer Mobile Order Notification Controller (Heads-Up Banner + Native System Notification)
+// Customer Mobile Order Notification Controller (Native Android System Notification + Web System Notification)
 window.sendCustomerOrderNotification = async function (title, body, orderNum = '') {
     try {
-        // 1. In-App Mobile Heads-Up Notification Banner (works across Web, iOS, Android WebView)
-        let banner = document.getElementById('chocoMobileNotifBanner');
-        if (!banner) {
-            banner = document.createElement('div');
-            banner.id = 'chocoMobileNotifBanner';
-            banner.className = 'choco-mobile-notif-banner';
-            banner.setAttribute('role', 'status');
-            banner.setAttribute('aria-live', 'polite');
-            banner.innerHTML = `
-                <img src="assets/icons/icon-192x192.png" alt="Chocoloom" class="choco-notif-icon">
-                <div class="choco-notif-body">
-                    <div class="choco-notif-head">
-                        <span class="choco-notif-app">Chocoloom</span>
-                        <span class="choco-notif-time">now</span>
-                    </div>
-                    <div class="choco-notif-title" id="chocoNotifTitle"></div>
-                    <div class="choco-notif-text" id="chocoNotifText"></div>
-                </div>
-            `;
-            document.body.appendChild(banner);
+        const oldBanner = document.getElementById('chocoMobileNotifBanner');
+        if (oldBanner) oldBanner.remove();
+
+        // 1. Native Android / iOS System Notification via @capacitor/local-notifications
+        const LocalNotifs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+        if (LocalNotifs && typeof LocalNotifs.schedule === 'function') {
+            try {
+                let status = await LocalNotifs.checkPermissions();
+                if (!status || status.display !== 'granted') {
+                    status = await LocalNotifs.requestPermissions();
+                }
+                if (status && status.display === 'granted') {
+                    if (typeof LocalNotifs.createChannel === 'function' && !window.__chocoNotifChannelCreated) {
+                        window.__chocoNotifChannelCreated = true;
+                        await LocalNotifs.createChannel({
+                            id: 'chocoloom_orders',
+                            name: 'Order Updates',
+                            description: 'Live Chocoloom order confirmation and delivery alerts',
+                            importance: 5,
+                            visibility: 1,
+                            vibration: true
+                        }).catch(() => {});
+                    }
+                    const notifId = Math.max(1, Math.floor(Date.now() % 2147483000));
+                    await LocalNotifs.schedule({
+                        notifications: [{
+                            id: notifId,
+                            title: title || 'Chocoloom Order',
+                            body: body || '',
+                            channelId: 'chocoloom_orders',
+                            extra: { orderNumber: orderNum }
+                        }]
+                    });
+                    return;
+                }
+            } catch (capErr) {
+                console.warn('Capacitor LocalNotifications fallback:', capErr);
+            }
         }
-        const tEl = document.getElementById('chocoNotifTitle');
-        const pEl = document.getElementById('chocoNotifText');
-        if (tEl) tEl.textContent = title || 'Order Update';
-        if (pEl) pEl.textContent = body || '';
 
-        clearTimeout(window.__chocoNotifTimer);
-        banner.classList.remove('is-visible');
-        void banner.offsetWidth;
-        banner.classList.add('is-visible');
-        window.__chocoNotifTimer = setTimeout(() => {
-            banner.classList.remove('is-visible');
-        }, 4800);
-
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-            navigator.vibrate([80, 40, 100]);
-        }
-
-        // 2. Native / Browser System Notification
+        // 2. Web / PWA System Notification Fallback
         if (typeof Notification === 'undefined') return;
         let perm = Notification.permission;
         if (perm === 'default') {
