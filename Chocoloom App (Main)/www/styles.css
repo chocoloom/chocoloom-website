@@ -23206,6 +23206,15 @@ body.product-detail-page {
     overflow: hidden;
 }
 
+.oc-post-coupons-single {
+    width: 100%;
+}
+
+.oc-coupon-ticket.is-single {
+    width: 100%;
+    flex: none;
+}
+
 .oc-coupon-top {
     padding: 12px 13px 10px;
     background: linear-gradient(180deg, var(--oc-coupon-bg, #fff7ed) 0%, #ffffff 100%);

@@ -8216,7 +8216,13 @@ function updateCartUI() {
     let couponDiscount = 0;
     if (AppState.activeCoupon) {
         const activeClean = String(AppState.activeCoupon).trim().toUpperCase();
-        const dynMatch = (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeClean);
+        let unlockedCoupons = [];
+        try {
+            unlockedCoupons = JSON.parse(localStorage.getItem('chocoloom_unlocked_coupons') || '[]');
+        } catch (e) { unlockedCoupons = []; }
+        const dynMatch =
+            (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeClean) ||
+            (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === activeClean) : null);
         if (dynMatch) {
             if (dynMatch.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
                 AppState.activeCoupon = null;
@@ -12046,7 +12052,7 @@ function showOrderSuccessModal(createdOrder = null) {
     }
 
     if (typeof window.renderPostOrderCoupons === 'function') {
-        window.renderPostOrderCoupons();
+        window.renderPostOrderCoupons(orderNum);
     }
 
     // Record order into local orders history (with duplicate elimination)
@@ -12114,7 +12120,84 @@ window.copyPostOrderCoupon = function (code, btnEl) {
     }
 };
 
-window.renderPostOrderCoupons = function () {
+window.generateRandomPostOrderCoupon = function (orderNum = '') {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let suffix = '';
+    for (let i = 0; i < 4; i++) {
+        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const pool = [
+        {
+            brand: 'CHOCOLOOM REWARD',
+            title: 'FLAT ₹75 OFF',
+            desc: 'Valid on your next Bento Cake or Dessert Box (min ₹349)',
+            prefix: 'CHOCO75',
+            accent: '#ea580c',
+            bg: '#fff7ed',
+            icon: 'fa-solid fa-gift',
+            discountType: 'fixed',
+            fixedOff: 75,
+            minOrder: 349
+        },
+        {
+            brand: 'SWEET SURPRISE',
+            title: 'FLAT ₹50 OFF',
+            desc: 'Valid on your next Chocoloom treat (min ₹249)',
+            prefix: 'SWEET50',
+            accent: '#be185d',
+            bg: '#fdf2f8',
+            icon: 'fa-solid fa-wand-magic-sparkles',
+            discountType: 'fixed',
+            fixedOff: 50,
+            minOrder: 249
+        },
+        {
+            brand: 'VIP REWARD',
+            title: '20% OFF (UP TO ₹120)',
+            desc: 'Extra 20% off your next order above ₹399',
+            prefix: 'TREAT20',
+            accent: '#7c3aed',
+            bg: '#f5f3ff',
+            icon: 'fa-solid fa-percent',
+            discountType: 'percent',
+            discountPercent: 20,
+            maxDiscount: 120,
+            minOrder: 399
+        },
+        {
+            brand: 'DELIVERY PERK',
+            title: 'FREE DELIVERY',
+            desc: 'Zero delivery fee on your next order above ₹199',
+            prefix: 'FREEDEL',
+            accent: '#059669',
+            bg: '#ecfdf5',
+            icon: 'fa-solid fa-bolt',
+            discountType: 'freeship',
+            minOrder: 199
+        },
+        {
+            brand: 'CELEBRATION PASS',
+            title: 'FLAT ₹100 OFF',
+            desc: 'Valid on your next order above ₹499',
+            prefix: 'BENTO100',
+            accent: '#b45309',
+            bg: '#fffbeb',
+            icon: 'fa-solid fa-cake-candles',
+            discountType: 'fixed',
+            fixedOff: 100,
+            minOrder: 499
+        }
+    ];
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    return {
+        ...picked,
+        code: `${picked.prefix}-${suffix}`,
+        orderNum: orderNum || '',
+        createdAt: new Date().toISOString()
+    };
+};
+
+window.renderPostOrderCoupons = function (orderNum = '') {
     const sheet = document.querySelector('#trackingModalBackdrop .oc-minimal-sheet') || document.querySelector('.oc-minimal-sheet');
     if (!sheet) return;
 
@@ -12131,72 +12214,47 @@ window.renderPostOrderCoupons = function () {
         }
     }
 
-    let customCoupons = [];
+    let unlocked = [];
     try {
-        const raw = localStorage.getItem('chocoloom_post_order_coupons');
-        if (raw) customCoupons = JSON.parse(raw) || [];
-    } catch (e) { }
+        unlocked = JSON.parse(localStorage.getItem('chocoloom_unlocked_coupons') || '[]');
+        if (!Array.isArray(unlocked)) unlocked = [];
+    } catch (e) { unlocked = []; }
 
-    const defaultCoupons = [
-        {
-            brand: 'CHOCOLOOM REWARD',
-            title: 'FLAT ₹75 OFF',
-            desc: 'On your next Bento Cake or Dessert Box (min ₹349)',
-            code: 'SWEET75',
-            accent: '#ea580c',
-            bg: '#fff7ed',
-            icon: 'fa-solid fa-gift'
-        },
-        {
-            brand: 'CLAY ART WORKSHOP',
-            title: '₹100 OFF DUO PASS',
-            desc: 'Book 2-person Bento Clay Workshop in Bhimavaram',
-            code: 'WORKSHOP100',
-            accent: '#be185d',
-            bg: '#fdf2f8',
-            icon: 'fa-solid fa-palette'
-        },
-        {
-            brand: 'VIP MEMBER PERK',
-            title: 'FREE DELIVERY',
-            desc: 'Zero delivery fee on your next Chocoloom surprise',
-            code: 'CHOCOFREE',
-            accent: '#059669',
-            bg: '#ecfdf5',
-            icon: 'fa-solid fa-bolt'
-        }
-    ];
-
-    const list = (Array.isArray(customCoupons) && customCoupons.length > 0) ? customCoupons : defaultCoupons;
+    let coupon = orderNum ? unlocked.find(c => c && c.orderNum === orderNum) : null;
+    if (!coupon) {
+        coupon = window.generateRandomPostOrderCoupon(orderNum);
+        unlocked.unshift(coupon);
+        try {
+            localStorage.setItem('chocoloom_unlocked_coupons', JSON.stringify(unlocked.slice(0, 20)));
+        } catch (e) { }
+    }
 
     wrap.innerHTML = `
         <div class="oc-post-coupons-head">
-            <span class="oc-post-coupons-eyebrow"><i class="fa-solid fa-gift"></i> UNLOCKED WITH YOUR ORDER</span>
-            <h4 class="oc-post-coupons-title">Exclusive Rewards &amp; Partner Coupons</h4>
+            <span class="oc-post-coupons-eyebrow"><i class="fa-solid fa-gift"></i> UNLOCKED FOR YOU</span>
+            <h4 class="oc-post-coupons-title">Your Order Reward Coupon</h4>
         </div>
-        <div class="oc-post-coupons-track">
-            ${list.map((c) => `
-                <div class="oc-coupon-ticket" style="--oc-coupon-accent: ${c.accent || '#ea580c'}; --oc-coupon-bg: ${c.bg || '#fff7ed'};">
-                    <div class="oc-coupon-top">
-                        <span class="oc-coupon-brand">
-                            <i class="${c.icon || 'fa-solid fa-tag'}"></i> ${escapeOrderHtml(c.brand || 'PARTNER OFFER')}
-                        </span>
-                        <div class="oc-coupon-offer">${escapeOrderHtml(c.title || '')}</div>
-                        <div class="oc-coupon-desc">${escapeOrderHtml(c.desc || '')}</div>
-                    </div>
-                    <div class="oc-coupon-notch-row">
-                        <span class="oc-notch-l"></span>
-                        <span class="oc-notch-dash"></span>
-                        <span class="oc-notch-r"></span>
-                    </div>
-                    <div class="oc-coupon-bottom">
-                        <span class="oc-coupon-code-pill">${escapeOrderHtml(c.code || 'CHOCO')}</span>
-                        <button type="button" class="oc-coupon-copy-btn" onclick="window.copyPostOrderCoupon('${escapeOrderHtml(c.code || '')}', this)">
-                            <i class="fa-regular fa-copy"></i> COPY
-                        </button>
-                    </div>
+        <div class="oc-post-coupons-single">
+            <div class="oc-coupon-ticket is-single" style="--oc-coupon-accent: ${coupon.accent || '#ea580c'}; --oc-coupon-bg: ${coupon.bg || '#fff7ed'};">
+                <div class="oc-coupon-top">
+                    <span class="oc-coupon-brand">
+                        <i class="${coupon.icon || 'fa-solid fa-tag'}"></i> ${escapeOrderHtml(coupon.brand || 'CHOCOLOOM REWARD')}
+                    </span>
+                    <div class="oc-coupon-offer">${escapeOrderHtml(coupon.title || '')}</div>
+                    <div class="oc-coupon-desc">${escapeOrderHtml(coupon.desc || '')}</div>
                 </div>
-            `).join('')}
+                <div class="oc-coupon-notch-row">
+                    <span class="oc-notch-l"></span>
+                    <span class="oc-notch-dash"></span>
+                    <span class="oc-notch-r"></span>
+                </div>
+                <div class="oc-coupon-bottom">
+                    <span class="oc-coupon-code-pill">${escapeOrderHtml(coupon.code)}</span>
+                    <button type="button" class="oc-coupon-copy-btn" onclick="window.copyPostOrderCoupon('${escapeOrderHtml(coupon.code)}', this)">
+                        <i class="fa-regular fa-copy"></i> COPY
+                    </button>
+                </div>
+            </div>
         </div>
     `;
 };
