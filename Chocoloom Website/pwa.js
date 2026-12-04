@@ -128,8 +128,8 @@
             <div class="pwa-banner-content">
                 <img src="assets/icons/icon-192x192.png" alt="Chocoloom App" class="pwa-banner-icon">
                 <div class="pwa-banner-text">
-                    <span class="pwa-banner-title">Install Chocoloom App</span>
-                    <span class="pwa-banner-desc">Lightning-fast ordering & exclusive app rewards</span>
+                    <span class="pwa-banner-title">Install Chocoloom</span>
+                    <span class="pwa-banner-desc">Faster ordering &amp; app rewards</span>
                 </div>
                 <div class="pwa-banner-actions">
                     <button type="button" class="pwa-install-btn" id="pwaTriggerInstallBtn">
