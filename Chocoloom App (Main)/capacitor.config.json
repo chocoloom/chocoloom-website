@@ -8,6 +8,7 @@
     "cleartext": true,
     "allowNavigation": [
       "*.supabase.co",
+      "*.r2.dev",
       "*.googleapis.com",
       "*.gstatic.com",
       "cdnjs.cloudflare.com",
@@ -16,6 +17,9 @@
     ]
   },
   "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    },
     "SplashScreen": {
       "launchShowDuration": 1500,
       "launchAutoHide": true,

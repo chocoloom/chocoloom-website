@@ -515,4 +515,48 @@
             showNextAlert();
         };
     })();
+
+    // 7. Self-Hosted Cloudflare R2 OTA Live Updater (@capgo/capacitor-updater)
+    (function initChocoloomOTAUpdater() {
+        var cap = window.Capacitor;
+        var Updater = cap && cap.Plugins && cap.Plugins.CapacitorUpdater;
+        if (!Updater) return;
+
+        try {
+            if (typeof Updater.notifyAppReady === 'function') {
+                Updater.notifyAppReady().catch(function() {});
+            }
+        } catch (e) {}
+
+        var OTA_MANIFEST_URL = 'https://pub-8dca8280b2e84668a16a3c8b3042a731.r2.dev/ota-version.json';
+
+        function checkForR2Update() {
+            fetch(OTA_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' })
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(remote) {
+                    if (!remote || !remote.version || !remote.url) return;
+                    return Updater.current().then(function(cur) {
+                        var currentVer = (cur && cur.bundle && cur.bundle.version) || localStorage.getItem('chocoloom_ota_version') || '';
+                        var pendingVer = localStorage.getItem('chocoloom_ota_pending') || '';
+                        if (remote.version === currentVer || remote.version === pendingVer) return;
+
+                        console.log('[Chocoloom OTA] Downloading update:', remote.version);
+                        return Updater.download({ url: remote.url, version: remote.version }).then(function(bundle) {
+                            if (bundle && bundle.id && typeof Updater.next === 'function') {
+                                localStorage.setItem('chocoloom_ota_pending', remote.version);
+                                localStorage.setItem('chocoloom_ota_version', remote.version);
+                                return Updater.next({ id: bundle.id }).then(function() {
+                                    console.log('[Chocoloom OTA] Update staged for next launch:', remote.version);
+                                });
+                            }
+                        });
+                    });
+                })
+                .catch(function(err) {
+                    console.warn('[Chocoloom OTA] Check skipped:', err && err.message ? err.message : err);
+                });
+        }
+
+        setTimeout(checkForR2Update, 2500);
+    })();
 })();
