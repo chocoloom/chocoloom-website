@@ -9500,23 +9500,20 @@ function renderCollegesList(query = '') {
 
             if (isSrkr) {
                 return `
-                    <div class="college-item ${isSelected ? 'selected' : ''}" onclick="selectCollege('col_srkr')" style="padding: 14px 16px; border-radius: var(--radius-sm); border: 2px solid #16a34a; background: rgba(22, 163, 74, 0.08); cursor: pointer; display: flex; align-items: flex-start; gap: 14px; transition: all 0.2s;">
-                        <div style="width: 42px; height: 42px; border-radius: 12px; background: #16a34a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; margin-top: 2px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);">
+                    <div class="college-item ${isSelected ? 'selected' : ''}" onclick="selectCollege('col_srkr')" style="padding: 14px; border-radius: 18px; border: ${isSelected ? '2px solid #2b1d17' : '1.5px solid #d9cbb8'}; background: ${isSelected ? '#fffdf9' : '#ffffff'}; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 6px 18px rgba(43, 29, 23, 0.06); transition: all 0.2s;">
+                        <div style="width: 40px; height: 40px; border-radius: 12px; background: #2b1d17; color: #fffaf4; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; margin-top: 2px;">
                             <i class="fa-solid fa-graduation-cap"></i>
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <span style="font-weight: 800; font-size: 15px; color: var(--dark);">${col.name}</span>
-                                <span style="font-size: 10px; background: #16a34a; color: #fff; font-weight: 800; padding: 2px 8px; border-radius: 999px;">● CURRENTLY ACTIVE</span>
-                                <span style="font-size: 11px; background: rgba(22, 163, 74, 0.15); color: #15803d; font-weight: 700; padding: 2px 7px; border-radius: 4px;">SRKR</span>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span style="font-weight: 850; font-size: 14.5px; color: #2b1d17;">${col.name}</span>
+                                <span style="font-size: 9.5px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">● LIVE</span>
                             </div>
-                            <div style="font-size: 12.5px; color: #15803d; font-weight: 700; margin-top: 4px; display: flex; align-items: center; gap: 6px;">
-                                <i class="fa-solid fa-bolt"></i> 15–20 Mins Fast Delivery to Hostels & Main Gate
+                            <div style="font-size: 12px; color: #15803d; font-weight: 700; margin-top: 4px; display: flex; align-items: center; gap: 5px;">
+                                <i class="fa-solid fa-bolt"></i> 15–20 mins to Hostels &amp; Main Gate
                             </div>
-                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                <span><i class="fa-solid fa-location-dot" style="color: #ef4444; font-size: 11px;"></i> ${col.area}, ${col.city}</span>
-                                <span>•</span>
-                                <span style="color: #64748b;">${col.landmark}</span>
+                            <div style="font-size: 11.5px; color: #6b5b52; margin-top: 4px; line-height: 1.4;">
+                                <i class="fa-solid fa-location-dot" style="color: #c26d3a; font-size: 11px;"></i> ${col.area}, ${col.city} &middot; ${col.landmark}
                             </div>
                         </div>
                     </div>
@@ -9524,20 +9521,17 @@ function renderCollegesList(query = '') {
             }
 
             return `
-                <div class="college-item other-college ${isSelected ? 'selected' : ''}" onclick="selectCollege('${col.id}', 'Selected ${escapeHtml(col.shortName || col.name)} (Delivery launching soon!)')" style="padding: 12px 14px; border-radius: var(--radius-sm); border: ${isSelected ? '2px solid #f59e0b' : '1px solid var(--border-color)'}; background: ${isSelected ? '#fffbeb' : '#fbfbfc'}; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; transition: all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='${isSelected ? '#fffbeb' : '#fbfbfc'}'">
-                    <div style="width: 38px; height: 38px; border-radius: 10px; background: ${isSelected ? '#fde68a' : '#e2e8f0'}; color: ${isSelected ? '#92400e' : '#64748b'}; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 2px;">
+                <div class="college-item other-college ${isSelected ? 'selected' : ''}" onclick="selectCollege('${col.id}', 'Selected ${escapeHtml(col.shortName || col.name)} (Delivery launching soon!)')" style="padding: 13px 14px; border-radius: 18px; border: ${isSelected ? '2px solid #2b1d17' : '1px solid #e7ddd0'}; background: ${isSelected ? '#faf6f0' : '#ffffff'}; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; transition: all 0.2s;">
+                    <div style="width: 38px; height: 38px; border-radius: 11px; background: #faf3ea; color: #6b3f24; border: 1px solid #ecdcc8; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; margin-top: 2px;">
                         <i class="fa-solid fa-building-columns"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <span style="font-weight: 700; font-size: 13.5px; color: #334155;">${col.name}</span>
-                            <span style="font-size: 9.5px; background: #fef3c7; color: #92400e; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid #fde68a;">COMING SOON</span>
+                            <span style="font-weight: 800; font-size: 13.5px; color: #2b1d17;">${col.name}</span>
+                            <span style="font-size: 9.5px; background: #fef3c7; color: #b45309; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid #fde68a; white-space: nowrap;">COMING SOON</span>
                         </div>
-                        <div style="font-size: 11.5px; color: #b45309; font-weight: 600; margin-top: 3px;">
-                            <i class="fa-regular fa-clock"></i> Delivery launching soon • Live at SRKR only
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-                            ${col.area}, ${col.city}
+                        <div style="font-size: 11.5px; color: #8a5a3c; font-weight: 600; margin-top: 3px;">
+                            <i class="fa-regular fa-clock"></i> Launching soon &middot; ${col.area}, ${col.city}
                         </div>
                     </div>
                 </div>
@@ -9966,17 +9960,17 @@ function resetGpsBtn() {
 
     if (window.IS_UNI_CHOCOLOOM_PAGE) {
         gpsBtn.innerHTML = `
-            <div class="gps-btn-icon" style="width: 42px; height: 42px; border-radius: 12px; background: #16a34a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);">
+            <div class="gps-btn-icon" style="width: 40px; height: 40px; border-radius: 12px; background: #2b1d17; color: #fffaf4; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                 <i class="fa-solid fa-location-crosshairs"></i>
             </div>
-            <div style="flex: 1;">
-                <div style="font-weight: 800; font-size: 14.5px; color: #15803d; display: flex; align-items: center; gap: 6px;">
-                    <span>Detect My College via GPS</span>
-                    <span style="background: #16a34a; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;">EXACT CAMPUS</span>
+            <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 850; font-size: 14px; color: #2b1d17; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span>Detect My College</span>
+                    <span style="background: #faf3ea; color: #6b3f24; border: 1px solid #ecdcc8; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">GPS</span>
                 </div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;" id="gpsBtnSubtext">Auto-detects your engineering college or university campus</div>
+                <div style="font-size: 11.5px; color: #7a665a; margin-top: 2px;" id="gpsBtnSubtext">Auto-detects your college or university campus</div>
             </div>
-            <i class="fa-solid fa-chevron-right" style="color: #16a34a;"></i>
+            <i class="fa-solid fa-chevron-right" style="color: #7a665a; font-size: 12px; flex-shrink: 0;"></i>
         `;
     } else {
         gpsBtn.innerHTML = `
