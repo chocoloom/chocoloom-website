@@ -12115,7 +12115,7 @@ window.copyPostOrderCoupon = function (code, btnEl) {
 };
 
 window.renderPostOrderCoupons = function () {
-    const sheet = document.querySelector('#orderSuccessModal .oc-minimal-sheet');
+    const sheet = document.querySelector('#trackingModalBackdrop .oc-minimal-sheet') || document.querySelector('.oc-minimal-sheet');
     if (!sheet) return;
 
     let wrap = document.getElementById('ocPostOrderCoupons');
