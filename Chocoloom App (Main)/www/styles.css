@@ -23147,6 +23147,170 @@ body.product-detail-page {
     }
 }
 
+/* ==================== POST-ORDER SWIGGY / ZOMATO REWARD COUPONS ==================== */
+.oc-post-coupons-wrap {
+    width: 100%;
+    margin: 14px 0 16px;
+    text-align: left;
+}
+
+.oc-post-coupons-head {
+    margin-bottom: 10px;
+}
+
+.oc-post-coupons-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    color: #b45309;
+    background: #fef3c7;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+}
+
+.oc-post-coupons-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 850;
+    color: #1f1f1c;
+    letter-spacing: -0.01em;
+}
+
+.oc-post-coupons-track {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.oc-post-coupons-track::-webkit-scrollbar {
+    display: none;
+}
+
+.oc-coupon-ticket {
+    flex: 0 0 238px;
+    scroll-snap-align: start;
+    background: #ffffff;
+    border: 1px solid #e6e2d8;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(24, 24, 22, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.oc-coupon-top {
+    padding: 12px 13px 10px;
+    background: linear-gradient(180deg, var(--oc-coupon-bg, #fff7ed) 0%, #ffffff 100%);
+}
+
+.oc-coupon-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: var(--oc-coupon-accent, #ea580c);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.oc-coupon-offer {
+    font-size: 17px;
+    font-weight: 900;
+    color: #1f1f1c;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 3px;
+}
+
+.oc-coupon-desc {
+    font-size: 11px;
+    color: #6b685f;
+    line-height: 1.35;
+}
+
+.oc-coupon-notch-row {
+    position: relative;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+}
+
+.oc-notch-l,
+.oc-notch-r {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f6f6f0;
+    border: 1px solid #e6e2d8;
+    position: absolute;
+}
+
+.oc-notch-l { left: -7px; }
+.oc-notch-r { right: -7px; }
+
+.oc-notch-dash {
+    width: 100%;
+    border-top: 1.5px dashed #e2ddd2;
+    margin: 0 10px;
+}
+
+.oc-coupon-bottom {
+    padding: 8px 13px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ffffff;
+}
+
+.oc-coupon-code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #2b1d17;
+    background: #f6f3eb;
+    border: 1px dashed #cfc6b4;
+    padding: 4px 9px;
+    border-radius: 8px;
+}
+
+.oc-coupon-copy-btn {
+    background: var(--oc-coupon-accent, #ea580c);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.oc-coupon-copy-btn:active {
+    transform: scale(0.95);
+}
+
+.oc-coupon-copy-btn.is-copied {
+    background: #16a34a;
+}
+
 /* ==========================================================================
    Cart Drawer Remodel - Editorial Minimalist Warm-Stone Hierarchy
    ========================================================================== */

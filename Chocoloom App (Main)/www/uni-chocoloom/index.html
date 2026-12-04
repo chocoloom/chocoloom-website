@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#11071f">
@@ -27,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=23.1">
+    <link rel="stylesheet" href="styles.css?v=23.2">
     <script>
         // Flag this page as the dedicated Uni Chocoloom store
         window.IS_UNI_CHOCOLOOM_PAGE = true;
@@ -661,21 +662,25 @@
             <div class="cart-footer-split" id="cartFooterSplit">
                 <div class="cart-pay-selector-wrap" id="cartPaySelectorWrap">
                     <div class="cart-pay-quick-menu" id="cartPayQuickMenu" style="display: none;">
-                        <button type="button" class="cart-pay-quick-option is-selected" data-pay-method="UPI / Online" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('UPI / Online');">
+                        <button type="button" class="cart-pay-quick-option is-selected" data-pay-method="UPI / Online"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('UPI / Online');">
                             <span class="cart-pay-opt-icon online"><i class="fa-solid fa-bolt"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>Online / UPI</strong>
                                 <small>Razorpay • GPay, Cards</small>
                             </span>
                         </button>
-                        <button type="button" class="cart-pay-quick-option" data-pay-method="Cash on Delivery" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Cash on Delivery');">
+                        <button type="button" class="cart-pay-quick-option" data-pay-method="Cash on Delivery"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Cash on Delivery');">
                             <span class="cart-pay-opt-icon cod"><i class="fa-solid fa-money-bill-wave"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>Cash on Delivery</strong>
                                 <small>Pay cash on arrival</small>
                             </span>
                         </button>
-                        <button type="button" class="cart-pay-quick-option is-disabled" data-pay-method="Chocowallet Card" onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Chocowallet Card');">
+                        <button type="button" class="cart-pay-quick-option is-disabled"
+                            data-pay-method="Chocowallet Card"
+                            onclick="if(typeof window.selectCartPayMethod==='function') window.selectCartPayMethod('Chocowallet Card');">
                             <span class="cart-pay-opt-icon wallet"><i class="fa-solid fa-wallet"></i></span>
                             <span class="cart-pay-opt-text">
                                 <strong>ChocoWallet</strong>
@@ -683,7 +688,9 @@
                             </span>
                         </button>
                     </div>
-                    <button type="button" class="cart-pay-switch-pill" id="cartPaySelectorPill" onclick="if(typeof window.toggleCartPayQuickMenu==='function') window.toggleCartPayQuickMenu(event);" aria-expanded="false">
+                    <button type="button" class="cart-pay-switch-pill" id="cartPaySelectorPill"
+                        onclick="if(typeof window.toggleCartPayQuickMenu==='function') window.toggleCartPayQuickMenu(event);"
+                        aria-expanded="false">
                         <span class="cart-pay-switch-top">
                             <span>PAY VIA</span>
                             <i class="fa-solid fa-chevron-up" id="cartPaySelectorChevron"></i>
@@ -732,7 +739,8 @@
         <div class="tracking-card order-placed-celebration">
             <!-- Top Minimalist Architectural Route Map -->
             <div class="oc-map-stage" id="ocMapStage">
-                <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Close">
+                <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()"
+                    aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
                 <div class="oc-real-map" id="ocRealMap" aria-hidden="true"></div>
@@ -1388,7 +1396,8 @@
                             </svg></div>
                         <span class="profile-list-item-text">Share the app</span>
                     </button>
-                    <button type="button" class="profile-list-item" onclick="closeProfileScreen(); if(typeof openWorkshopModal==='function') openWorkshopModal();">
+                    <button type="button" class="profile-list-item"
+                        onclick="closeProfileScreen(); if(typeof openWorkshopModal==='function') openWorkshopModal();">
                         <div class="profile-list-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                                 stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -1694,7 +1703,8 @@
                 </button>
 
                 <!-- Workshop -->
-                <button class="dock-tab-btn" id="dockNavWorkshop" type="button" onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" aria-label="Workshop">
+                <button class="dock-tab-btn" id="dockNavWorkshop" type="button"
+                    onclick="if(typeof openWorkshopModal==='function') openWorkshopModal();" aria-label="Workshop">
                     <span class="dock-tab-icon">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
@@ -1821,7 +1831,7 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
         <script src="data.js?v=17.0"></script>
         <script src="react-components.js?v=2.1"></script>
-        <script src="app.js?v=20.5"></script>
+        <script src="app.js?v=20.6"></script>
         <script src="pwa.js?v=2.1" defer></script>
     <script src="../capacitor-bridge.js"></script>
 </body>

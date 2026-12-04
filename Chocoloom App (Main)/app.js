@@ -12045,6 +12045,10 @@ function showOrderSuccessModal(createdOrder = null) {
         `;
     }
 
+    if (typeof window.renderPostOrderCoupons === 'function') {
+        window.renderPostOrderCoupons();
+    }
+
     // Record order into local orders history (with duplicate elimination)
     try {
         let orderHistory = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]');
@@ -12079,6 +12083,123 @@ function showOrderSuccessModal(createdOrder = null) {
 }
 
 window.startOrderTracking = showOrderSuccessModal;
+
+window.copyPostOrderCoupon = function (code, btnEl) {
+    if (!code) return;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+    } catch (e) { }
+    if (btnEl) {
+        const prev = btnEl.innerHTML;
+        btnEl.classList.add('is-copied');
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> COPIED';
+        setTimeout(() => {
+            btnEl.classList.remove('is-copied');
+            btnEl.innerHTML = prev;
+        }, 1800);
+    }
+    if (typeof showToast === 'function') {
+        showToast(`Coupon ${code} copied! Apply on your next order.`, 'fa-solid fa-ticket', '#16a34a');
+    }
+};
+
+window.renderPostOrderCoupons = function () {
+    const sheet = document.querySelector('#orderSuccessModal .oc-minimal-sheet');
+    if (!sheet) return;
+
+    let wrap = document.getElementById('ocPostOrderCoupons');
+    if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'ocPostOrderCoupons';
+        wrap.className = 'oc-post-coupons-wrap';
+        const closeBtn = sheet.querySelector('.oc-pill-close-btn');
+        if (closeBtn) {
+            sheet.insertBefore(wrap, closeBtn);
+        } else {
+            sheet.appendChild(wrap);
+        }
+    }
+
+    let customCoupons = [];
+    try {
+        const raw = localStorage.getItem('chocoloom_post_order_coupons');
+        if (raw) customCoupons = JSON.parse(raw) || [];
+    } catch (e) { }
+
+    const defaultCoupons = [
+        {
+            brand: 'CHOCOLOOM REWARD',
+            title: 'FLAT ₹75 OFF',
+            desc: 'On your next Bento Cake or Dessert Box (min ₹349)',
+            code: 'SWEET75',
+            accent: '#ea580c',
+            bg: '#fff7ed',
+            icon: 'fa-solid fa-gift'
+        },
+        {
+            brand: 'CLAY ART WORKSHOP',
+            title: '₹100 OFF DUO PASS',
+            desc: 'Book 2-person Bento Clay Workshop in Bhimavaram',
+            code: 'WORKSHOP100',
+            accent: '#be185d',
+            bg: '#fdf2f8',
+            icon: 'fa-solid fa-palette'
+        },
+        {
+            brand: 'VIP MEMBER PERK',
+            title: 'FREE DELIVERY',
+            desc: 'Zero delivery fee on your next Chocoloom surprise',
+            code: 'CHOCOFREE',
+            accent: '#059669',
+            bg: '#ecfdf5',
+            icon: 'fa-solid fa-bolt'
+        }
+    ];
+
+    const list = (Array.isArray(customCoupons) && customCoupons.length > 0) ? customCoupons : defaultCoupons;
+
+    wrap.innerHTML = `
+        <div class="oc-post-coupons-head">
+            <span class="oc-post-coupons-eyebrow"><i class="fa-solid fa-gift"></i> UNLOCKED WITH YOUR ORDER</span>
+            <h4 class="oc-post-coupons-title">Exclusive Rewards &amp; Partner Coupons</h4>
+        </div>
+        <div class="oc-post-coupons-track">
+            ${list.map((c) => `
+                <div class="oc-coupon-ticket" style="--oc-coupon-accent: ${c.accent || '#ea580c'}; --oc-coupon-bg: ${c.bg || '#fff7ed'};">
+                    <div class="oc-coupon-top">
+                        <span class="oc-coupon-brand">
+                            <i class="${c.icon || 'fa-solid fa-tag'}"></i> ${escapeOrderHtml(c.brand || 'PARTNER OFFER')}
+                        </span>
+                        <div class="oc-coupon-offer">${escapeOrderHtml(c.title || '')}</div>
+                        <div class="oc-coupon-desc">${escapeOrderHtml(c.desc || '')}</div>
+                    </div>
+                    <div class="oc-coupon-notch-row">
+                        <span class="oc-notch-l"></span>
+                        <span class="oc-notch-dash"></span>
+                        <span class="oc-notch-r"></span>
+                    </div>
+                    <div class="oc-coupon-bottom">
+                        <span class="oc-coupon-code-pill">${escapeOrderHtml(c.code || 'CHOCO')}</span>
+                        <button type="button" class="oc-coupon-copy-btn" onclick="window.copyPostOrderCoupon('${escapeOrderHtml(c.code || '')}', this)">
+                            <i class="fa-regular fa-copy"></i> COPY
+                        </button>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+};
 
 // ==================== REALTIME LIVE CATALOG SYNC & ADMIN BRIDGE ====================
 
