@@ -10676,32 +10676,36 @@ window.updateCampusAvailabilityBanner = function () {
     // If a college that is NOT currently available is selected:
     // SHOW that type of tag indicating delivery is currently unavailable here!
     banner.style.display = 'flex';
-    banner.style.background = 'linear-gradient(135deg, rgba(254, 243, 199, 0.95), rgba(254, 249, 195, 0.7))';
-    banner.style.border = '1.5px solid #fcd34d';
-    banner.style.boxShadow = '0 4px 14px rgba(245, 158, 11, 0.12)';
+    banner.style.flexDirection = 'column';
+    banner.style.gap = '14px';
+    banner.style.padding = '16px';
+    banner.style.borderRadius = '22px';
+    banner.style.background = '#ffffff';
+    banner.style.border = '1px solid rgba(92, 58, 38, 0.12)';
+    banner.style.boxShadow = '0 10px 26px rgba(43, 29, 23, 0.07)';
 
     const colName = col.shortName || col.name || 'this campus';
 
     banner.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px;">
-            <div style="width: 42px; height: 42px; border-radius: 12px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; border: 1.5px solid #fde68a;">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+        <div style="display: flex; align-items: flex-start; gap: 12px; width: 100%;">
+            <div style="width: 40px; height: 40px; border-radius: 13px; background: #faf3ea; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; border: 1px solid #ecdcc8;">
+                <i class="fa-solid fa-rocket"></i>
             </div>
-            <div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span style="font-weight: 800; font-size: 15px; color: #92400e;">Delivery Currently Not Live at ${escapeHtml(colName)}</span>
-                    <span style="background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.3px;">COMING SOON</span>
+            <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                    <span style="font-weight: 850; font-size: 15px; color: #2b1d17; letter-spacing: -0.01em;">Launching Soon at ${escapeHtml(colName)}</span>
+                    <span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 9.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.5px;">COMING SOON</span>
                 </div>
-                <div style="font-size: 12.5px; color: #78350f; margin-top: 3px; line-height: 1.4;">
-                    Uni Chocoloom is currently live exclusively at <strong>S.R.K.R. Engineering College</strong>. Deliveries to <strong>${escapeHtml(colName)}</strong> hostels & gates are launching soon!
+                <div style="font-size: 12.5px; color: #6b5b52; line-height: 1.45;">
+                    Uni Chocoloom is currently live at <strong>S.R.K.R. Engineering College</strong>. Deliveries to <strong>${escapeHtml(colName)}</strong> hostels &amp; gates are launching soon!
                 </div>
             </div>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <button type="button" onclick="selectCollege('col_srkr', 'Switched to active SRKR Engineering College!')" style="background: #16a34a; color: #fff; border: none; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25); transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-                <i class="fa-solid fa-graduation-cap"></i> Switch to SRKR Campus (Active)
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; align-items: center;">
+            <button type="button" onclick="selectCollege('col_srkr', 'Switched to active SRKR Engineering College!')" style="background: #2b1d17; color: #fffaf4; border: none; padding: 11px 16px; border-radius: 14px; font-weight: 800; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 6px 16px rgba(43, 29, 23, 0.16); transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform='scale(1)'">
+                <i class="fa-solid fa-graduation-cap"></i> Switch to SRKR (Live)
             </button>
-            <button type="button" onclick="const m = document.getElementById('locationModalBackdrop') || DOM.locationModalBackdrop; if (m) m.classList.add('open');" style="background: #fff; color: #78350f; border: 1px solid #fde68a; padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+            <button type="button" onclick="const m = document.getElementById('locationModalBackdrop') || DOM.locationModalBackdrop; if (m) m.classList.add('open');" style="background: #faf6f0; color: #2b1d17; border: 1px solid #e2d7c7; padding: 11px 14px; border-radius: 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap;">
                 Change Campus
             </button>
         </div>
