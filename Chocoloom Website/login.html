@@ -107,9 +107,15 @@
         }
 
         .login-fullscreen-ad-img::-webkit-media-controls,
+        .login-fullscreen-ad-img::-webkit-media-controls-enclosure,
+        .login-fullscreen-ad-img::-webkit-media-controls-panel,
+        .login-fullscreen-ad-img::-webkit-media-controls-play-button,
+        .login-fullscreen-ad-img::-webkit-media-controls-overlay-play-button,
         .login-fullscreen-ad-img::-webkit-media-controls-start-playback-button {
             display: none !important;
-            -webkit-appearance: none;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            -webkit-appearance: none !important;
         }
 
         .login-fullscreen-ad-fade {
@@ -572,11 +578,22 @@
 
     <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <video id="loginHeroVideo" class="login-fullscreen-ad-img" src="assets/login-hero.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback>
-            <source src="assets/login-hero.mp4" type="video/mp4">
+        <video id="loginHeroVideo" class="login-fullscreen-ad-img" src="assets/login-hero.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" onerror="if(this.dataset.r2Tried!=='1'){this.dataset.r2Tried='1';this.src='https://pub-8dca8280b2e84668a16a3c8b3042a731.r2.dev/login-hero.mp4';this.load();this.play().catch(function(){});}">
         </video>
         <div class="login-fullscreen-ad-fade"></div>
     </div>
+    <script>
+        (function() {
+            var v = document.getElementById('loginHeroVideo');
+            if (!v) return;
+            v.muted = true;
+            v.defaultMuted = true;
+            v.playsInline = true;
+            v.controls = false;
+            var p = v.play();
+            if (p && p.catch) p.catch(function(){});
+        })();
+    </script>
 
     <!-- Concentric Brand Emblem Hero (Step 2 & Sign Up) -->
     <div class="login-hero-rings" id="loginRingsHero" aria-hidden="true">
