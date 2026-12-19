@@ -26559,8 +26559,8 @@ body:has(#dockNavUni.active) main {
 
 .xmas-top-banner {
     position: relative;
-    padding: 44px 16px 18px;
-    background: linear-gradient(180deg, #062118 0%, #0b3a2c 42%, #135340 100%);
+    padding: 46px 16px 20px;
+    background: url('assets/xmas_banner_bg.jpg') center center / cover no-repeat, #07261c;
     text-align: center;
     overflow: hidden;
     border-bottom: 2px solid #d4af37;
