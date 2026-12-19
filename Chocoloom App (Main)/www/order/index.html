@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=23.5">
+    <link rel="stylesheet" href="styles.css?v=23.6">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -303,33 +303,95 @@
         </div>
     </header>
 
-    <!-- Top Full-Width Edge-to-Edge Hero Advertisement Showcase Billboard -->
-    <section class="hero-ad-section full-bleed">
-        <div class="hero-ad-billboard" id="heroAdWrapper">
-            <div class="hero-ad-track" id="bannersContainer">
-                <!-- Dynamic Full Advertisement Banners populated via JS -->
+    <!-- Top Full-Width Edge-to-Edge Christmas Hero Theme -->
+    <section class="hero-ad-section full-bleed xmas-hero-section">
+        <div class="xmas-top-banner">
+            <div class="xmas-stars-bg" aria-hidden="true">
+                <span class="xmas-star s1">✦</span>
+                <span class="xmas-star s2">✦</span>
+                <span class="xmas-star s3">•</span>
+                <span class="xmas-star s4">•</span>
+            </div>
+            <svg class="xmas-trees-svg left" viewBox="0 0 140 90" aria-hidden="true">
+                <polygon points="28,85 52,32 76,85" fill="#0f513b" stroke="#d4af37" stroke-width="1.4"/>
+                <polygon points="62,85 90,22 118,85" fill="#146349" stroke="#e5c158" stroke-width="1.5"/>
+                <polygon points="2,85 24,44 46,85" fill="#0b402f" stroke="#c59b27" stroke-width="1.2"/>
+            </svg>
+            <svg class="xmas-trees-svg right" viewBox="0 0 140 90" aria-hidden="true">
+                <polygon points="22,85 50,22 78,85" fill="#146349" stroke="#e5c158" stroke-width="1.5"/>
+                <polygon points="64,85 88,32 112,85" fill="#0f513b" stroke="#d4af37" stroke-width="1.4"/>
+                <polygon points="94,85 116,44 138,85" fill="#0b402f" stroke="#c59b27" stroke-width="1.2"/>
+            </svg>
+            <div class="xmas-banner-title-wrap">
+                <div class="xmas-eyebrow">IT'S ALMOST</div>
+                <div class="xmas-headline">CHRISTMAS</div>
+            </div>
+            <div class="xmas-lights-strip" aria-hidden="true"></div>
+        </div>
+
+        <div class="xmas-maroon-showcase">
+            <div class="xmas-reward-pills">
+                <button type="button" class="xmas-reward-pill" onclick="document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <span class="xmas-pill-emoji">🎁</span>
+                    <span><strong>FREE</strong> rewards on cake &amp; dessert orders</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="button" class="xmas-reward-pill" onclick="typeof openWorkshopModal==='function' && openWorkshopModal()">
+                    <span class="xmas-pill-emoji">🎅</span>
+                    <span>Join Chocoloom Bento Workshop</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
             </div>
 
-            <!-- Fullscreen Mode Toggle Button -->
-            <button class="hero-ad-fullscreen-btn" id="heroAdFullscreenBtn" onclick="toggleHeroAdFullscreen(event)"
-                title="Toggle Fullscreen Mode" aria-label="Toggle Fullscreen">
+            <div class="xmas-bento-grid">
+                <button type="button" class="xmas-card xmas-card-tall" onclick="typeof filterByCategory==='function' ? filterByCategory('Bento Cakes') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <div class="xmas-card-tall-head">
+                        <div class="xmas-serif-title">Christmas<br>Specials</div>
+                        <div class="xmas-tall-sub">Bento Cakes Starting at ₹149</div>
+                    </div>
+                    <div class="xmas-price-stack">
+                        <span class="xmas-price-old">₹249</span>
+                        <span class="xmas-price-new">₹149</span>
+                    </div>
+                    <div class="xmas-tall-label">Bento Cakes</div>
+                    <img src="assets/categories/bento_ref_cake.webp" alt="Bento Cakes" class="xmas-card-img tall">
+                </button>
+
+                <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Chocolates') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <span class="xmas-offer-pill">Starting at <strong>₹99</strong></span>
+                    <div class="xmas-card-title">Cakes &amp;<br>Chocolates</div>
+                    <img src="assets/categories/chocolates_box.webp" alt="Cakes and Chocolates" class="xmas-card-img">
+                </button>
+
+                <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Gift Hampers') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <span class="xmas-offer-pill">Up to <strong>30% OFF</strong></span>
+                    <div class="xmas-card-title">Gifting<br>Specials</div>
+                    <img src="assets/categories/curated_gift_hamper.jpg" alt="Gifting Specials" class="xmas-card-img">
+                </button>
+
+                <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Cupcakes') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <span class="xmas-offer-pill">Freshly <strong>Baked</strong></span>
+                    <div class="xmas-card-title">Cupcakes &amp;<br>Desserts</div>
+                    <img src="assets/categories/bento_step_cake.webp" alt="Cupcakes and Desserts" class="xmas-card-img">
+                </button>
+
+                <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Desserts') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                    <span class="xmas-offer-pill">Party <strong>Ready</strong></span>
+                    <div class="xmas-card-title">Celebration<br>Boxes</div>
+                    <img src="assets/categories/bento_wave_box.webp" alt="Celebration Boxes" class="xmas-card-img">
+                </button>
+            </div>
+        </div>
+
+        <div class="hero-ad-billboard" id="heroAdWrapper" style="display: none;">
+            <div class="hero-ad-track" id="bannersContainer"></div>
+            <button class="hero-ad-fullscreen-btn" id="heroAdFullscreenBtn" onclick="toggleHeroAdFullscreen(event)" title="Toggle Fullscreen Mode" aria-label="Toggle Fullscreen">
                 <i class="fa-solid fa-expand" id="heroAdFullscreenIcon"></i>
                 <span class="fs-text">Full Screen</span>
             </button>
-
-            <!-- Carousel Navigation Arrows -->
-            <button class="hero-ad-arrow prev" id="heroAdPrevBtn" aria-label="Previous Offer"
-                onclick="prevAdSlide(event)">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button class="hero-ad-arrow next" id="heroAdNextBtn" aria-label="Next Offer" onclick="nextAdSlide(event)">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-
-            <!-- Indicator Dots -->
-            <div class="hero-ad-dots" id="heroAdIndicators">
-                <!-- Dynamic Dots populated via JS -->
-            </div>
+            <button class="hero-ad-arrow prev" id="heroAdPrevBtn" aria-label="Previous Offer" onclick="prevAdSlide(event)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="hero-ad-arrow next" id="heroAdNextBtn" aria-label="Next Offer" onclick="nextAdSlide(event)"><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="hero-ad-dots" id="heroAdIndicators"></div>
         </div>
     </section>
 
