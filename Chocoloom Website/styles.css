@@ -26564,6 +26564,8 @@ body:has(#dockNavUni.active) main {
     text-align: center;
     overflow: hidden;
     border-bottom: 2px solid #d4af37;
+    border-radius: 0 0 26px 26px;
+    box-shadow: 0 10px 24px rgba(5, 34, 24, 0.22);
 }
 
 .xmas-stars-bg .xmas-star {
