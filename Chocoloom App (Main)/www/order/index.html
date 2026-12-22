@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=24.4">
+    <link rel="stylesheet" href="styles.css?v=24.5">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -357,41 +357,17 @@
                 </div>
 
                 <div class="xmas-bento-grid">
-                    <button type="button" class="xmas-card xmas-card-tall" onclick="typeof filterByCategory==='function' ? filterByCategory('Bento Cakes') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
-                        <div class="xmas-card-tall-head">
-                            <div class="xmas-serif-title">Christmas<br>Specials</div>
-                            <div class="xmas-tall-sub">Bento Cakes Starting at ₹149</div>
+                    <button type="button" class="xmas-card xmas-card-tall" onclick="typeof filterByCategory==='function' ? filterByCategory('Christmas Specials') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
+                        <div class="xmas-card-tall-info">
+                            <div class="xmas-serif-title">Christmas Specials</div>
+                            <div class="xmas-tall-sub">Festive Cakes, Bento &amp; Treats Starting at ₹149</div>
+                            <div class="xmas-price-stack">
+                                <span class="xmas-price-old">₹249</span>
+                                <span class="xmas-price-new">₹149</span>
+                            </div>
+                            <div class="xmas-tall-cta">Explore Specials <i class="fa-solid fa-arrow-right"></i></div>
                         </div>
-                        <div class="xmas-price-stack">
-                            <span class="xmas-price-old">₹249</span>
-                            <span class="xmas-price-new">₹149</span>
-                        </div>
-                        <div class="xmas-tall-label">Bento Cakes</div>
                         <img src="assets/categories/santa_claus.webp" alt="Santa Claus Christmas Specials" class="xmas-card-img tall">
-                    </button>
-
-                    <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Chocolates') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
-                        <span class="xmas-offer-pill">Starting at <strong>₹99</strong></span>
-                        <div class="xmas-card-title">Truffle &amp;<br>Choco Cakes</div>
-                        <img src="assets/categories/truffle_cakes.webp" alt="Truffle and Choco Cakes" class="xmas-card-img">
-                    </button>
-
-                    <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Gift Hampers') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
-                        <span class="xmas-offer-pill">Up to <strong>30% OFF</strong></span>
-                        <div class="xmas-card-title">Gifting<br>Specials</div>
-                        <img src="assets/categories/combo_gifts.webp" alt="Gifting Specials" class="xmas-card-img">
-                    </button>
-
-                    <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Cupcakes') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
-                        <span class="xmas-offer-pill">Freshly <strong>Baked</strong></span>
-                        <div class="xmas-card-title">Cupcakes &amp;<br>Desserts</div>
-                        <img src="assets/categories/muffin_cakes.webp" alt="Cupcakes and Desserts" class="xmas-card-img">
-                    </button>
-
-                    <button type="button" class="xmas-card" onclick="typeof filterByCategory==='function' ? filterByCategory('Desserts') : document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth'})">
-                        <span class="xmas-offer-pill">Party <strong>Ready</strong></span>
-                        <div class="xmas-card-title">Celebration<br>Boxes</div>
-                        <img src="assets/categories/chocolates_box.webp" alt="Celebration Boxes" class="xmas-card-img">
                     </button>
                 </div>
             </div>
