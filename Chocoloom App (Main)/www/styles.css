@@ -26950,3 +26950,88 @@ body:has(#dockNavUni.active) main {
         padding: 0 !important;
     }
 }
+
+
+/* ==================== FLOATING SPIN DHAMAKA ICON ABOVE BOTTOM DOCK ==================== */
+.floating-spin-dhamaka-btn {
+    position: fixed;
+    right: 14px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    z-index: 2150;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid #fde68a;
+    background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+    box-shadow: 0 8px 22px rgba(180, 83, 9, 0.28), 0 2px 8px rgba(15, 23, 42, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.18s ease, bottom 0.22s ease, opacity 0.2s ease;
+}
+
+.floating-spin-dhamaka-btn:active {
+    transform: scale(0.93);
+}
+
+.spin-dhamaka-wheel-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: spinDhamakaSlow 7s linear infinite;
+}
+
+.spin-dhamaka-wheel-svg {
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+
+.spin-dhamaka-badge {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.35);
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+@keyframes spinDhamakaSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+body:has(.floating-cart-bar.visible) .floating-spin-dhamaka-btn {
+    bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+}
+
+body.bottom-dock-hidden .floating-spin-dhamaka-btn,
+html.bottom-dock-hidden .floating-spin-dhamaka-btn,
+body.category-view-active .floating-spin-dhamaka-btn,
+html.category-view-active .floating-spin-dhamaka-btn,
+body.gamezone-active .floating-spin-dhamaka-btn,
+html.gamezone-active .floating-spin-dhamaka-btn {
+    display: none !important;
+}
+
+@media (min-width: 769px) {
+    .floating-spin-dhamaka-btn {
+        right: 24px;
+        bottom: 24px;
+        width: 62px;
+        height: 62px;
+    }
+    body:has(.floating-cart-bar.visible) .floating-spin-dhamaka-btn {
+        bottom: 92px;
+    }
+}
