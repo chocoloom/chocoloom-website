@@ -26958,12 +26958,12 @@ body:has(#dockNavUni.active) main {
     right: 14px;
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     z-index: 2150;
-    width: 56px;
-    height: 56px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    border: 2px solid #fde68a;
-    background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
-    box-shadow: 0 8px 22px rgba(180, 83, 9, 0.28), 0 2px 8px rgba(15, 23, 42, 0.16);
+    border: none;
+    background: transparent;
+    box-shadow: 0 10px 24px rgba(120, 42, 8, 0.36), 0 3px 10px rgba(15, 23, 42, 0.2);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -26976,16 +26976,35 @@ body:has(#dockNavUni.active) main {
     transform: scale(0.93);
 }
 
+.spin-dhamaka-pointer {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 10px solid #fbbf24;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+    z-index: 3;
+}
+
 .spin-dhamaka-wheel-wrap {
+    width: 100%;
+    height: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    animation: spinDhamakaSlow 7s linear infinite;
+    animation: spinDhamakaSlow 8s linear infinite;
 }
 
-.spin-dhamaka-wheel-svg {
+.spin-dhamaka-wheel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
 }
 
 .spin-dhamaka-badge {
