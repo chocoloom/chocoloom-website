@@ -20653,3 +20653,79 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
         console.warn('Order notification notice:', err);
     }
 };
+
+
+// ==================== FLOATING SPIN <-> HOT DEALS (5s ALTERNATING) ====================
+(function initFloatingPromoToggle() {
+    if (window.__floatingPromoInterval) return;
+    const toggle = () => {
+        const btn = document.getElementById('floatingSpinDhamakaBtn');
+        const badge = document.getElementById('floatingPromoBadge');
+        if (!btn) return;
+        const nextMode = btn.getAttribute('data-mode') === 'deals' ? 'spin' : 'deals';
+        btn.setAttribute('data-mode', nextMode);
+        if (badge) {
+            badge.textContent = nextMode === 'deals' ? 'DEALS' : 'SPIN';
+        }
+    };
+    window.__floatingPromoInterval = setInterval(toggle, 5000);
+})();
+
+window.handleFloatingPromoClick = function () {
+    const btn = document.getElementById('floatingSpinDhamakaBtn');
+    const mode = btn ? btn.getAttribute('data-mode') : 'spin';
+    if (mode === 'deals') {
+        window.openHotDealsModal();
+    } else if (typeof window.openSpinWheelModal === 'function') {
+        window.openSpinWheelModal();
+    }
+};
+
+window.openHotDealsModal = function () {
+    let modal = document.getElementById('hotDealsModalBackdrop');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'hotDealsModalBackdrop';
+        modal.className = 'game-modal-backdrop';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);z-index:100020;display:none;align-items:center;justify-content:center;padding:16px;';
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        document.body.appendChild(modal);
+    }
+
+    const coupons = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.coupons)) ? SWIGGY_DATA.coupons : [];
+    const couponHtml = coupons.map(c => `
+        <div class="hot-deal-coupon-row">
+            <div>
+                <span class="hot-deal-code">${c.code}</span>
+                <div class="hot-deal-desc">${c.description || 'Special festive discount'}</div>
+            </div>
+            <button type="button" class="hot-deal-copy-btn" onclick="navigator.clipboard?.writeText('${c.code}').catch(()=>{}); this.textContent='Copied!'; setTimeout(()=>{this.textContent='Copy';},1500);">Copy</button>
+        </div>
+    `).join('');
+
+    modal.innerHTML = `
+        <div class="hot-deals-modal-card">
+            <div class="hot-deals-modal-head">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="assets/hot_deals_icon.webp" alt="" style="width:36px;height:36px;object-fit:contain;">
+                    <div>
+                        <div style="font-size:16px;font-weight:900;">Hot Deals &amp; Offers</div>
+                        <div style="font-size:11.5px;opacity:0.9;">Tap Copy &amp; apply in your cart</div>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('hotDealsModalBackdrop').style.display='none'" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="hot-deals-modal-body">
+                <div class="hot-deal-coupon-row" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#10b981;">
+                    <div>
+                        <span class="hot-deal-code" style="background:#065f46;color:#fff;">CHRISTMAS SPECIALS</span>
+                        <div class="hot-deal-desc">Festive Christmas Cakes starting at ₹229</div>
+                    </div>
+                    <button type="button" class="hot-deal-copy-btn" style="background:#059669;" onclick="document.getElementById('hotDealsModalBackdrop').style.display='none'; typeof filterByCategory==='function' && filterByCategory('Christmas Specials');">Shop</button>
+                </div>
+                ${couponHtml}
+            </div>
+        </div>
+    `;
+    modal.style.display = 'flex';
+};

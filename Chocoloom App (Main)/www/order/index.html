@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=25.1">
+    <link rel="stylesheet" href="styles.css?v=25.2">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -857,15 +857,18 @@
         </div>
     </div>
 
-    <!-- Floating Spin Dhamaka Button (Above Bottom Dock) -->
-    <button type="button" class="floating-spin-dhamaka-btn" id="floatingSpinDhamakaBtn"
-        onclick="typeof openSpinWheelModal==='function' && openSpinWheelModal()"
-        aria-label="Spin Dhamaka" title="Spin Dhamaka">
+    <!-- Floating Spin Dhamaka & Hot Deals Button (Alternates every 5s) -->
+    <button type="button" class="floating-spin-dhamaka-btn" id="floatingSpinDhamakaBtn" data-mode="spin"
+        onclick="typeof handleFloatingPromoClick==='function' ? handleFloatingPromoClick() : (typeof openSpinWheelModal==='function' && openSpinWheelModal())"
+        aria-label="Spin Dhamaka & Hot Deals" title="Spin Dhamaka & Hot Deals">
         <span class="spin-dhamaka-pointer" aria-hidden="true"></span>
         <span class="spin-dhamaka-wheel-wrap" aria-hidden="true">
             <img src="assets/spin_dhamaka_wheel.webp" alt="" class="spin-dhamaka-wheel-img">
         </span>
-        <span class="spin-dhamaka-badge">SPIN</span>
+        <span class="hot-deals-icon-wrap" aria-hidden="true">
+            <img src="assets/hot_deals_icon.webp" alt="" class="hot-deals-icon-img">
+        </span>
+        <span class="spin-dhamaka-badge" id="floatingPromoBadge">SPIN</span>
     </button>
 
     <!-- Restaurant Menu Modal / Overlay -->
