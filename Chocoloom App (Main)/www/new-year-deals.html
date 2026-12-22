@@ -241,7 +241,7 @@
         </button>
         <div>
             <div style="font-size:17px;font-weight:850;">New Year Dhamaka Deal</div>
-            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Limited-time ₹49 cake offer</div>
+            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Limited-time ₹149 Buy 1 Get 1 offer</div>
         </div>
     </header>
 
@@ -252,13 +252,13 @@
                 <i class="fa-solid fa-bolt"></i>
                 <span>LIMITED TIME FLASH OFFER</span>
             </div>
-            <h1 class="offer-title">1/2 kg Cake at Only ₹49</h1>
-            <p class="offer-sub">Celebrate the New Year with freshly baked 1/2 kg cakes for just ₹49 during the limited-time Dhamaka window!</p>
+            <h1 class="offer-title">1/2 kg Cake at ₹149 • Buy 1 Get 1</h1>
+            <p class="offer-sub">Celebrate the New Year with freshly baked 1/2 kg cakes at ₹149 — Buy 1 Get 1 Free during the limited-time Dhamaka window!</p>
 
             <div class="price-row">
                 <span class="price-old">₹399</span>
-                <span class="price-new">₹49</span>
-                <span class="price-tag">1/2 KG CAKE</span>
+                <span class="price-new">₹149</span>
+                <span class="price-tag">BUY 1 GET 1</span>
             </div>
 
             <div class="countdown-box">
@@ -288,13 +288,13 @@
 
             <button type="button" id="nyReminderBtn" class="reminder-btn" onclick="toggleOfferReminder()">
                 <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
-                <span id="nyReminderText">Set Reminder for ₹49 Offer</span>
+                <span id="nyReminderText">Set Reminder for ₹149 Offer</span>
             </button>
             <div id="nyReminderStatus" class="reminder-status"></div>
         </section>
 
         <section class="info-list">
-            <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>1/2 kg freshly baked cake for just ₹49</span></div>
+            <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>1/2 kg freshly baked cake at ₹149 — Buy 1 Get 1 Free</span></div>
             <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>Available for a limited time only while stocks last</span></div>
             <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>Tap "Set Reminder" above to get notified before it ends</span></div>
         </section>
@@ -332,12 +332,12 @@
             if (saved) {
                 btn.classList.add('active');
                 icon.className = 'fa-solid fa-bell-ring fa-solid fa-check';
-                txt.textContent = 'Reminder Set for ₹49 Cake Offer';
-                status.textContent = 'We will remind you about the ₹49 1/2 kg Cake Dhamaka!';
+                txt.textContent = 'Reminder Set for ₹149 BOGO Offer';
+                status.textContent = 'We will remind you about the ₹149 Buy 1 Get 1 Cake Dhamaka!';
             } else {
                 btn.classList.remove('active');
                 icon.className = 'fa-solid fa-bell';
-                txt.textContent = 'Set Reminder for ₹49 Offer';
+                txt.textContent = 'Set Reminder for ₹149 Offer';
                 status.textContent = '';
             }
         }
@@ -361,7 +361,7 @@
                         notifications: [{
                             id: 20270149,
                             title: 'New Year Dhamaka Reminder! 🎂',
-                            body: '1/2 kg Cake is only ₹49 for a limited time. Grab yours on Chocoloom!',
+                            body: '1/2 kg Cake is ₹149 Buy 1 Get 1 for a limited time. Grab yours on Chocoloom!',
                             schedule: { at: new Date(Date.now() + 5000) }
                         }]
                     }).catch(() => {});
