@@ -16,10 +16,10 @@
             background: #ffffff;
             color: #0f172a;
             min-height: 100vh;
-            padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
             -webkit-font-smoothing: antialiased;
         }
-        .page-header {
+        .topbar {
             position: sticky;
             top: 0;
             z-index: 20;
@@ -27,20 +27,18 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            background: #ffffff;
             border-bottom: 1px solid #f1f5f9;
         }
-        .header-left {
+        .topbar-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
         .back-btn {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             border: 1px solid #e2e8f0;
             background: #ffffff;
@@ -50,379 +48,305 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
-        .live-badge {
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .topbar-timer {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background: #fef2f2;
             color: #dc2626;
-            border: 1px solid #fecaca;
             padding: 5px 10px;
             border-radius: 999px;
-            font-size: 10.5px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            white-space: nowrap;
-        }
-        .live-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #dc2626;
-            animation: livePulse 1.4s ease-in-out infinite;
-        }
-        @keyframes livePulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.8); }
-        }
-        .container {
-            max-width: 520px;
-            margin: 0 auto;
-            padding: 16px 16px 24px;
-        }
-        .dhamaka-card {
-            position: relative;
-            background: #ffffff;
-            border: 1px solid #fde68a;
-            border-radius: 28px;
-            padding: 26px 20px 22px;
-            text-align: center;
-            box-shadow: 0 18px 46px rgba(15, 23, 42, 0.07), 0 4px 14px rgba(245, 158, 11, 0.08);
-            overflow: hidden;
-        }
-        .badge-spotlight {
-            position: relative;
-            width: 126px;
-            height: 126px;
-            margin: 0 auto 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .badge-halo {
-            position: absolute;
-            inset: 6px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(254, 240, 138, 0.65) 0%, rgba(254, 215, 170, 0.25) 55%, transparent 75%);
-            z-index: 0;
-        }
-        .dhamaka-badge-img {
-            position: relative;
-            z-index: 1;
-            width: 118px;
-            height: 118px;
-            object-fit: contain;
-            display: block;
-            animation: badgeFloat 3s ease-in-out infinite;
-        }
-        @keyframes badgeFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
-        }
-        .limited-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fde68a;
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            margin-bottom: 12px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
-        .offer-title {
-            font-size: 27px;
-            font-weight: 900;
-            color: #0f172a;
-            letter-spacing: -0.4px;
-            line-height: 1.15;
-            margin-bottom: 10px;
+        .wrap {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 16px;
         }
-        .bogo-ribbon {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 900;
-            letter-spacing: 0.6px;
-            padding: 6px 16px;
-            border-radius: 999px;
-            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
-            margin-bottom: 14px;
-        }
-        .offer-sub {
-            font-size: 13.5px;
-            color: #475569;
-            font-weight: 500;
-            line-height: 1.5;
-            max-width: 340px;
-            margin: 0 auto 18px;
-        }
-        .price-strip {
+        .hero-media {
+            position: relative;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            height: 220px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 12px 16px;
-            margin-bottom: 20px;
+            overflow: hidden;
+            margin-bottom: 18px;
         }
-        .price-old {
-            font-size: 17px;
-            font-weight: 700;
+        .hero-cake-img {
+            width: 78%;
+            height: 82%;
+            object-fit: contain;
+            filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.14));
+        }
+        .hero-dhamaka-corner {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+        }
+        .bogo-corner-pill {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            padding: 5px 11px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+        }
+        .flash-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #dc2626;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .deal-heading {
+            font-size: 24px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+        .price-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .price-now {
+            font-size: 30px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1;
+        }
+        .price-mrp {
+            font-size: 16px;
+            font-weight: 600;
             color: #94a3b8;
             text-decoration: line-through;
         }
-        .price-new {
-            font-size: 34px;
-            font-weight: 900;
-            color: #0f172a;
-            letter-spacing: -0.5px;
-            line-height: 1;
-        }
-        .save-chip {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
-            font-size: 11px;
+        .bogo-tag {
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 12px;
             font-weight: 800;
             padding: 5px 10px;
-            border-radius: 10px;
-            text-align: left;
-            line-height: 1.2;
+            border-radius: 8px;
         }
-        .countdown-label {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.9px;
-            color: #64748b;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .countdown-grid {
+        .timer-strip {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .cd-unit {
-            min-width: 60px;
-            background: #0f172a;
-            color: #ffffff;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 10px 6px 8px;
-            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+            padding: 11px 14px;
+            margin-bottom: 18px;
         }
-        .cd-val {
-            font-size: 21px;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.1;
-        }
-        .cd-lbl {
-            font-size: 9.5px;
+        .timer-strip-lbl {
+            font-size: 12px;
             font-weight: 700;
-            color: #94a3b8;
-            letter-spacing: 0.5px;
-            margin-top: 3px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .cd-sep {
-            font-size: 18px;
+        .timer-strip-val {
+            font-size: 13.5px;
             font-weight: 900;
-            color: #cbd5e1;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
         }
-        .reminder-btn {
+        .divider {
+            height: 1px;
+            background: #f1f5f9;
+            margin: 16px 0;
+        }
+        .details-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: #475569;
+            font-weight: 500;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+        .detail-row i {
+            color: #16a34a;
+            margin-top: 3px;
+            font-size: 13px;
+        }
+        .reminder-note {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #16a34a;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+        .sticky-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 30;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sticky-bar-inner {
+            max-width: 520px;
             width: 100%;
-            padding: 15px 20px;
-            border-radius: 16px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-icon-btn {
+            height: 48px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .reminder-cta {
+            flex: 1;
+            height: 48px;
+            border-radius: 14px;
             border: none;
-            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            background: #dc2626;
             color: #ffffff;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            font-family: inherit;
-            box-shadow: 0 10px 24px rgba(220, 38, 38, 0.28);
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
-        }
-        .reminder-btn:active { transform: scale(0.98); }
-        .reminder-btn.active {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-            box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
-        }
-        .reminder-status {
-            margin-top: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #16a34a;
-            min-height: 18px;
-        }
-        .perks-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 16px;
-        }
-        .perk-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 14px 8px;
-            text-align: center;
-        }
-        .perk-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            margin: 0 auto 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 15px;
-        }
-        .perk-title {
-            font-size: 12px;
-            font-weight: 800;
-            color: #0f172a;
-            line-height: 1.25;
-        }
-        .shop-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 8px;
-            margin-top: 16px;
-            width: 100%;
-            padding: 14px 18px;
-            border-radius: 16px;
-            background: #ffffff;
-            border: 1.5px solid #cbd5e1;
-            color: #0f172a;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 800;
+            font-family: inherit;
+        }
+        .reminder-cta.active {
+            background: #16a34a;
         }
     </style>
 </head>
 <body>
-    <header class="page-header">
-        <div class="header-left">
+    <header class="topbar">
+        <div class="topbar-left">
             <button type="button" class="back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='order.html')" aria-label="Go Back">
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
-            <div>
-                <div style="font-size:16.5px;font-weight:850;line-height:1.2;">New Year Dhamaka Deal</div>
-                <div style="font-size:11.5px;color:#64748b;font-weight:600;">1/2 kg Cake • Buy 1 Get 1</div>
-            </div>
+            <span class="topbar-title">New Year Dhamaka</span>
         </div>
-        <span class="live-badge"><span class="live-dot"></span> LIMITED</span>
+        <span class="topbar-timer" id="headerTimer"><i class="fa-regular fa-clock"></i> 00d : 00h</span>
     </header>
 
-    <main class="container">
-        <section class="dhamaka-card">
-            <div class="badge-spotlight">
-                <div class="badge-halo"></div>
-                <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="New Year Dhamaka Deal" class="dhamaka-badge-img">
-            </div>
+    <main class="wrap">
+        <div class="hero-media">
+            <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="" class="hero-dhamaka-corner">
+            <span class="bogo-corner-pill">BUY 1 GET 1</span>
+            <img src="assets/categories/truffle_cakes.webp" alt="1/2 kg Cake" class="hero-cake-img">
+        </div>
 
-            <div class="limited-pill">
-                <i class="fa-solid fa-bolt"></i>
-                <span>NEW YEAR FLASH OFFER</span>
-            </div>
+        <div class="flash-tag">
+            <i class="fa-solid fa-bolt"></i>
+            <span>LIMITED TIME FLASH DEAL</span>
+        </div>
+        <h1 class="deal-heading">1/2 kg Fresh Cake</h1>
 
-            <h1 class="offer-title">1/2 kg Cake at ₹149</h1>
-            <div class="bogo-ribbon">
-                <i class="fa-solid fa-gift"></i>
-                <span>BUY 1 GET 1 FREE</span>
-            </div>
+        <div class="price-line">
+            <span class="price-now">₹149</span>
+            <span class="price-mrp">₹399</span>
+            <span class="bogo-tag">BUY 1 GET 1 FREE</span>
+        </div>
 
-            <p class="offer-sub">Celebrate the New Year with freshly baked 1/2 kg cakes at ₹149 — Buy 1 Get 1 Free for a limited time only!</p>
+        <div class="timer-strip">
+            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Offer ends in</span>
+            <span class="timer-strip-val" id="inlineCountdown">00d : 00h : 00m : 00s</span>
+        </div>
 
-            <div class="price-strip">
-                <span class="price-old">₹399</span>
-                <span class="price-new">₹149</span>
-                <div class="save-chip">Save ₹250<br>+ 1 Cake FREE</div>
-            </div>
+        <div class="divider"></div>
 
-            <div class="countdown-label">Offer Ends In</div>
-            <div class="countdown-grid">
-                <div class="cd-unit">
-                    <div class="cd-val" id="cdDays">00</div>
-                    <div class="cd-lbl">DAYS</div>
-                </div>
-                <span class="cd-sep">:</span>
-                <div class="cd-unit">
-                    <div class="cd-val" id="cdHours">00</div>
-                    <div class="cd-lbl">HRS</div>
-                </div>
-                <span class="cd-sep">:</span>
-                <div class="cd-unit">
-                    <div class="cd-val" id="cdMins">00</div>
-                    <div class="cd-lbl">MINS</div>
-                </div>
-                <span class="cd-sep">:</span>
-                <div class="cd-unit">
-                    <div class="cd-val" id="cdSecs">00</div>
-                    <div class="cd-lbl">SECS</div>
-                </div>
-            </div>
+        <div class="details-title">Offer Highlights</div>
+        <div class="detail-row">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Get a freshly baked <strong>1/2 kg cake at ₹149</strong> with <strong>Buy 1 Get 1 Free</strong> (2 cakes total).</span>
+        </div>
+        <div class="detail-row">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Valid only during the New Year Dhamaka limited-time window while stocks last.</span>
+        </div>
+        <div class="detail-row">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Tap <strong>Remind Me</strong> below to get an instant notification when the deal drops.</span>
+        </div>
 
-            <button type="button" id="nyReminderBtn" class="reminder-btn" onclick="toggleOfferReminder()">
-                <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
-                <span id="nyReminderText">Set Reminder for ₹149 Offer</span>
-            </button>
-            <div id="nyReminderStatus" class="reminder-status"></div>
-        </section>
-
-        <section class="perks-grid">
-            <div class="perk-card">
-                <div class="perk-icon" style="background:#fef2f2;color:#dc2626;"><i class="fa-solid fa-cake-candles"></i></div>
-                <div class="perk-title">Fresh 1/2 kg Cake</div>
-            </div>
-            <div class="perk-card">
-                <div class="perk-icon" style="background:#dcfce7;color:#16a34a;"><i class="fa-solid fa-gift"></i></div>
-                <div class="perk-title">Buy 1 Get 1 Free</div>
-            </div>
-            <div class="perk-card">
-                <div class="perk-icon" style="background:#fef3c7;color:#d97706;"><i class="fa-solid fa-bell"></i></div>
-                <div class="perk-title">Instant Alert</div>
-            </div>
-        </section>
-
-        <a href="order.html" class="shop-btn">
-            <i class="fa-solid fa-utensils"></i>
-            <span>Browse Cakes &amp; Menu</span>
-            <i class="fa-solid fa-arrow-right" style="font-size:12px;"></i>
-        </a>
+        <div id="nyReminderStatus" class="reminder-note"></div>
     </main>
+
+    <div class="sticky-bar">
+        <div class="sticky-bar-inner">
+            <a href="order.html" class="menu-icon-btn">
+                <i class="fa-solid fa-cake-candles"></i>
+                <span>Menu</span>
+            </a>
+            <button type="button" id="nyReminderBtn" class="reminder-cta" onclick="toggleOfferReminder()">
+                <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
+                <span id="nyReminderText">Remind Me • ₹149 BOGO</span>
+            </button>
+        </div>
+    </div>
 
     <script>
         (function initCountdown() {
             const targetTime = new Date('2027-01-01T23:59:59+05:30').getTime();
             function update() {
                 const diff = Math.max(0, targetTime - Date.now());
-                const d = Math.floor(diff / 86400000);
-                const h = Math.floor((diff % 86400000) / 3600000);
-                const m = Math.floor((diff % 3600000) / 60000);
-                const s = Math.floor((diff % 60000) / 1000);
-                document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
-                document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
-                document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
-                document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+                const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                document.getElementById('inlineCountdown').textContent = `${d}d : ${h}h : ${m}m : ${s}s`;
+                document.getElementById('headerTimer').innerHTML = `<i class="fa-regular fa-clock"></i> ${d}d : ${h}h`;
             }
             update();
             setInterval(update, 1000);
@@ -437,12 +361,12 @@
             if (saved) {
                 btn.classList.add('active');
                 icon.className = 'fa-solid fa-check';
-                txt.textContent = 'Reminder Set for ₹149 BOGO Offer';
-                status.textContent = 'We will remind you about the ₹149 Buy 1 Get 1 Cake Dhamaka!';
+                txt.textContent = 'Reminder Set • ₹149 BOGO';
+                status.textContent = '✓ Reminder active! We will notify you for the ₹149 Buy 1 Get 1 Cake offer.';
             } else {
                 btn.classList.remove('active');
                 icon.className = 'fa-solid fa-bell';
-                txt.textContent = 'Set Reminder for ₹149 Offer';
+                txt.textContent = 'Remind Me • ₹149 BOGO';
                 status.textContent = '';
             }
         }
