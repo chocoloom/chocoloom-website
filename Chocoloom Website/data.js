@@ -540,6 +540,25 @@ window.SWIGGY_DATA = {
             "isActive": true
         },
         {
+            "id": "b_blackforest_1kg",
+            "tag": "",
+            "tagIcon": "",
+            "title": "",
+            "subtitle": "",
+            "discountText": "",
+            "code": "",
+            "image": "assets/hero-ad-blackforest.webp",
+            "mobileImage": "assets/hero-ad-blackforest.webp",
+            "fallbackImage": "assets/hero-ad-blackforest.webp",
+            "bgColor": "#3c0408",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "cta": "Shop Now",
+            "ctaAction": "filter_category",
+            "category": "Cooling Cakes",
+            "isActive": true
+        },
+        {
             "id": "b_roadtrip_150",
             "tag": "",
             "tagIcon": "",

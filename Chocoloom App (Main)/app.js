@@ -4119,6 +4119,17 @@ function getActiveHeroBanners() {
     if (roadtripDefault && !banners.some(b => b && b.id === 'b_roadtrip_150')) {
         banners.unshift({ ...roadtripDefault });
     }
+    const blackforestDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
+        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_blackforest_1kg')
+        : null;
+    if (blackforestDefault) {
+        const bfIdx = banners.findIndex(b => b && b.id === 'b_blackforest_1kg');
+        if (bfIdx === -1) {
+            banners.unshift({ ...blackforestDefault });
+        } else {
+            banners[bfIdx] = { ...banners[bfIdx], ...blackforestDefault };
+        }
+    }
     const christmasDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
         ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_christmas_229')
         : null;
@@ -4540,7 +4551,7 @@ function renderBanners() {
         if (ban.isGraphicBanner) {
             const isCraft = ban.id === 'b_craft_happy_moments';
             const hideOverlay = isCraft || Boolean(ban.hideOverlayText);
-            const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229';
+            const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229' || ban.id === 'b_blackforest_1kg';
             const rawSrc = ban.image || ban.fallbackImage || (isCraft ? 'assets/craft_happy_moments.jpg' : 'assets/tombola-banner.png?v=3');
             const imgSrc = window.getThemeAssetUrl ? window.getThemeAssetUrl(rawSrc) : rawSrc;
             const mobileSrc = (ban.mobileImage && ban.mobileImage.trim())
