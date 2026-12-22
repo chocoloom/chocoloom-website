@@ -20707,7 +20707,7 @@ window.openHotDealsModal = function () {
         <div class="hot-deals-modal-card">
             <div class="hot-deals-modal-head">
                 <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="assets/new_year_dhamaka_icon.webp" alt="" style="width:36px;height:36px;object-fit:contain;">
+                    <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="" style="width:36px;height:36px;object-fit:contain;">
                     <div>
                         <div style="font-size:16px;font-weight:900;">New Year Dhamaka Deals</div>
                         <div style="font-size:11.5px;opacity:0.9;">Tap Copy &amp; apply in your cart</div>
