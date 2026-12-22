@@ -8344,7 +8344,7 @@ function updateCartUI() {
             (AppState.selectedLocation && typeof AppState.selectedLocation === 'object')
                 ? (AppState.selectedLocation.address || AppState.selectedLocation.landmark || AppState.selectedLocation.name || '')
                 : AppState.selectedLocation
-          )
+        )
         : locName;
     const customerStreetVal = (AppState.customerProfile && (AppState.customerProfile.street || AppState.customerProfile.address)) || '';
     const fallbackRouteDest = isUniOrder
@@ -8570,13 +8570,13 @@ function updateCartUI() {
 
         <!-- Collapsible Customer & Delivery Details Card -->
         ${(() => {
-        const isDetailsOpen = Boolean(AppState.showDeliveryDetails);
-        const deliverySummary = (typeof window.getCartDeliverySummaryText === 'function')
-            ? window.getCartDeliverySummaryText(true)
-            : { text: customerStreetVal ? `${(AppState.customerProfile && AppState.customerProfile.name) || 'Recipient'} • ${customerStreetVal}` : 'Tap to add street & contact details', hasRequired: Boolean(customerStreetVal) };
-        const toggleBtnLabel = isDetailsOpen ? 'Hide' : (deliverySummary.hasRequired ? 'Edit' : 'Add Details');
+            const isDetailsOpen = Boolean(AppState.showDeliveryDetails);
+            const deliverySummary = (typeof window.getCartDeliverySummaryText === 'function')
+                ? window.getCartDeliverySummaryText(true)
+                : { text: customerStreetVal ? `${(AppState.customerProfile && AppState.customerProfile.name) || 'Recipient'} • ${customerStreetVal}` : 'Tap to add street & contact details', hasRequired: Boolean(customerStreetVal) };
+            const toggleBtnLabel = isDetailsOpen ? 'Hide' : (deliverySummary.hasRequired ? 'Edit' : 'Add Details');
 
-        return `
+            return `
         <div class="checkout-details-box" id="cartDeliveryDetailsBox">
             <button type="button" id="cartDeliveryToggleBtn" class="cart-details-toggle-header" onclick="if(typeof window.toggleCartDeliveryDetails==='function') window.toggleCartDeliveryDetails();" aria-expanded="${isDetailsOpen ? 'true' : 'false'}">
                 <span class="cart-details-toggle-left">
@@ -8649,7 +8649,7 @@ function updateCartUI() {
             </div>
         </div>
         `;
-    })()}
+        })()}
 
         <!-- Bill Receipt Summary Card -->
         <div class="bill-details-card">
@@ -8664,13 +8664,13 @@ function updateCartUI() {
             ${couponDiscount > 0 ? `
                 <div class="bill-row discount-row">
                     <span>${(AppState.activeCoupon === 'DIWALI40' || AppState.activeCoupon === 'DIWALI')
-                    ? `Diwali Offer (${escapeOrderHtml(AppState.activeCoupon)})`
-                    : ((AppState.activeCoupon === 'TOMBOLA50' || AppState.activeCoupon === 'TOMBOLA')
-                            ? `Tombola Discount (${escapeOrderHtml(AppState.activeCoupon)})`
-                            : ((AppState.activeCoupon === 'UNICHOCO' || AppState.activeCoupon === 'STUDENT25')
+                ? `Diwali Offer (${escapeOrderHtml(AppState.activeCoupon)})`
+                : ((AppState.activeCoupon === 'TOMBOLA50' || AppState.activeCoupon === 'TOMBOLA')
+                    ? `Tombola Discount (${escapeOrderHtml(AppState.activeCoupon)})`
+                    : ((AppState.activeCoupon === 'UNICHOCO' || AppState.activeCoupon === 'STUDENT25')
                         ? `Student Discount (${escapeOrderHtml(AppState.activeCoupon)})`
                         : `Coupon Discount (${escapeOrderHtml(AppState.activeCoupon)})`))
-}</span>
+            }</span>
                     <span>-₹${couponDiscount}</span>
                 </div>
             ` : ''}
@@ -8700,15 +8700,15 @@ function updateCartUI() {
         </div>
     `;
 
-if (AppState.showDeliveryDetails && typeof window.initCartDeliveryMap === 'function') {
-    setTimeout(() => window.initCartDeliveryMap(), 60);
-}
+    if (AppState.showDeliveryDetails && typeof window.initCartDeliveryMap === 'function') {
+        setTimeout(() => window.initCartDeliveryMap(), 60);
+    }
 
-// Automatically keep search page results in sync if search overlay is open
-const searchOverlay = document.getElementById('searchPageOverlay');
-if (searchOverlay && searchOverlay.classList.contains('open') && typeof renderSearchPageContent === 'function') {
-    renderSearchPageContent();
-}
+    // Automatically keep search page results in sync if search overlay is open
+    const searchOverlay = document.getElementById('searchPageOverlay');
+    if (searchOverlay && searchOverlay.classList.contains('open') && typeof renderSearchPageContent === 'function') {
+        renderSearchPageContent();
+    }
 }
 
 // ==================== DIWALI FESTIVE OFFER HELPERS ====================
@@ -9635,8 +9635,8 @@ function renderLocationsList(query = '') {
                 <div class="loc-item-right">
                     ${loc.isCustom ? `<button type="button" class="loc-delete-btn" title="Remove saved address" onclick="event.stopPropagation(); deleteCustomLocation('${loc.id}');"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                     ${isCurrent
-                        ? `<span class="loc-active-check"><i class="fa-solid fa-check"></i></span>`
-                        : `<i class="fa-solid fa-chevron-right loc-item-arrow"></i>`}
+                ? `<span class="loc-active-check"><i class="fa-solid fa-check"></i></span>`
+                : `<i class="fa-solid fa-chevron-right loc-item-arrow"></i>`}
                 </div>
             </div>
         `;
@@ -17486,7 +17486,7 @@ function renderReelCardHtml(reel) {
 // Build HTML for the 2-row Reels & Stories showcase widget
 function createChocoloomReelsWidgetHtml() {
     // Row 1: first 6 cards (3 + emblem + 3)
-    const row1Items    = CHOCOLOOM_REELS_DATA.slice(0, 3);
+    const row1Items = CHOCOLOOM_REELS_DATA.slice(0, 3);
     const row1ItemsEnd = CHOCOLOOM_REELS_DATA.slice(3, 6);
     // Row 2: rest
     const row2Items = CHOCOLOOM_REELS_DATA.slice(6);
@@ -20604,7 +20604,7 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
                             importance: 5,
                             visibility: 1,
                             vibration: true
-                        }).catch(() => {});
+                        }).catch(() => { });
                     }
                     const notifId = Math.max(1, Math.floor(Date.now() % 2147483000));
                     await LocalNotifs.schedule({
@@ -20665,7 +20665,7 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
         const nextMode = btn.getAttribute('data-mode') === 'deals' ? 'spin' : 'deals';
         btn.setAttribute('data-mode', nextMode);
         if (badge) {
-            badge.textContent = nextMode === 'deals' ? 'DEALS' : 'SPIN';
+            badge.textContent = nextMode === 'deals' ? 'NEW YEAR' : 'SPIN';
         }
     };
     window.__floatingPromoInterval = setInterval(toggle, 5000);
@@ -20707,9 +20707,9 @@ window.openHotDealsModal = function () {
         <div class="hot-deals-modal-card">
             <div class="hot-deals-modal-head">
                 <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="assets/hot_deals_icon.webp" alt="" style="width:36px;height:36px;object-fit:contain;">
+                    <img src="assets/new_year_dhamaka_icon.webp" alt="" style="width:36px;height:36px;object-fit:contain;">
                     <div>
-                        <div style="font-size:16px;font-weight:900;">Hot Deals &amp; Offers</div>
+                        <div style="font-size:16px;font-weight:900;">New Year Dhamaka Deals</div>
                         <div style="font-size:11.5px;opacity:0.9;">Tap Copy &amp; apply in your cart</div>
                     </div>
                 </div>
