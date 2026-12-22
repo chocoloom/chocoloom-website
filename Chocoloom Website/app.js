@@ -4119,6 +4119,12 @@ function getActiveHeroBanners() {
     if (roadtripDefault && !banners.some(b => b && b.id === 'b_roadtrip_150')) {
         banners.unshift({ ...roadtripDefault });
     }
+    const christmasDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
+        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_christmas_229')
+        : null;
+    if (christmasDefault && !banners.some(b => b && b.id === 'b_christmas_229')) {
+        banners.unshift({ ...christmasDefault });
+    }
     if (!banners.length) {
         banners = (window.SWIGGY_DATA && SWIGGY_DATA.banners) ? SWIGGY_DATA.banners : [];
         banners = banners.filter(b => b && b.isActive !== false && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
@@ -4412,7 +4418,11 @@ window.handleBannerClick = function (bannerId, e) {
         return;
     }
 
-    // 3. Scroll directly to menu if configured
+    // 3. Filter directly to category or scroll to menu if configured
+    if (ban.ctaAction === 'filter_category' && ban.category && typeof filterByCategory === 'function') {
+        filterByCategory(ban.category);
+        return;
+    }
     if (ban.ctaAction === 'scroll_catalog') {
         const menuEl = document.getElementById('catalogSection') || document.getElementById('menuGrid') || document.querySelector('.catalog-section');
         if (menuEl) {
@@ -4525,7 +4535,7 @@ function renderBanners() {
         if (ban.isGraphicBanner) {
             const isCraft = ban.id === 'b_craft_happy_moments';
             const hideOverlay = isCraft || Boolean(ban.hideOverlayText);
-            const isRoadtrip = ban.id === 'b_roadtrip_150';
+            const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229';
             const rawSrc = ban.image || ban.fallbackImage || (isCraft ? 'assets/craft_happy_moments.jpg' : 'assets/tombola-banner.png?v=3');
             const imgSrc = window.getThemeAssetUrl ? window.getThemeAssetUrl(rawSrc) : rawSrc;
             const mobileSrc = (ban.mobileImage && ban.mobileImage.trim())

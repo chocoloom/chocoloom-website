@@ -521,6 +521,24 @@ window.SWIGGY_DATA = {
     ],
     "banners": [
         {
+            "id": "b_christmas_229",
+            "tag": "",
+            "tagIcon": "",
+            "title": "",
+            "subtitle": "",
+            "discountText": "",
+            "code": "",
+            "image": "assets/hero-ad-christmas.webp",
+            "fallbackImage": "assets/hero-ad-christmas.webp",
+            "bgColor": "#05331e",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "cta": "Shop Christmas Cakes",
+            "ctaAction": "filter_category",
+            "category": "Christmas Specials",
+            "isActive": true
+        },
+        {
             "id": "b_roadtrip_150",
             "tag": "",
             "tagIcon": "",
