@@ -4122,8 +4122,13 @@ function getActiveHeroBanners() {
     const christmasDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
         ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_christmas_229')
         : null;
-    if (christmasDefault && !banners.some(b => b && b.id === 'b_christmas_229')) {
-        banners.unshift({ ...christmasDefault });
+    if (christmasDefault) {
+        const existingIdx = banners.findIndex(b => b && b.id === 'b_christmas_229');
+        if (existingIdx === -1) {
+            banners.unshift({ ...christmasDefault });
+        } else {
+            banners[existingIdx] = { ...banners[existingIdx], ...christmasDefault };
+        }
     }
     if (!banners.length) {
         banners = (window.SWIGGY_DATA && SWIGGY_DATA.banners) ? SWIGGY_DATA.banners : [];

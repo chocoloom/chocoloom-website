@@ -722,6 +722,7 @@ window.SWIGGY_DATA = {
             "discountText": "",
             "code": "",
             "image": "assets/hero-ad-christmas.webp",
+            "mobileImage": "assets/hero-ad-christmas-mobile.webp",
             "fallbackImage": "assets/hero-ad-christmas.webp",
             "bgColor": "#05331e",
             "isGraphicBanner": true,
