@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Spin Dhamaka - Chocoloom</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #5e0812 0%, #2a0408 55%, #140204 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+        }
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+            background: rgba(30, 4, 8, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 214, 140, 0.22);
+        }
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 214, 140, 0.35);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff6d6;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #fff6d6;
+        }
+        .header-sub {
+            font-size: 11.5px;
+            color: #fcd34d;
+            font-weight: 600;
+        }
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .wheel-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 214, 140, 0.28);
+            border-radius: 26px;
+            padding: 24px 16px 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+        .wheel-stage {
+            position: relative;
+            width: 290px;
+            height: 290px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 13px solid transparent;
+            border-right: 13px solid transparent;
+            border-top: 24px solid #fbbf24;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+            z-index: 5;
+        }
+        .wheel-canvas {
+            width: 290px;
+            height: 290px;
+            border-radius: 50%;
+            border: 6px solid #f59e0b;
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.38);
+            transition: transform 4.6s cubic-bezier(0.12, 0.85, 0.18, 1);
+        }
+        .wheel-hub {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fef3c7, #d97706);
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 4;
+        }
+        .spin-btn {
+            width: 100%;
+            max-width: 280px;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #1f0802;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.4);
+            font-family: inherit;
+        }
+        .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .result-box {
+            display: none;
+            margin-top: 18px;
+            background: rgba(255, 251, 235, 0.98);
+            color: #1e293b;
+            border-radius: 18px;
+            padding: 16px;
+            border: 2px dashed #f59e0b;
+        }
+        .code-pill {
+            display: inline-block;
+            background: #fef3c7;
+            border: 1.5px solid #d97706;
+            color: #92400e;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 15px;
+        }
+        .copy-btn {
+            background: #b91c1c;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .switch-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 214, 140, 0.3);
+            color: #fde68a;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <button type="button" class="back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='order.html')" aria-label="Go Back">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <img src="assets/spin_dhamaka_wheel.webp" alt="" style="width:36px;height:36px;object-fit:contain;">
+        <div>
+            <div class="header-title">Spin Dhamaka</div>
+            <div class="header-sub">Spin the wheel &amp; win instant cake rewards!</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="wheel-card">
+            <div class="wheel-stage">
+                <div class="wheel-pointer"></div>
+                <canvas id="spinWheelCanvas" class="wheel-canvas" width="300" height="300"></canvas>
+                <div class="wheel-hub"></div>
+            </div>
+            <button type="button" id="spinActionBtn" class="spin-btn" onclick="spinNow()">
+                <i class="fa-solid fa-sparkles"></i> SPIN &amp; WIN NOW
+            </button>
+            <div id="spinResultBox" class="result-box"></div>
+        </div>
+
+        <a href="new-year-deals.html" class="switch-link">
+            <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="" style="width:22px;height:22px;object-fit:contain;">
+            <span>Explore New Year Dhamaka Deals</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </main>
+
+    <script>
+        const PRIZES = [
+            { label: '30% OFF', code: 'SWEET30', color: '#dc2626', desc: 'Flat 30% OFF on gourmet cakes' },
+            { label: 'FREE BROWNIE', code: 'SWEETBROWNIE', color: '#b45309', desc: 'Free Belgian Truffle Brownie' },
+            { label: '₹100 CASH', code: 'CAKE100', color: '#059669', desc: '₹100 OFF orders above ₹399' },
+            { label: '50% DESSERT', code: 'DESSERT50', color: '#7c3aed', desc: '50% OFF your favorite desserts' },
+            { label: 'FREE CUPCAKE', code: 'FREECUP', color: '#db2777', desc: 'Free Red Velvet Cupcake' },
+            { label: '25% STUDENT', code: 'UNICHOCO', color: '#2563eb', desc: 'Flat 25% Student Discount' }
+        ];
+        let rotation = 0;
+        let spinning = false;
+
+        function drawWheel() {
+            const canvas = document.getElementById('spinWheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const r = canvas.width / 2;
+            const slice = (2 * Math.PI) / PRIZES.length;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(r, r);
+            PRIZES.forEach((p, i) => {
+                const start = i * slice - Math.PI / 2;
+                const end = start + slice;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, r - 4, start, end);
+                ctx.closePath();
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.rotate(start + slice / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 13px Plus Jakarta Sans, sans-serif';
+                ctx.fillText(p.label, r - 20, 5);
+                ctx.restore();
+            });
+            ctx.restore();
+        }
+
+        function spinNow() {
+            if (spinning) return;
+            spinning = true;
+            const btn = document.getElementById('spinActionBtn');
+            const box = document.getElementById('spinResultBox');
+            btn.disabled = true;
+            box.style.display = 'none';
+
+            const idx = Math.floor(Math.random() * PRIZES.length);
+            const prize = PRIZES[idx];
+            const sliceDeg = 360 / PRIZES.length;
+            const target = 360 - (idx * sliceDeg + sliceDeg / 2);
+            rotation += (5 + Math.floor(Math.random() * 3)) * 360 + target - (rotation % 360);
+            document.getElementById('spinWheelCanvas').style.transform = `rotate(${rotation}deg)`;
+
+            setTimeout(() => {
+                spinning = false;
+                btn.disabled = false;
+                box.style.display = 'block';
+                box.innerHTML = `
+                    <div style="font-size:24px;">🎉</div>
+                    <h3 style="font-size:18px;font-weight:900;color:#991b1b;margin:4px 0;">YOU WON: ${prize.label}!</h3>
+                    <p style="font-size:13px;color:#475569;margin-bottom:12px;">${prize.desc}</p>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                        <span class="code-pill">${prize.code}</span>
+                        <button type="button" class="copy-btn" onclick="navigator.clipboard?.writeText('${prize.code}').catch(()=>{}); this.textContent='Copied!';">Copy Code</button>
+                    </div>
+                `;
+            }, 4700);
+        }
+
+        drawWheel();
+    </script>
+</body>
+</html>

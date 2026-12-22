@@ -48,6 +48,8 @@ const rootFiles = [
     'uni-chocoloom.html',
     'login.html',
     'landing.html',
+    'spin-dhamaka.html',
+    'new-year-deals.html',
     'app.js',
     'data.js',
     'react-components.js',

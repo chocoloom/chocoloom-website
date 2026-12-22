@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>New Year Dhamaka Deals - Chocoloom</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="data.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #fdf8f5;
+            color: #0f172a;
+            min-height: 100vh;
+            padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+        }
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 60%, #b45309 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(127, 29, 29, 0.25);
+        }
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 18px 16px;
+        }
+        .hero-card {
+            background: radial-gradient(circle at right top, #b45309 0%, #7f1d1d 55%, #450a0a 100%);
+            border-radius: 22px;
+            padding: 20px 18px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 14px 32px rgba(127, 29, 29, 0.22);
+        }
+        .hero-card img {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .section-title {
+            font-size: 17px;
+            font-weight: 850;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+        .deal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .deal-tile {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 14px;
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid #fed7aa;
+            text-decoration: none;
+            color: #0f172a;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        .deal-tag {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #b45309;
+            margin-bottom: 4px;
+        }
+        .coupon-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #ffffff;
+            border: 1.5px dashed #f59e0b;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        .coupon-code {
+            display: inline-block;
+            background: #fef3c7;
+            color: #991b1b;
+            font-weight: 900;
+            font-size: 13px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+        }
+        .copy-btn {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <button type="button" class="back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='order.html')" aria-label="Go Back">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+            <div style="font-size:17px;font-weight:850;">New Year Dhamaka Deals</div>
+            <div style="font-size:11.5px;opacity:0.9;">Festive savings on cakes &amp; treats</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card">
+            <div>
+                <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#fde68a;margin-bottom:4px;">LIMITED TIME CELEBRATION</div>
+                <h1 style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:6px;">New Year Dhamaka Offers</h1>
+                <p style="font-size:12.5px;opacity:0.92;line-height:1.4;">Up to 50% OFF, free express delivery &amp; festive cakes starting at ₹229.</p>
+            </div>
+            <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="New Year Dhamaka Deal">
+        </section>
+
+        <h2 class="section-title">Featured Festive Collections</h2>
+        <div class="deal-grid">
+            <a href="order.html?category=Christmas%20Specials" class="deal-tile">
+                <span class="deal-tag">From ₹229</span>
+                <strong style="font-size:14px;">Christmas Specials</strong>
+                <span style="font-size:12px;color:#64748b;">Plum, Velvet &amp; Festive Cakes</span>
+            </a>
+            <a href="order.html?category=Cooling%20Cakes" class="deal-tile">
+                <span class="deal-tag">1 kg Special</span>
+                <strong style="font-size:14px;">Cooling Cakes</strong>
+                <span style="font-size:12px;color:#64748b;">Black Forest &amp; Chilled Treats</span>
+            </a>
+            <a href="order.html?category=Bento%20Cakes" class="deal-tile">
+                <span class="deal-tag">From ₹149</span>
+                <strong style="font-size:14px;">Bento Cakes</strong>
+                <span style="font-size:12px;color:#64748b;">Cute Mini Celebration Cakes</span>
+            </a>
+        </div>
+
+        <h2 class="section-title">Active Promo Coupons</h2>
+        <div id="dealsCouponsList"></div>
+    </main>
+
+    <script>
+        (function renderCoupons() {
+            const container = document.getElementById('dealsCouponsList');
+            const coupons = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.coupons)) ? SWIGGY_DATA.coupons : [];
+            if (!coupons.length) {
+                container.innerHTML = '<p style="color:#64748b;font-size:13px;">Check cart offers during checkout for live discounts.</p>';
+                return;
+            }
+            container.innerHTML = coupons.map(c => `
+                <div class="coupon-card">
+                    <div>
+                        <span class="coupon-code">${c.code}</span>
+                        <div style="font-size:12.5px;color:#475569;font-weight:600;">${c.description || 'Festive discount offer'}</div>
+                    </div>
+                    <button type="button" class="copy-btn" onclick="navigator.clipboard?.writeText('${c.code}').catch(()=>{}); this.textContent='Copied!'; setTimeout(()=>{this.textContent='Copy';},1500);">Copy</button>
+                </div>
+            `).join('');
+        })();
+    </script>
+</body>
+</html>

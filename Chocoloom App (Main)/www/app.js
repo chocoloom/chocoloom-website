@@ -20674,11 +20674,7 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
 window.handleFloatingPromoClick = function () {
     const btn = document.getElementById('floatingSpinDhamakaBtn');
     const mode = btn ? btn.getAttribute('data-mode') : 'spin';
-    if (mode === 'deals') {
-        window.openHotDealsModal();
-    } else if (typeof window.openSpinWheelModal === 'function') {
-        window.openSpinWheelModal();
-    }
+    window.location.href = mode === 'deals' ? 'new-year-deals.html' : 'spin-dhamaka.html';
 };
 
 window.openHotDealsModal = function () {
