@@ -1616,7 +1616,8 @@ body.uni-chocoloom-page .uni-header-one-logo {
     color: #0f172a;
 }
 
-.voice-waveform-svg rect {
+.voice-waveform-svg rect,
+.voice-waveform-svg path {
     fill: #0f172a;
     transition: fill 0.2s ease;
 }
@@ -1627,7 +1628,9 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg {
 }
 
 body:has(.hero-ad-section) .navbar:not(.scrolled) .voice-waveform-svg rect,
-body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
+body:has(.hero-ad-section) .navbar:not(.scrolled) .voice-waveform-svg path,
+body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect,
+body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg path {
     fill: #ffffff !important;
 }
 
@@ -1816,7 +1819,8 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg rect {
     color: #64748b !important;
 }
 
-.navbar.scrolled .voice-waveform-svg rect {
+.navbar.scrolled .voice-waveform-svg rect,
+.navbar.scrolled .voice-waveform-svg path {
     fill: #0f172a !important;
 }
 
@@ -10041,7 +10045,9 @@ html.category-view-active .header-voice-btn {
 }
 
 body.category-view-active .header-voice-btn .voice-waveform-svg rect,
-html.category-view-active .header-voice-btn .voice-waveform-svg rect {
+body.category-view-active .header-voice-btn .voice-waveform-svg path,
+html.category-view-active .header-voice-btn .voice-waveform-svg rect,
+html.category-view-active .header-voice-btn .voice-waveform-svg path {
     fill: #475569 !important;
 }
 
