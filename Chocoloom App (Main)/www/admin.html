@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <!-- Progressive Web App & Chrome Mobile App Installability -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#7c5cfc">
@@ -37,7 +38,7 @@
     <script src="data.js"></script>
 
     <!-- Custom Admin Stylesheet (Dedicated Admin Styles) -->
-    <link rel="stylesheet" href="admin_styles.css?v=5.0">
+    <link rel="stylesheet" href="admin_styles.css?v=5.3">
 </head>
 
 <body>
@@ -61,39 +62,39 @@
                     <span>Live Orders</span>
                     <span class="nav-badge live-pulse" id="sidebarLiveBadge" style="display: none;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavCards" onclick="switchAdminTab('cards')">
+                <button class="nav-link" id="tabNavCards" data-non-order-ui="true" onclick="switchAdminTab('cards')">
                     <i class="fa-solid fa-credit-card" style="color: #c084fc;"></i>
                     <span>VIP Card Orders</span>
                     <span class="nav-badge" id="sidebarCardsBadge"
                         style="background: rgba(147, 51, 234, 0.25); color: #d8b4fe;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavProducts" onclick="switchAdminTab('products')">
+                <button class="nav-link" id="tabNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
                     <i class="fa-solid fa-cake-candles"></i>
                     <span>Menu & Items</span>
                     <span class="nav-badge" id="sidebarProductsBadge"
                         style="background: rgba(124, 92, 252, 0.25); color: #c4b5fd;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavAdvertisements" onclick="switchAdminTab('advertisements')">
+                <button class="nav-link" id="tabNavAdvertisements" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
                     <i class="fa-solid fa-rectangle-ad" style="color: #f59e0b;"></i>
                     <span>Advertisements</span>
                     <span class="nav-badge" id="sidebarBannersBadge"
                         style="background: rgba(245, 158, 11, 0.25); color: #fbbf24;">4</span>
                 </button>
-                <button class="nav-link" id="tabNavCoupons" onclick="switchAdminTab('coupons')">
+                <button class="nav-link" id="tabNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
                     <i class="fa-solid fa-tags" style="color: #10b981;"></i>
                     <span>Coupons & Offers</span>
                     <span class="nav-badge" id="sidebarCouponsBadge"
                         style="background: rgba(16, 185, 129, 0.25); color: #34d399;">6</span>
                 </button>
-                <button class="nav-link" onclick="openAddCouponModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddCouponModal()">
                     <i class="fa-solid fa-ticket" style="color: #10b981;"></i>
                     <span>+ Add Coupon</span>
                 </button>
-                <button class="nav-link" onclick="openAddBannerModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddBannerModal()">
                     <i class="fa-solid fa-plus-circle" style="color: #f59e0b;"></i>
                     <span>Add Advertisement</span>
                 </button>
-                <button class="nav-link" onclick="openAddProductModal()">
+                <button class="nav-link" data-non-order-ui="true" onclick="openAddProductModal()">
                     <i class="fa-solid fa-square-plus" style="color: #4ade80;"></i>
                     <span>Add New Cake</span>
                 </button>
@@ -119,6 +120,14 @@
             </nav>
 
             <div class="sidebar-footer">
+                <button type="button" class="sidebar-devices-btn orders-only-btn" id="sidebarOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Switch between Orders-Only Receiver and Full Admin">
+                    <i class="fa-solid fa-inbox" style="color: #a78bfa;"></i>
+                    <span class="orders-only-label">Orders Only: OFF</span>
+                </button>
+                <button type="button" class="sidebar-devices-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Chocoloom Admin as an App">
+                    <i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i>
+                    <span class="install-btn-label">Install App</span>
+                </button>
                 <button type="button" class="sidebar-devices-btn" onclick="openActiveDevicesModal()" title="View logged-in devices">
                     <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                     <span>Active Devices</span>
@@ -157,6 +166,9 @@
                         <span class="mobile-brand-title">CHOCOLOOM</span>
                     </div>
                     <div class="mobile-top-actions">
+                        <button class="mobile-action-icon-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Admin App">
+                            <i class="fa-solid fa-download" style="color: #38bdf8;"></i>
+                        </button>
                         <button class="mobile-action-icon-btn" onclick="openActiveDevicesModal()" title="Active Devices" style="position: relative;">
                             <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                             <span class="mobile-devices-badge" id="mobileDevicesBadge">1</span>
@@ -199,14 +211,24 @@
                         <i class="fa-solid fa-bell"></i> Test Sound
                     </button>
 
+                    <!-- Orders-Only Receiver Mode Toggle -->
+                    <button type="button" class="header-btn orders-only-btn" id="headerOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Focus strictly on receiving live orders">
+                        <i class="fa-solid fa-inbox"></i> <span class="orders-only-label">Orders Only: OFF</span>
+                    </button>
+
+                    <!-- Install Admin App Button -->
+                    <button type="button" class="header-btn admin-install-app-btn" id="headerInstallAppBtn" onclick="installChocoloomApp()" title="Use Chocoloom Admin as a standalone App">
+                        <i class="fa-solid fa-download"></i> <span class="install-btn-label">Install App</span>
+                    </button>
+
                     <!-- Add Coupon Button -->
-                    <button class="header-btn" id="headerAddCouponBtn" onclick="openAddCouponModal()"
+                    <button class="header-btn" id="headerAddCouponBtn" data-non-order-ui="true" onclick="openAddCouponModal()"
                         title="Create and publish a new discount coupon" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
                         <i class="fa-solid fa-ticket"></i> + Add Coupon
                     </button>
 
                     <!-- Add New Item Button -->
-                    <button class="header-btn primary" onclick="openAddProductModal()"
+                    <button class="header-btn primary" data-non-order-ui="true" onclick="openAddProductModal()"
                         title="Add a new cake or item to your menu">
                         <i class="fa-solid fa-plus"></i> Add Item
                     </button>
@@ -402,6 +424,7 @@
                             <select id="productCategorySelect"
                                 style="padding: 9px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-weight: 700; font-size: 13px; background: #fff; outline: none; cursor: pointer;">
                                 <option value="ALL">All Categories</option>
+                                <option value="Christmas Specials">Christmas Specials</option>
                                 <option value="Anniversary Cakes">Anniversary Cakes</option>
                                 <option value="Bento Cakes">Bento Cakes</option>
                                 <option value="Chocolates">Chocolates</option>
@@ -841,31 +864,45 @@
 
         <!-- Modern Mobile Bottom Navigation Bar (Visible <= 768px) -->
         <nav class="mobile-bottom-nav" id="mobileBottomNav">
-            <button class="mobile-nav-item active" id="mobNavOrders" onclick="switchAdminTab('orders')">
+            <button class="mobile-nav-item active" id="mobNavOrders" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'ALL\']'); if(p) p.click(); }, 60);">
                 <i class="fa-solid fa-bell-concierge"></i>
                 <span>Orders</span>
                 <span class="mobile-nav-badge" id="mobBadgeOrders" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavCards" onclick="switchAdminTab('cards')">
+            <button class="mobile-nav-item" id="mobNavKitchen" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Preparing\']'); if(p) p.click(); }, 60);">
+                <i class="fa-solid fa-fire-burner"></i>
+                <span>Kitchen</span>
+            </button>
+            <button class="mobile-nav-item center-action" data-order-only-ui="true" onclick="openManualOrderModal()" title="Create Manual Order">
+                <div class="center-action-btn" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <span>+ Order</span>
+            </button>
+            <button class="mobile-nav-item" id="mobNavDispatches" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Out for Delivery\']'); if(p) p.click(); }, 60);">
+                <i class="fa-solid fa-motorcycle"></i>
+                <span>Dispatch</span>
+            </button>
+            <button class="mobile-nav-item" id="mobNavCards" data-non-order-ui="true" onclick="switchAdminTab('cards')">
                 <i class="fa-solid fa-credit-card"></i>
                 <span>VIP Cards</span>
                 <span class="mobile-nav-badge" id="mobBadgeCards" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item center-action" onclick="openAddProductModal()" title="Add Product">
+            <button class="mobile-nav-item center-action" data-non-order-ui="true" onclick="openAddProductModal()" title="Add Product">
                 <div class="center-action-btn">
                     <i class="fa-solid fa-plus"></i>
                 </div>
                 <span>Add Cake</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavProducts" onclick="switchAdminTab('products')">
+            <button class="mobile-nav-item" id="mobNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
                 <i class="fa-solid fa-cake-candles"></i>
                 <span>Menu</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavCoupons" onclick="switchAdminTab('coupons')">
+            <button class="mobile-nav-item" id="mobNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
                 <i class="fa-solid fa-tags"></i>
                 <span>Coupons</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavAds" onclick="switchAdminTab('advertisements')">
+            <button class="mobile-nav-item" id="mobNavAds" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
                 <i class="fa-solid fa-rectangle-ad"></i>
                 <span>Ads</span>
             </button>
@@ -1120,6 +1157,7 @@
                             <label>Category *</label>
                             <select id="prodInputCategory" required
                                 onchange="window.handleAdminCategoryChange(this.value)">
+                                <option value="Christmas Specials">Christmas Specials</option>
                                 <option value="Specialty Cakes">Specialty Cakes</option>
                                 <option value="Anniversary Cakes">Anniversary Cakes</option>
                                 <option value="Bento Cakes">Bento Cakes</option>
@@ -3022,8 +3060,8 @@
     </div>
 
     <!-- Core Admin Controller -->
-    <script src="admin.js?v=6.1"></script>
-    <script src="pwa.js" defer></script>
+    <script src="admin.js?v=6.3"></script>
+    <script src="pwa.js?v=1.1" defer></script>
 
     <!-- Physical VIP Card Embossing Preview & Courier Shipping Label Modal -->
     <div class="admin-modal-overlay" id="cardShippingLabelModal"
@@ -3038,6 +3076,35 @@
             </div>
             <div class="modal-body" id="cardShippingLabelContent">
                 <!-- Populated via admin.js openCardLabelModal() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Live Order Siren & Accept/Reject Modal -->
+    <div class="admin-modal-overlay incoming-order-overlay" id="incomingOrderAlertModal">
+        <div class="admin-modal-card incoming-order-modal-card">
+            <div class="incoming-order-header">
+                <div class="incoming-siren-ring">
+                    <i class="fa-solid fa-bell fa-shake"></i>
+                </div>
+                <div>
+                    <span class="incoming-badge">NEW LIVE ORDER</span>
+                    <h3 id="incomingOrderTitle" style="margin: 2px 0 0; font-size: 20px; font-weight: 900; color: #ffffff;">Order #CL-...</h3>
+                </div>
+                <button type="button" class="incoming-mute-btn" onclick="stopOrderSiren()" title="Silence Siren">
+                    <i class="fa-solid fa-volume-xmark"></i> Mute
+                </button>
+            </div>
+            <div class="modal-body" id="incomingOrderBody" style="padding: 18px 20px; max-height: 55vh; overflow-y: auto;">
+                <!-- Populated dynamically by admin.js -->
+            </div>
+            <div class="incoming-order-actions">
+                <button type="button" class="incoming-reject-btn" id="incomingRejectBtn">
+                    <i class="fa-solid fa-xmark"></i> Reject Order
+                </button>
+                <button type="button" class="incoming-accept-btn" id="incomingAcceptBtn">
+                    <i class="fa-solid fa-check"></i> Accept Order
+                </button>
             </div>
         </div>
     </div>

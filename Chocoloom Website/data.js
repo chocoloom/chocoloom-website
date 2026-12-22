@@ -385,6 +385,13 @@ window.SWIGGY_DATA = {
     ],
     "categories": [
         {
+            "id": "cat_christmas_specials",
+            "name": "Christmas Specials",
+            "image": "assets/categories/christmas_specials.webp",
+            "query": "Christmas Specials",
+            "badge": "🎄 Festive"
+        },
+        {
             "id": "cat_combo_gifts",
             "name": "Combo Gifts",
             "image": "assets/categories/combo_gifts.webp",

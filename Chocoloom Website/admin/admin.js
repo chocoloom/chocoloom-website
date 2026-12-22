@@ -3025,6 +3025,7 @@ function renderProducts() {
                 if (filterCat.includes('bachelor') && prodCat.includes('bachelor')) matches = true;
                 if (filterCat.includes('dessert') && prodCat.includes('dessert')) matches = true;
                 if ((filterCat.includes('combo') || filterCat.includes('gift') || filterCat.includes('hamper')) && (prodCat.includes('combo') || prodCat.includes('gift') || prodCat.includes('hamper') || prodCat.includes('diwali'))) matches = true;
+                if ((filterCat.includes('christmas') || filterCat.includes('xmas')) && (prodCat.includes('christmas') || prodCat.includes('xmas'))) matches = true;
             }
             if (!matches) return false;
         }

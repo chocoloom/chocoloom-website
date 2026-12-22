@@ -6386,6 +6386,9 @@ function getFilteredProducts() {
                 if (cat.includes('dessert')) {
                     return pCat.includes('dessert') || uCat === 'desserts';
                 }
+                if (cat.includes('christmas') || cat.includes('xmas')) {
+                    return pCat.includes('christmas') || pCat.includes('xmas');
+                }
 
                 // Cartoons & Kids wonderland category filtering with interactive sub-themes
                 if (cat === 'cartoons' || cat === 'kids' || cat.includes('cartoon') || cat.includes('kid')) {
@@ -14421,6 +14424,7 @@ function renderSearchPageContent() {
         const trendingTagsContainer = document.getElementById('searchTrendingTags');
         if (trendingTagsContainer) {
             const trendingItems = [
+                { name: 'Christmas Specials', icon: '🎄' },
                 { name: 'Anniversary Cakes', icon: '🎂' },
                 { name: 'Chocolate Truffle', icon: '🍫' },
                 { name: 'Bento Cakes', icon: '🧁' },
