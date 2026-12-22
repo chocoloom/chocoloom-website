@@ -580,7 +580,7 @@ window.SWIGGY_DATA = {
         {
             "id": "cat_christmas_specials",
             "name": "Christmas Specials",
-            "image": "assets/categories/christmas_specials.webp",
+            "image": "assets/categories/christmas_specials.webp?v=2",
             "query": "Christmas Specials",
             "badge": "🎄 Festive"
         },
