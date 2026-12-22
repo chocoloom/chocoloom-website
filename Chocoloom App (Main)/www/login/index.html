@@ -912,10 +912,10 @@
         </div>
     </main>
 
-    <!-- Supabase SDK & Core Engine -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="data.js?v=16.0"></script>
-    <script src="app.js?v=17.1"></script>
+    <!-- Supabase SDK & Core Engine (deferred so login UI renders instantly) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="data.js?v=16.0" defer></script>
+    <script src="app.js?v=17.2" defer></script>
 
     <script>
         // Screen Navigation Controller
@@ -1139,7 +1139,7 @@
                 setTimeout(() => {
                     const target = getRedirectTarget();
                     window.location.href = (typeof window.getAppUrl === 'function') ? window.getAppUrl(target) : target;
-                }, 750);
+                }, 120);
             } else if (typeof origClose === 'function') {
                 origClose();
             }
