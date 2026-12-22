@@ -733,6 +733,25 @@ window.SWIGGY_DATA = {
             "isActive": true
         },
         {
+            "id": "b_classic_cakes_500g",
+            "tag": "",
+            "tagIcon": "",
+            "title": "",
+            "subtitle": "",
+            "discountText": "",
+            "code": "",
+            "image": "assets/hero-ad-classic-cakes.webp",
+            "mobileImage": "assets/hero-ad-classic-cakes.webp",
+            "fallbackImage": "assets/hero-ad-classic-cakes.webp",
+            "bgColor": "#020e36",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "cta": "Shop Now",
+            "ctaAction": "filter_category",
+            "category": "Christmas Specials",
+            "isActive": true
+        },
+        {
             "id": "b_blackforest_1kg",
             "tag": "",
             "tagIcon": "",

@@ -4130,6 +4130,18 @@ function getActiveHeroBanners() {
             banners[bfIdx] = { ...banners[bfIdx], ...blackforestDefault };
         }
     }
+    const classicDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
+        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_classic_cakes_500g')
+        : null;
+    if (classicDefault) {
+        const ccIdx = banners.findIndex(b => b && b.id === 'b_classic_cakes_500g');
+        if (ccIdx === -1) {
+            banners.unshift({ ...classicDefault });
+        } else {
+            banners.splice(ccIdx, 1);
+            banners.unshift({ ...classicDefault });
+        }
+    }
     const christmasDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
         ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_christmas_229')
         : null;
@@ -4138,7 +4150,8 @@ function getActiveHeroBanners() {
         if (existingIdx === -1) {
             banners.unshift({ ...christmasDefault });
         } else {
-            banners[existingIdx] = { ...banners[existingIdx], ...christmasDefault };
+            banners.splice(existingIdx, 1);
+            banners.unshift({ ...christmasDefault });
         }
     }
     if (!banners.length) {
@@ -4551,7 +4564,7 @@ function renderBanners() {
         if (ban.isGraphicBanner) {
             const isCraft = ban.id === 'b_craft_happy_moments';
             const hideOverlay = isCraft || Boolean(ban.hideOverlayText);
-            const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229' || ban.id === 'b_blackforest_1kg';
+            const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229' || ban.id === 'b_classic_cakes_500g' || ban.id === 'b_blackforest_1kg';
             const rawSrc = ban.image || ban.fallbackImage || (isCraft ? 'assets/craft_happy_moments.jpg' : 'assets/tombola-banner.png?v=3');
             const imgSrc = window.getThemeAssetUrl ? window.getThemeAssetUrl(rawSrc) : rawSrc;
             const mobileSrc = (ban.mobileImage && ban.mobileImage.trim())
