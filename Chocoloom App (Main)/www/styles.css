@@ -26645,13 +26645,13 @@ body:has(#dockNavUni.active) main {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     background: rgba(28, 3, 5, 0.58);
     border: 1px solid rgba(235, 195, 110, 0.45);
     color: #fff6e8;
     border-radius: 999px;
-    padding: 7px 12px;
-    font-size: 12px;
+    padding: 6px 10px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -26775,8 +26775,9 @@ body:has(#dockNavUni.active) main {
 }
 
 .xmas-card-img.tall {
-    width: 96px;
-    height: 92px;
+    width: 108px;
+    height: 118px;
+    border-radius: 0;
 }
 
 @media (min-width: 769px) {
