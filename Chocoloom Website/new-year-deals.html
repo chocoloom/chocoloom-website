@@ -3,18 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>New Year Dhamaka Deals - Chocoloom</title>
+    <title>New Year Dhamaka Deal - Chocoloom</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="data.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #fdf8f5;
+            background: #ffffff;
             color: #0f172a;
             min-height: 100vh;
             padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
@@ -27,17 +26,17 @@
             align-items: center;
             gap: 12px;
             padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 60%, #b45309 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 20px rgba(127, 29, 29, 0.25);
+            background: #ffffff;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
         }
         .back-btn {
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
             font-size: 16px;
             cursor: pointer;
             display: inline-flex;
@@ -45,95 +44,193 @@
             justify-content: center;
         }
         .container {
-            max-width: 680px;
+            max-width: 560px;
             margin: 0 auto;
-            padding: 18px 16px;
+            padding: 20px 16px;
         }
-        .hero-card {
-            background: radial-gradient(circle at right top, #b45309 0%, #7f1d1d 55%, #450a0a 100%);
-            border-radius: 22px;
-            padding: 20px 18px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 20px;
-            box-shadow: 0 14px 32px rgba(127, 29, 29, 0.22);
+        .dhamaka-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 24px 18px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
         }
-        .hero-card img {
-            width: 96px;
-            height: 96px;
+        .dhamaka-badge-img {
+            width: 112px;
+            height: 112px;
             object-fit: contain;
-            flex-shrink: 0;
+            margin: 0 auto 12px;
+            display: block;
         }
-        .section-title {
-            font-size: 17px;
-            font-weight: 850;
-            color: #0f172a;
+        .limited-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
             margin-bottom: 12px;
         }
-        .deal-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-        .deal-tile {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 14px;
-            border-radius: 16px;
-            background: #ffffff;
-            border: 1px solid #fed7aa;
-            text-decoration: none;
+        .offer-title {
+            font-size: 25px;
+            font-weight: 900;
             color: #0f172a;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            line-height: 1.2;
+            margin-bottom: 8px;
         }
-        .deal-tag {
-            display: inline-block;
-            align-self: flex-start;
-            font-size: 10.5px;
+        .offer-sub {
+            font-size: 13.5px;
+            color: #475569;
+            font-weight: 600;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+        .price-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 10px 20px;
+            margin-bottom: 18px;
+        }
+        .price-old {
+            font-size: 16px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+        .price-new {
+            font-size: 30px;
+            font-weight: 900;
+            color: #16a34a;
+        }
+        .price-tag {
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11px;
             font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: #fef3c7;
-            color: #b45309;
-            margin-bottom: 4px;
+            padding: 4px 8px;
+            border-radius: 8px;
         }
-        .coupon-card {
+        .countdown-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+        .countdown-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .countdown-grid {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cd-unit {
+            min-width: 58px;
             background: #ffffff;
-            border: 1.5px dashed #f59e0b;
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 6px;
         }
-        .coupon-code {
-            display: inline-block;
-            background: #fef3c7;
-            color: #991b1b;
+        .cd-val {
+            font-size: 20px;
             font-weight: 900;
-            font-size: 13px;
-            padding: 3px 9px;
-            border-radius: 8px;
-            margin-bottom: 4px;
+            color: #0f172a;
+            line-height: 1.1;
         }
-        .copy-btn {
-            flex-shrink: 0;
-            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-            color: #ffffff;
+        .cd-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .cd-sep {
+            font-size: 18px;
+            font-weight: 900;
+            color: #94a3b8;
+        }
+        .reminder-btn {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 14px;
             border: none;
-            border-radius: 10px;
-            padding: 9px 14px;
-            font-size: 12.5px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 15px;
             font-weight: 800;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
             font-family: inherit;
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        .reminder-btn:active { transform: scale(0.98); }
+        .reminder-btn.active {
+            background: #16a34a;
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+        }
+        .reminder-status {
+            margin-top: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #16a34a;
+            min-height: 18px;
+        }
+        .info-list {
+            margin-top: 18px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #334155;
+            font-weight: 600;
+        }
+        .info-item i {
+            color: #16a34a;
+            font-size: 14px;
+        }
+        .shop-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
         }
     </style>
 </head>
@@ -143,62 +240,140 @@
             <i class="fa-solid fa-arrow-left"></i>
         </button>
         <div>
-            <div style="font-size:17px;font-weight:850;">New Year Dhamaka Deals</div>
-            <div style="font-size:11.5px;opacity:0.9;">Festive savings on cakes &amp; treats</div>
+            <div style="font-size:17px;font-weight:850;">New Year Dhamaka Deal</div>
+            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Limited-time ₹49 cake offer</div>
         </div>
     </header>
 
     <main class="container">
-        <section class="hero-card">
-            <div>
-                <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#fde68a;margin-bottom:4px;">LIMITED TIME CELEBRATION</div>
-                <h1 style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:6px;">New Year Dhamaka Offers</h1>
-                <p style="font-size:12.5px;opacity:0.92;line-height:1.4;">Up to 50% OFF, free express delivery &amp; festive cakes starting at ₹229.</p>
+        <section class="dhamaka-card">
+            <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="New Year Dhamaka Deal" class="dhamaka-badge-img">
+            <div class="limited-pill">
+                <i class="fa-solid fa-bolt"></i>
+                <span>LIMITED TIME FLASH OFFER</span>
             </div>
-            <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="New Year Dhamaka Deal">
+            <h1 class="offer-title">1/2 kg Cake at Only ₹49</h1>
+            <p class="offer-sub">Celebrate the New Year with freshly baked 1/2 kg cakes for just ₹49 during the limited-time Dhamaka window!</p>
+
+            <div class="price-row">
+                <span class="price-old">₹399</span>
+                <span class="price-new">₹49</span>
+                <span class="price-tag">1/2 KG CAKE</span>
+            </div>
+
+            <div class="countdown-box">
+                <div class="countdown-label">Offer Ends In</div>
+                <div class="countdown-grid">
+                    <div class="cd-unit">
+                        <div class="cd-val" id="cdDays">00</div>
+                        <div class="cd-lbl">DAYS</div>
+                    </div>
+                    <span class="cd-sep">:</span>
+                    <div class="cd-unit">
+                        <div class="cd-val" id="cdHours">00</div>
+                        <div class="cd-lbl">HRS</div>
+                    </div>
+                    <span class="cd-sep">:</span>
+                    <div class="cd-unit">
+                        <div class="cd-val" id="cdMins">00</div>
+                        <div class="cd-lbl">MINS</div>
+                    </div>
+                    <span class="cd-sep">:</span>
+                    <div class="cd-unit">
+                        <div class="cd-val" id="cdSecs">00</div>
+                        <div class="cd-lbl">SECS</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="nyReminderBtn" class="reminder-btn" onclick="toggleOfferReminder()">
+                <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
+                <span id="nyReminderText">Set Reminder for ₹49 Offer</span>
+            </button>
+            <div id="nyReminderStatus" class="reminder-status"></div>
         </section>
 
-        <h2 class="section-title">Featured Festive Collections</h2>
-        <div class="deal-grid">
-            <a href="order.html?category=Christmas%20Specials" class="deal-tile">
-                <span class="deal-tag">From ₹229</span>
-                <strong style="font-size:14px;">Christmas Specials</strong>
-                <span style="font-size:12px;color:#64748b;">Plum, Velvet &amp; Festive Cakes</span>
-            </a>
-            <a href="order.html?category=Cooling%20Cakes" class="deal-tile">
-                <span class="deal-tag">1 kg Special</span>
-                <strong style="font-size:14px;">Cooling Cakes</strong>
-                <span style="font-size:12px;color:#64748b;">Black Forest &amp; Chilled Treats</span>
-            </a>
-            <a href="order.html?category=Bento%20Cakes" class="deal-tile">
-                <span class="deal-tag">From ₹149</span>
-                <strong style="font-size:14px;">Bento Cakes</strong>
-                <span style="font-size:12px;color:#64748b;">Cute Mini Celebration Cakes</span>
-            </a>
-        </div>
+        <section class="info-list">
+            <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>1/2 kg freshly baked cake for just ₹49</span></div>
+            <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>Available for a limited time only while stocks last</span></div>
+            <div class="info-item"><i class="fa-solid fa-circle-check"></i><span>Tap "Set Reminder" above to get notified before it ends</span></div>
+        </section>
 
-        <h2 class="section-title">Active Promo Coupons</h2>
-        <div id="dealsCouponsList"></div>
+        <a href="order.html" class="shop-btn">
+            <i class="fa-solid fa-cake-candles"></i>
+            <span>Browse Cakes &amp; Menu</span>
+        </a>
     </main>
 
     <script>
-        (function renderCoupons() {
-            const container = document.getElementById('dealsCouponsList');
-            const coupons = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.coupons)) ? SWIGGY_DATA.coupons : [];
-            if (!coupons.length) {
-                container.innerHTML = '<p style="color:#64748b;font-size:13px;">Check cart offers during checkout for live discounts.</p>';
+        (function initCountdown() {
+            const targetTime = new Date('2027-01-01T23:59:59+05:30').getTime();
+            function update() {
+                const diff = Math.max(0, targetTime - Date.now());
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff % 86400000) / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+                document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+                document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+                document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+            }
+            update();
+            setInterval(update, 1000);
+        })();
+
+        function renderReminderState() {
+            const saved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
+            const btn = document.getElementById('nyReminderBtn');
+            const icon = document.getElementById('nyReminderIcon');
+            const txt = document.getElementById('nyReminderText');
+            const status = document.getElementById('nyReminderStatus');
+            if (saved) {
+                btn.classList.add('active');
+                icon.className = 'fa-solid fa-bell-ring fa-solid fa-check';
+                txt.textContent = 'Reminder Set for ₹49 Cake Offer';
+                status.textContent = 'We will remind you about the ₹49 1/2 kg Cake Dhamaka!';
+            } else {
+                btn.classList.remove('active');
+                icon.className = 'fa-solid fa-bell';
+                txt.textContent = 'Set Reminder for ₹49 Offer';
+                status.textContent = '';
+            }
+        }
+
+        async function toggleOfferReminder() {
+            const currentlySaved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
+            if (currentlySaved) {
+                localStorage.removeItem('chocoloom_ny_49_reminder');
+                renderReminderState();
                 return;
             }
-            container.innerHTML = coupons.map(c => `
-                <div class="coupon-card">
-                    <div>
-                        <span class="coupon-code">${c.code}</span>
-                        <div style="font-size:12.5px;color:#475569;font-weight:600;">${c.description || 'Festive discount offer'}</div>
-                    </div>
-                    <button type="button" class="copy-btn" onclick="navigator.clipboard?.writeText('${c.code}').catch(()=>{}); this.textContent='Copied!'; setTimeout(()=>{this.textContent='Copy';},1500);">Copy</button>
-                </div>
-            `).join('');
-        })();
+            localStorage.setItem('chocoloom_ny_49_reminder', '1');
+            renderReminderState();
+
+            try {
+                const cap = window.Capacitor;
+                const LocalNotifs = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+                if (LocalNotifs && typeof LocalNotifs.schedule === 'function') {
+                    await LocalNotifs.requestPermissions().catch(() => {});
+                    await LocalNotifs.schedule({
+                        notifications: [{
+                            id: 20270149,
+                            title: 'New Year Dhamaka Reminder! 🎂',
+                            body: '1/2 kg Cake is only ₹49 for a limited time. Grab yours on Chocoloom!',
+                            schedule: { at: new Date(Date.now() + 5000) }
+                        }]
+                    }).catch(() => {});
+                    return;
+                }
+                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                    await Notification.requestPermission().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        renderReminderState();
     </script>
 </body>
 </html>
