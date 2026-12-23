@@ -697,6 +697,9 @@ window.buyChocowalletCard = function (details = {}) {
     }
 
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof refreshPageWalletUI === 'function') refreshPageWalletUI();
 
@@ -716,6 +719,9 @@ window.resetChocowalletCardForDemo = function () {
         }
     } catch (e) { }
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof refreshPageWalletUI === 'function') refreshPageWalletUI();
     showToast('Card reset to Unpurchased State for demo testing.', 'fa-solid fa-rotate-left', '#64748b');
@@ -1640,6 +1646,9 @@ function applyNeonProductsToCatalog(liveProducts, showToastNotification = false)
     if (typeof renderProductsGrid === 'function') renderProductsGrid();
     if (typeof renderQuoteQuickCards === 'function') renderQuoteQuickCards();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
 
     console.log(`🍰 Successfully populated ${mappedMenu.length} products from Neon Postgres into Chocoloom Catalog!`);
 
@@ -2169,7 +2178,12 @@ async function initSupabaseSync() {
             console.warn('Supabase catalog load error:', supaErr);
         }
 
-        // 2. FALLBACK: Load from Neon only if Supabase is unreachable
+        // 2. Always sync live coupons & store settings from Neon/Supabase (even when Supabase products loaded)
+        if (typeof window.syncLiveCouponsFromCloud === 'function') {
+            window.syncLiveCouponsFromCloud().catch(() => { });
+        }
+
+        // 3. FALLBACK: Load from Neon only if Supabase is unreachable
         if (!supaLoaded) {
             console.warn('⚠️ Supabase catalog unavailable. Loading fallback from Neon...');
             try {
@@ -3697,6 +3711,9 @@ window.addStepCakeToCart = function () {
 
     if (typeof saveCart === 'function') saveCart();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     closeStepCakeModal();
 
     if (typeof showToast === 'function') {
@@ -3845,6 +3862,9 @@ window.addWaveBoxToCart = function () {
 
     if (typeof saveCart === 'function') saveCart();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     closeWaveBoxModal();
 
     if (typeof showToast === 'function') {
@@ -7053,6 +7073,9 @@ window.openCart = function () {
     if (dock) dock.classList.add('dock-hidden-in-cart');
     if (typeof window.syncBottomDockVisibility === 'function') window.syncBottomDockVisibility();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
 };
 
 window.closeCart = function () {
@@ -8538,20 +8561,27 @@ function updateCartUI() {
                     <button type="button" class="cart-promo-apply-btn" onclick="window.applyManualCouponInput()">Apply</button>
                 </div>
                 <div class="cart-quick-coupon-row">
-                    <button type="button" class="cart-quick-coupon-chip" onclick="window.applySpecificCoupon('CHOCO50')">
-                        <span>CHOCO50</span>
-                        <span style="color: #7c7b73;">• 50% OFF</span>
-                    </button>
-                    <button type="button" class="cart-quick-coupon-chip" onclick="window.applySpecificCoupon('FREESHIP')">
-                        <span>FREESHIP</span>
-                        <span style="color: #7c7b73;">• Free Delivery</span>
-                    </button>
-                    ${isStudentEligible ? `
-                        <button type="button" class="cart-quick-coupon-chip" onclick="window.applySpecificCoupon('UNICHOCO')">
-                            <span>UNICHOCO</span>
-                            <span style="color: #7c7b73;">• 25% Student</span>
-                        </button>
-                    ` : ''}
+                    ${(() => {
+                        const quickList = (window.AVAILABLE_COUPONS || [])
+                            .filter(c => {
+                                if (!c || !c.code) return false;
+                                if (typeof window.isCouponValid === 'function' && !window.isCouponValid(c)) return false;
+                                if (c.isStudent && !isStudentEligible) return false;
+                                return true;
+                            })
+                            .slice(0, 4);
+                        return quickList.map(c => {
+                            const label = c.discountType === 'percent' && c.discountPercent
+                                ? `${c.discountPercent}% OFF`
+                                : (c.discountType === 'freeship' ? 'Free Delivery' : (c.fixedOff ? `₹${c.fixedOff} OFF` : (c.title || 'Offer')));
+                            return `
+                                <button type="button" class="cart-quick-coupon-chip" onclick="window.applySpecificCoupon('${escapeOrderHtml(c.code)}')">
+                                    <span>${escapeOrderHtml(c.code)}</span>
+                                    <span style="color: #7c7b73;">• ${escapeOrderHtml(label)}</span>
+                                </button>
+                            `;
+                        }).join('');
+                    })()}
                 </div>
             `}
 
@@ -8890,20 +8920,87 @@ window.AVAILABLE_COUPONS = [
 
 window.BASE_AVAILABLE_COUPONS = JSON.parse(JSON.stringify(window.AVAILABLE_COUPONS));
 
+window.isCouponValid = function (c) {
+    if (!c || c.isActive === false) return false;
+    if (c.validTill) {
+        const rawTill = String(c.validTill).trim();
+        const expiryMs = /^\d{4}-\d{2}-\d{2}$/.test(rawTill)
+            ? new Date(rawTill + 'T23:59:59').getTime()
+            : new Date(rawTill).getTime();
+        if (!isNaN(expiryMs) && Date.now() > expiryMs) return false;
+    }
+    if (c.usageLimit && Number(c.usageLimit) > 0 && Number(c.usedCount || 0) >= Number(c.usageLimit)) {
+        return false;
+    }
+    if (c.isDiwali && typeof window.getDiwaliOfferStatus === 'function') {
+        const dStatus = window.getDiwaliOfferStatus();
+        if (!dStatus.isActive) return false;
+    }
+    return true;
+};
+
+let _lastCloudCouponsSyncMs = 0;
+window.syncLiveCouponsFromCloud = async function (force = true) {
+    const now = Date.now();
+    if (!force && (now - _lastCloudCouponsSyncMs < 25000)) return false;
+    _lastCloudCouponsSyncMs = now;
+
+    // 1. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
+    try {
+        const sql = typeof getNeonClient === 'function' ? getNeonClient() : null;
+        if (sql) {
+            const rows = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json');`;
+            if (Array.isArray(rows)) {
+                for (const row of rows) {
+                    if (row.key === 'store_status' && row.value) {
+                        const cur = localStorage.getItem('chocoloom_store_status');
+                        if (cur !== row.value) {
+                            localStorage.setItem('chocoloom_store_status', row.value);
+                            if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+                        }
+                    } else if (row.key === 'coupons_json' && row.value) {
+                        const parsed = JSON.parse(row.value);
+                        if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
+                            window.applyLiveCouponsUpdate(parsed);
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    } catch (e) { }
+
+    // 2. Fallback: Supabase store_settings if Neon was unreachable
+    try {
+        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+        if (client) {
+            const { data, error } = await client.from('store_settings').select('value').eq('key', 'coupons_json').limit(1);
+            if (!error && Array.isArray(data) && data.length > 0 && data[0].value) {
+                const parsed = JSON.parse(data[0].value);
+                if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
+                    window.applyLiveCouponsUpdate(parsed);
+                    return true;
+                }
+            }
+        }
+    } catch (e) { }
+    return false;
+};
+
 window.loadDynamicCoupons = function () {
     try {
         const stored = localStorage.getItem('chocoloom_custom_coupons');
-        let customCoupons = [];
+        let customCoupons = null;
         if (stored) {
             try {
                 const parsed = JSON.parse(stored);
-                if (Array.isArray(parsed) && parsed.length > 0) {
+                if (Array.isArray(parsed)) {
                     customCoupons = parsed;
                 }
             } catch (e) { }
         }
 
-        if (Array.isArray(customCoupons) && customCoupons.length > 0) {
+        if (Array.isArray(customCoupons)) {
             const map = new Map();
             customCoupons.forEach(c => {
                 if (c && c.code) {
@@ -8918,6 +9015,10 @@ window.loadDynamicCoupons = function () {
                         minOrder: Number(c.minOrder) || 0,
                         isStudent: Boolean(c.isStudent),
                         isActive: c.isActive !== false,
+                        validTill: c.validTill || '',
+                        usageLimit: Number(c.usageLimit) || 0,
+                        usedCount: Number(c.usedCount) || 0,
+                        isCustom: true,
                         discountType: c.discountType || 'percent',
                         discountPercent: Number(c.discountPercent) || 0,
                         maxDiscount: Number(c.maxDiscount) || 0,
@@ -8943,7 +9044,9 @@ window.loadDynamicCoupons = function () {
                 }
             });
 
-            window.AVAILABLE_COUPONS = Array.from(map.values()).filter(c => c.isActive !== false);
+            window.AVAILABLE_COUPONS = Array.from(map.values()).filter(window.isCouponValid);
+        } else {
+            window.AVAILABLE_COUPONS = (window.BASE_AVAILABLE_COUPONS || []).filter(window.isCouponValid);
         }
     } catch (e) { }
 };
@@ -8971,6 +9074,9 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
         }
 
         if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     } catch (e) { }
 };
 
@@ -9139,9 +9245,20 @@ window.applySpecificCoupon = function (code) {
         return true;
     }
 
-    // Dynamic or Admin-Created Coupons
-    const dynCoupon = (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === clean);
+    // Dynamic or Admin-Created Coupons (also check unlocked spin/game coupons)
+    let unlockedCoupons = [];
+    try { unlockedCoupons = JSON.parse(localStorage.getItem('chocoloom_unlocked_coupons') || '[]'); } catch (e) { unlockedCoupons = []; }
+    const dynCoupon =
+        (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === clean) ||
+        (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === clean) : null);
+
     if (dynCoupon) {
+        if (typeof window.isCouponValid === 'function' && !window.isCouponValid(dynCoupon)) {
+            if (typeof showToast === 'function') {
+                showToast(`Coupon ${clean} is expired or inactive.`, 'fa-solid fa-calendar-xmark', '#ef4444');
+            }
+            return false;
+        }
         if (dynCoupon.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
             if (typeof showToast === 'function') {
                 showToast(`🎓 Coupon ${clean} is strictly for verified students!`, 'fa-solid fa-graduation-cap', '#7e22ce');
@@ -9150,8 +9267,9 @@ window.applySpecificCoupon = function (code) {
         }
         if (itemTotal < (dynCoupon.minOrder || 0)) {
             if (typeof showToast === 'function') {
-                showToast(`Add items worth ₹${(dynCoupon.minOrder - itemTotal)} more to unlock ${clean}!`, 'fa-solid fa-bag-shopping', '#f59e0b');
+                showToast(`Add items worth ₹${(dynCoupon.minOrder - itemTotal)} more to unlock ${clean} (Min order ₹${dynCoupon.minOrder})!`, 'fa-solid fa-bag-shopping', '#f59e0b');
             }
+            return false;
         }
         AppState.activeCoupon = clean;
         AppState.showAllCoupons = false;
@@ -9162,14 +9280,11 @@ window.applySpecificCoupon = function (code) {
         return true;
     }
 
-    // Generic fallback for any other valid code
-    AppState.activeCoupon = clean;
-    AppState.showAllCoupons = false;
-    updateCartUI();
+    // Reject unknown, inactive, or expired coupon codes
     if (typeof showToast === 'function') {
-        showToast(`Coupon ${clean} applied!`, 'fa-solid fa-check', '#16a34a');
+        showToast(`Coupon "${clean}" is invalid, inactive, or expired.`, 'fa-solid fa-circle-xmark', '#ef4444');
     }
-    return true;
+    return false;
 };
 
 window.applyManualCouponInput = function () {
@@ -9328,6 +9443,9 @@ window.selectCartPayMethod = function (method) {
     if (typeof saveCustomerField === 'function') saveCustomerField('paymentMethod', normalized);
     window.closeCartPayQuickMenu();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
 };
 
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__cartPayMenuDocBound) {
@@ -9344,6 +9462,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 window.toggleAllCouponsView = function () {
     AppState.showAllCoupons = !AppState.showAllCoupons;
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
 };
 
 window.toggleDiwaliOfferPreview = function (forceActive) {
@@ -9359,6 +9480,9 @@ window.toggleDiwaliOfferPreview = function (forceActive) {
         console.log('%c🪔 Diwali Offer Preview Mode DISABLED (Strict Nov 7–9 date check active)', 'color: #94a3b8; font-weight: bold;');
     }
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     return forceActive;
 };
 
@@ -10671,6 +10795,9 @@ window.saveCustomMapLocation = function () {
     renderLocationsList();
     renderRestaurants();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     closeLocationMapPicker();
     if (DOM.locationModalBackdrop) DOM.locationModalBackdrop.classList.remove('open');
 
@@ -10904,6 +11031,9 @@ window.toggleStoreHoursForTesting = function (state) {
     }
     updateStoreOperatingStatusUI();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     return getStoreOperatingStatus();
 };
 
@@ -14284,6 +14414,9 @@ window.applyTombolaCoupon = function () {
     showToast('🎟️ 50% Tombola coupon applied! Saved up to ₹150.', 'fa-solid fa-ticket', '#dc2626');
     closeTombolaGameModal();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     const catalog = document.getElementById('productsCatalogSection');
     if (catalog) catalog.scrollIntoView({ behavior: 'smooth' });
 };
@@ -15152,6 +15285,9 @@ function updateAuthUI() {
 
     try {
         if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     } catch (e) { }
 }
 
@@ -15629,6 +15765,9 @@ window.handlePasscodeLoginSubmit = async function (event) {
             if (typeof window.closeAuthModal === 'function') window.closeAuthModal();
             else if (typeof closeAuthModal === 'function') closeAuthModal();
             if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
         }
     } else {
         // ==========================================
@@ -16081,6 +16220,9 @@ window.completePasscodeOnboarding = async function (event) {
         if (typeof window.closeAuthModal === 'function') window.closeAuthModal();
         else if (typeof closeAuthModal === 'function') closeAuthModal();
         if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     }
 };
 
@@ -17031,6 +17173,9 @@ window.reorderOrder = function (orderNum) {
 
     if (typeof saveCart === 'function') saveCart();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
 
     if (typeof closeOrdersModal === 'function') closeOrdersModal();
     if (typeof syncDockState === 'function') syncDockState('delivery');
@@ -17331,6 +17476,9 @@ window.handleStudentVerificationSubmit = function (e) {
 
     closeStudentVerificationModal();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     if (typeof showToast === 'function') showToast(`🎓 Verified ${college} Student! 25% Discount Applied!`, 'fa-solid fa-graduation-cap', '#16a34a');
 };
 
@@ -17720,6 +17868,9 @@ window.orderFromActiveReel = function (event) {
 
     if (typeof saveCart === 'function') saveCart();
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     if (typeof renderProductsGrid === 'function') renderProductsGrid();
 
     const storeStatus = (typeof getStoreOperatingStatus === 'function') ? getStoreOperatingStatus() : { isOpen: true };
@@ -18167,6 +18318,9 @@ window.applyLuckyCoupon = function (code) {
         navigator.clipboard.writeText(code).catch(() => { });
     }
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     window.closeLuckyNumberDrawModal();
     if (typeof showToast === 'function') {
         showToast(`🎟️ Voucher ${code} applied! ₹100 saved on your order.`, 'fa-solid fa-circle-check', '#059669');
@@ -18302,6 +18456,9 @@ window.applyDiwaliCoupon = function (code) {
         navigator.clipboard.writeText(code).catch(() => { });
     }
     if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof window.syncLiveCouponsFromCloud === 'function') {
+        window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
     window.closeDiwaliDrawModal();
     if (typeof showToast === 'function') {
         showToast(`🪔 Festive coupon ${code} applied! Saved 40% on your celebration.`, 'fa-solid fa-circle-check', '#ea580c');

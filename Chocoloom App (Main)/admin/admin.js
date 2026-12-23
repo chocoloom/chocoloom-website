@@ -8475,6 +8475,15 @@ window.syncCouponsToServer = async function (notify = false) {
             console.warn('Neon coupon sync note:', neonErr);
         }
 
+        // 2b. Also upsert to Supabase store_settings (silent best-effort mirror)
+        try {
+            if (supabaseClient) {
+                await supabaseClient
+                    .from('store_settings')
+                    .upsert({ key: 'coupons_json', value: serializedCoupons, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+            }
+        } catch (supaErr) { }
+
         // 3. Same-origin BroadcastChannel
         if (broadcastChannel) {
             broadcastChannel.postMessage({
