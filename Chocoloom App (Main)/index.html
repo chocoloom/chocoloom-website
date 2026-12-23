@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=25.2">
+    <link rel="stylesheet" href="styles.css?v=25.3">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -1243,7 +1243,7 @@
                         orders</span>
                 </div>
             </div>
-            <button class="auth-prompt-btn" type="button" onclick="redirectToLoginPage('cart')">Sign In</button>
+            <button class="auth-prompt-btn" type="button" onclick="event.stopPropagation(); redirectToLoginPage('cart')">Sign In</button>
         </div>
         <div class="cart-auth-logged" id="cartAuthLogged" style="display: none;">
             <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 13px;"></i>

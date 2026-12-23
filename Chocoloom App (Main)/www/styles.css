@@ -27175,3 +27175,11 @@ html.gamezone-active .floating-spin-dhamaka-btn {
     cursor: pointer;
     font-family: inherit;
 }
+
+/* ==================== INSTANT 0ms TAP RESPONSE ACROSS ALL INTERACTIVE ELEMENTS ==================== */
+a, button, input, select, textarea, [onclick], [role="button"],
+.category-pill-card, .product-card, .xmas-card, .floating-spin-dhamaka-btn,
+.cart-auth-prompt, .dock-tab-btn, .filter-pill {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}

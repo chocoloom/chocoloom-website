@@ -15172,6 +15172,12 @@ window.redirectToLoginPage = function (source = 'store') {
         targetRedirect = currentPage ? `${currentPage}?openOrders=true` : 'order?openOrders=true';
     }
 
+    const wpConfig = (typeof window !== 'undefined' && (window.CHOCOLOOM_WP_CONFIG || (window.parent && window.parent.CHOCOLOOM_WP_CONFIG))) || {};
+    if (!wpConfig.isWordPress) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(targetRedirect)}`;
+        return;
+    }
+
     const targetUrl = `login?redirect=${encodeURIComponent(targetRedirect)}`;
     const finalUrl = (typeof window.getAppUrl === 'function') ? window.getAppUrl(targetUrl) : targetUrl;
     window.location.href = finalUrl;
