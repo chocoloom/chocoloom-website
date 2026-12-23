@@ -4227,7 +4227,6 @@ window.handleProductFormSubmit = async function (e) {
         const price20 = Number(document.getElementById("prodInputPrice20").value || (price + 1200));
         const price30El = document.getElementById("prodInputPrice30");
         const price30 = Number((price30El && price30El.value) ? price30El.value : (price + 2000));
-        const enabledWeights = hasWeight ? window.getAdminEnabledWeights() : [];
         const coolingP = Number(document.getElementById("prodInputCoolingPrice").value || 50);
 
         const isVeg = document.getElementById("prodInputIsVeg").checked;
