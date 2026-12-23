@@ -4312,8 +4312,13 @@ window.handleProductFormSubmit = async function (e) {
                     _originalName: originalName,
                     name, category, price, discount_price: price, originalPrice: origPrice, original_price: origPrice,
                     image, image_url: image, description: desc,
-                    price_half_kg: price05, price_1kg: price10, price_1_5kg: price15, price_2kg: price20, price_3kg: price30,
-                    cooling_price_half_kg: coolingP, cooling_price_charge: coolingP, isVeg, isUniSpecial: isUni, is_available: inStock
+                    price_half_kg: finalPrice05, price_1kg: finalPrice10, price_1_5kg: finalPrice15, price_2kg: finalPrice20, price_3kg: finalPrice30,
+                    cooling_price_half_kg: finalCoolingP, cooling_price_charge: finalCoolingP,
+                    has_weight: hasWeight, has_cooling: hasCooling, has_flavours: hasFlavours,
+                    isDirectAdd: isDirectAdd,
+                    flavour: hasFlavours ? flavour : "",
+                    flavour_prices: hasFlavours ? flavourPrices : {},
+                    isVeg, isUniSpecial: isUni, is_available: inStock
                 };
                 AdminState.products.unshift(updatedProduct);
             }

@@ -32,11 +32,19 @@
             (dish.name && dish.name.toLowerCase().includes('bento'))
         );
         const hasWeight = (dish.has_weight !== false) && !isBento;
+        const hasCooling = (dish.has_cooling !== false) && !isBento;
+        const isCoolingCategory = Boolean(
+            (dish.category && dish.category.toLowerCase().includes('cooling')) ||
+            (dish.name && dish.name.toLowerCase().includes('cooling'))
+        );
+        const defaultInitialCooling = hasCooling
+            ? (props.initialCooling !== undefined ? Boolean(props.initialCooling) : (isCoolingCategory || (dish.has_cooling === true && !hasWeight)))
+            : false;
 
         const [weightKey, setWeightKey] = useState(props.initialWeightKey || (hasWeight ? 'half_kg' : 'standard'));
-        const [isCooling, setIsCooling] = useState(Boolean(props.initialCooling));
+        const [isCooling, setIsCooling] = useState(defaultInitialCooling);
         const [isEggless, setIsEggless] = useState(Boolean(props.initialEggless));
-        const autoInitialFlavour = props.initialFlavour || ((typeof window.detectDefaultFlavour === 'function') ? window.detectDefaultFlavour(dish, !props.initialCooling) : 'Chocolate');
+        const autoInitialFlavour = props.initialFlavour || ((typeof window.detectDefaultFlavour === 'function') ? window.detectDefaultFlavour(dish, !defaultInitialCooling) : 'Chocolate');
         const [flavour, setFlavour] = useState(autoInitialFlavour);
         const [message, setMessage] = useState('');
         const [addedAnim, setAddedAnim] = useState(false);
@@ -100,11 +108,18 @@
         }, [dish, weightKey, hasWeight]);
 
         const coolingPrice = useMemo(() => {
-            if (!isCooling || dish.has_cooling === false) return 0;
-            if (!hasWeight) return 30;
-            const coolingMap = { 'half_kg': 40, '1kg': 70, '1_5kg': 90, '2kg': 120, '3kg': 160 };
-            return coolingMap[weightKey] || 40;
-        }, [isCooling, dish, weightKey, hasWeight]);
+            if (!isCooling || !hasCooling) return 0;
+            const baseCool = Number(dish.cooling_price_half_kg || 50);
+            if (!hasWeight) return baseCool;
+            const coolingMap = {
+                'half_kg': baseCool,
+                '1kg': Number(dish.cooling_price_1kg || Math.round(baseCool * 1.8)),
+                '1_5kg': Number(dish.cooling_price_1_5kg || Math.round(baseCool * 2.5)),
+                '2kg': Number(dish.cooling_price_2kg || Math.round(baseCool * 3.2)),
+                '3kg': Number(dish.cooling_price_3kg || Math.round(baseCool * 4.5))
+            };
+            return coolingMap[weightKey] || baseCool;
+        }, [isCooling, hasCooling, dish, weightKey, hasWeight]);
 
         const flavourPrice = useMemo(() => {
             if (!flavour) return 0;
@@ -245,7 +260,7 @@
             e('div', {
                 style: {
                     display: 'grid',
-                    gridTemplateColumns: dish.has_cooling !== false ? '1fr 1fr' : '1fr',
+                    gridTemplateColumns: hasCooling ? '1fr 1fr' : '1fr',
                     gap: '10px',
                     marginBottom: '14px'
                 }
@@ -272,8 +287,8 @@
                     e('input', { type: 'checkbox', checked: isEggless, readOnly: true, style: { width: '18px', height: '18px', accentColor: '#16a34a', cursor: 'pointer' } })
                 ),
 
-                // Cooling Cake Card (rendered only when has_cooling !== false)
-                dish.has_cooling !== false && e('div', {
+                // Cooling Cake Card (rendered independently whenever hasCooling is enabled)
+                hasCooling && e('div', {
                     onClick: () => handleToggleCooling(!isCooling),
                     style: {
                         padding: '12px 14px',
@@ -501,7 +516,7 @@
         CakeCustomizer: ReactCakeCustomizer,
         CartIsland: ReactCartIsland,
 
-        mountCakeCustomizer: function(containerId, dishData, onAddCallback) {
+        mountCakeCustomizer: function(containerId, dishData, onAddCallback, initialOptions) {
             const container = document.getElementById(containerId);
             if (!container) return;
             if (window._cakeStudioRoot) {
@@ -512,7 +527,14 @@
             }
             const root = createRoot(container);
             window._cakeStudioRoot = root;
-            root.render(e(ReactCakeCustomizer, { dish: dishData, onAdd: onAddCallback }));
+            const opts = (initialOptions && typeof initialOptions === 'object') ? initialOptions : {};
+            root.render(e(ReactCakeCustomizer, {
+                dish: dishData,
+                onAdd: onAddCallback,
+                initialCooling: opts.initialCooling,
+                initialWeightKey: opts.initialWeightKey,
+                initialFlavour: opts.initialFlavour
+            }));
             return root;
         },
 

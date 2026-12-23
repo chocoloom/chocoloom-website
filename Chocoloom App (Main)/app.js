@@ -1881,6 +1881,8 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
             }
             if (match.has_weight === false && match.has_cooling === false && match.has_flavours === false) {
                 match.isDirectAdd = true;
+            } else if (match.has_weight || match.has_cooling || match.has_flavours) {
+                match.isDirectAdd = false;
             } else if (liveItem.is_direct_add !== undefined) {
                 match.isDirectAdd = Boolean(liveItem.is_direct_add);
             }
@@ -7397,7 +7399,7 @@ window.openCustomizationModal = function (dishId, restaurantId) {
     const isBento = isBentoCake(dish);
     const hasWeight = (dish.has_weight !== false) && !isBento;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
-    const initialCooling = (dish.has_cooling !== false && !isBento) ? isCoolingCategory : false;
+    const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
     const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
     currentCustomization = {
         dish: dish,
@@ -7447,6 +7449,10 @@ function renderCustomizationModalContent() {
                 if (updatedDetails.unitPrice) currentCustomization.unitPrice = updatedDetails.unitPrice;
             }
             confirmAddCustomizedItem();
+        }, {
+            initialCooling: Boolean(currentCustomization.isCooling),
+            initialWeightKey: currentCustomization.selectedWeightKey,
+            initialFlavour: currentCustomization.selectedFlavour
         });
         return;
     }
@@ -19867,7 +19873,7 @@ window.initProductDetailPage = function () {
     const isBento = isBentoCake(dish);
     const hasWeight = (dish.has_weight !== false) && !isBento;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
-    const initialCooling = (dish.has_cooling !== false && !isBento) ? isCoolingCategory : false;
+    const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
     const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
 
     currentCustomization = {
