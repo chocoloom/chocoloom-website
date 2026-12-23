@@ -31,7 +31,19 @@
             (dish.category && dish.category.toLowerCase().includes('bento')) ||
             (dish.name && dish.name.toLowerCase().includes('bento'))
         );
-        const hasWeight = (dish.has_weight !== false) && !isBento;
+        const allWeights = [
+            { key: 'half_kg', label: '0.5 kg', serves: '2-4 Guests', icon: '🎂' },
+            { key: '1kg', label: '1.0 kg', serves: '6-8 Guests', icon: '🎉' },
+            { key: '1_5kg', label: '1.5 kg', serves: '10-12 Guests', icon: '✨' },
+            { key: '2kg', label: '2.0 kg', serves: '16-18 Guests', icon: '👑' },
+            { key: '3kg', label: '3.0 kg', serves: '20+ Grand Celebration', icon: '🏆' }
+        ];
+        const enabledWeightKeys = Array.isArray(dish.enabled_weights) ? dish.enabled_weights : null;
+        const weights = enabledWeightKeys
+            ? allWeights.filter(w => enabledWeightKeys.includes(w.key))
+            : allWeights;
+
+        const hasWeight = (dish.has_weight !== false) && !isBento && weights.length > 0;
         const hasCooling = (dish.has_cooling !== false) && !isBento;
         const isCoolingCategory = Boolean(
             (dish.category && dish.category.toLowerCase().includes('cooling')) ||
@@ -41,21 +53,17 @@
             ? (props.initialCooling !== undefined ? Boolean(props.initialCooling) : (isCoolingCategory || (dish.has_cooling === true && !hasWeight)))
             : false;
 
-        const [weightKey, setWeightKey] = useState(props.initialWeightKey || (hasWeight ? 'half_kg' : 'standard'));
+        const defaultWeightKey = hasWeight
+            ? (props.initialWeightKey && weights.some(w => w.key === props.initialWeightKey) ? props.initialWeightKey : weights[0].key)
+            : 'standard';
+
+        const [weightKey, setWeightKey] = useState(defaultWeightKey);
         const [isCooling, setIsCooling] = useState(defaultInitialCooling);
         const [isEggless, setIsEggless] = useState(Boolean(props.initialEggless));
         const autoInitialFlavour = props.initialFlavour || ((typeof window.detectDefaultFlavour === 'function') ? window.detectDefaultFlavour(dish, !defaultInitialCooling) : 'Chocolate');
         const [flavour, setFlavour] = useState(autoInitialFlavour);
         const [message, setMessage] = useState('');
         const [addedAnim, setAddedAnim] = useState(false);
-
-        const weights = [
-            { key: 'half_kg', label: '0.5 kg', serves: '2-4 Guests', icon: '🎂' },
-            { key: '1kg', label: '1.0 kg', serves: '6-8 Guests', icon: '🎉' },
-            { key: '1_5kg', label: '1.5 kg', serves: '10-12 Guests', icon: '✨' },
-            { key: '2kg', label: '2.0 kg', serves: '16-18 Guests', icon: '👑' },
-            { key: '3kg', label: '3.0 kg', serves: '20+ Grand Celebration', icon: '🏆' }
-        ];
 
         const normalFlavoursList = [
             { id: 'vanilla', name: 'Vanilla', icon: '🍦', tag: 'Classic', extraPrice: 0, tier: 'Classic' },
@@ -200,7 +208,7 @@
             ),
 
             // Section 1: Weight Selector
-            dish.has_weight !== false ? e('div', { style: { marginBottom: '12px', background: '#ffffff', borderRadius: '18px', padding: '14px', border: '1px solid rgba(15, 23, 42, 0.05)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)' } },
+            hasWeight ? e('div', { style: { marginBottom: '12px', background: '#ffffff', borderRadius: '18px', padding: '14px', border: '1px solid rgba(15, 23, 42, 0.05)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)' } },
                 e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
                     e('span', { style: { fontSize: '13px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' } },
                         'Choose Cake Weight'

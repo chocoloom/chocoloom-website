@@ -1435,22 +1435,56 @@
                         <div id="adminWeightPricingFields">
                             <div class="form-row-3">
                                 <div class="form-group">
-                                    <label>0.5 KG Price (₹)</label>
+                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                        <span>0.5 KG Price (₹)</span>
+                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_half_kg" checked onchange="window.toggleAdminSingleWeight('half_kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                            <span id="weightToggleLbl_half_kg" style="color:#16a34a;">ON</span>
+                                        </span>
+                                    </label>
                                     <input type="number" id="prodInputPrice05" placeholder="Base Price">
                                 </div>
                                 <div class="form-group">
-                                    <label>1.0 KG Price (₹)</label>
+                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                        <span>1.0 KG Price (₹)</span>
+                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_1kg" checked onchange="window.toggleAdminSingleWeight('1kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                            <span id="weightToggleLbl_1kg" style="color:#16a34a;">ON</span>
+                                        </span>
+                                    </label>
                                     <input type="number" id="prodInputPrice10" placeholder="+₹400">
                                 </div>
                                 <div class="form-group">
-                                    <label>1.5 KG Price (₹)</label>
+                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                        <span>1.5 KG Price (₹)</span>
+                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_1_5kg" checked onchange="window.toggleAdminSingleWeight('1_5kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                            <span id="weightToggleLbl_1_5kg" style="color:#16a34a;">ON</span>
+                                        </span>
+                                    </label>
                                     <input type="number" id="prodInputPrice15" placeholder="+₹800">
                                 </div>
                             </div>
                             <div class="form-row-2">
                                 <div class="form-group">
-                                    <label>2.0 KG Price (₹)</label>
+                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                        <span>2.0 KG Price (₹)</span>
+                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_2kg" checked onchange="window.toggleAdminSingleWeight('2kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                            <span id="weightToggleLbl_2kg" style="color:#16a34a;">ON</span>
+                                        </span>
+                                    </label>
                                     <input type="number" id="prodInputPrice20" placeholder="+₹1200">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                        <span>3.0 KG Price (₹)</span>
+                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_3kg" checked onchange="window.toggleAdminSingleWeight('3kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                            <span id="weightToggleLbl_3kg" style="color:#16a34a;">ON</span>
+                                        </span>
+                                    </label>
+                                    <input type="number" id="prodInputPrice30" placeholder="+₹2000">
                                 </div>
                             </div>
                             <div id="adminWeightFlavourSyncNote"

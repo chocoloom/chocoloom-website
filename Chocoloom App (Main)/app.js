@@ -1323,6 +1323,7 @@ function applyCachedDbPricesToMenu() {
                 if (over.cooling_price_3kg !== undefined) item.cooling_price_3kg = Number(over.cooling_price_3kg);
                 if (over.is_available !== undefined) item.is_available = Boolean(over.is_available);
                 if (over.has_weight !== undefined) item.has_weight = (over.has_weight === true || over.has_weight === 'true' || over.has_weight === 1 || over.has_weight === '1');
+                if (Array.isArray(over.enabled_weights)) item.enabled_weights = over.enabled_weights;
                 if (over.has_cooling !== undefined) item.has_cooling = (over.has_cooling === true || over.has_cooling === 'true' || over.has_cooling === 1 || over.has_cooling === '1');
                 if (over.has_flavours !== undefined) item.has_flavours = (over.has_flavours === true || over.has_flavours === 'true' || over.has_flavours === 1 || over.has_flavours === '1');
                 if (item.has_weight === false && item.has_cooling === false && item.has_flavours === false) {
@@ -6165,6 +6166,7 @@ function getAllProducts() {
                 item.isDirectAdd = false;
             } else {
                 if (over.has_weight !== undefined) item.has_weight = (over.has_weight === true || over.has_weight === 'true' || over.has_weight === 1 || over.has_weight === '1');
+                if (Array.isArray(over.enabled_weights)) item.enabled_weights = over.enabled_weights;
                 if (over.has_cooling !== undefined) item.has_cooling = (over.has_cooling === true || over.has_cooling === 'true' || over.has_cooling === 1 || over.has_cooling === '1');
                 if (over.has_flavours !== undefined) item.has_flavours = (over.has_flavours === true || over.has_flavours === 'true' || over.has_flavours === 1 || over.has_flavours === '1');
                 if (over.flavour !== undefined) item.flavour = over.flavour;
@@ -7333,6 +7335,13 @@ const WEIGHT_CONFIG = [
     { key: '3kg', label: '3 KG (Party Feast)', weightTag: '3 KG', desc: 'Serves 22-26 people', priceCol: 'price_3kg', coolingCol: 'cooling_price_3kg', defaultCoolingPrice: 300 }
 ];
 
+window.getEnabledWeightsForDish = function (dish) {
+    if (!dish || !Array.isArray(dish.enabled_weights)) return WEIGHT_CONFIG;
+    if (dish.enabled_weights.length === 0) return [];
+    const allowed = new Set(dish.enabled_weights);
+    return WEIGHT_CONFIG.filter(w => allowed.has(w.key));
+};
+
 function getWeightPrice(dish, weightKey) {
     if (dish && (dish.has_weight === false || isBentoCake(dish))) {
         return Number(dish.price || dish.price_half_kg || 0);
@@ -7420,14 +7429,15 @@ window.openCustomizationModal = function (dishId, restaurantId) {
 
     // Check if category indicates cooling cake default
     const isBento = isBentoCake(dish);
-    const hasWeight = (dish.has_weight !== false) && !isBento;
+    const enabledWeights = window.getEnabledWeightsForDish(dish);
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
     const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
     const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
     currentCustomization = {
         dish: dish,
         restaurant: restaurant,
-        selectedWeightKey: hasWeight ? 'half_kg' : 'standard',
+        selectedWeightKey: hasWeight ? enabledWeights[0].key : 'standard',
         selectedFlavour: defaultFlavour, // Automatically pre-select default flavour
         isEggless: false,
         isCooling: initialCooling,
@@ -7485,9 +7495,10 @@ function renderCustomizationModalContent() {
 
     const dish = currentCustomization.dish;
     const isBento = isBentoCake(dish);
-    const hasWeight = (dish.has_weight !== false) && !isBento;
+    const enabledWeights = window.getEnabledWeightsForDish(dish);
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const hasCooling = (dish.has_cooling !== false) && !isBento;
-    const currentWeightKey = hasWeight ? (currentCustomization.selectedWeightKey || 'half_kg') : 'standard';
+    const currentWeightKey = hasWeight ? (enabledWeights.some(w => w.key === currentCustomization.selectedWeightKey) ? currentCustomization.selectedWeightKey : enabledWeights[0].key) : 'standard';
     const isCooling = hasCooling ? Boolean(currentCustomization.isCooling) : false;
     const isEggless = Boolean(currentCustomization.isEggless);
     const hasFlavours = isBento || (dish.has_flavours !== false);
@@ -7543,7 +7554,7 @@ function renderCustomizationModalContent() {
             </div>
 
             <div class="custom-options-grid">
-                ${WEIGHT_CONFIG.map(w => {
+                ${enabledWeights.map(w => {
         const price = (hasFlavours && currentFlavour) ? getDishFlavourPrice(dish, currentFlavour, w.key) : getWeightPrice(dish, w.key);
         const isSelected = currentWeightKey === w.key;
         return `
@@ -12489,6 +12500,7 @@ function syncLiveCatalogState() {
                 if (over.image_url) { item.image = window.getThemeAssetUrl(over.image_url); item.image_url = item.image; }
                 if (over.discount_price !== undefined) item.discount_price = Number(over.discount_price);
                 if (over.has_weight !== undefined) item.has_weight = (over.has_weight === true || over.has_weight === 'true' || over.has_weight === 1 || over.has_weight === '1');
+                if (Array.isArray(over.enabled_weights)) item.enabled_weights = over.enabled_weights;
                 if (over.has_cooling !== undefined) item.has_cooling = (over.has_cooling === true || over.has_cooling === 'true' || over.has_cooling === 1 || over.has_cooling === '1');
                 if (over.has_flavours !== undefined) item.has_flavours = (over.has_flavours === true || over.has_flavours === 'true' || over.has_flavours === 1 || over.has_flavours === '1');
                 if (item.has_weight === false && item.has_cooling === false && item.has_flavours === false) {
@@ -20029,7 +20041,8 @@ window.initProductDetailPage = function () {
     const restaurant = (SWIGGY_DATA.restaurants && SWIGGY_DATA.restaurants.find(r => r.id === (restId || dish.restaurantId))) || defaultRest;
 
     const isBento = isBentoCake(dish);
-    const hasWeight = (dish.has_weight !== false) && !isBento;
+    const enabledWeights = window.getEnabledWeightsForDish(dish);
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
     const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
     const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
@@ -20037,7 +20050,7 @@ window.initProductDetailPage = function () {
     currentCustomization = {
         dish: dish,
         restaurant: restaurant,
-        selectedWeightKey: hasWeight ? 'half_kg' : 'standard',
+        selectedWeightKey: hasWeight ? enabledWeights[0].key : 'standard',
         selectedFlavour: defaultFlavour,
         isEggless: false,
         isCooling: initialCooling,
@@ -20177,9 +20190,10 @@ window.renderProductDetailPageContent = function () {
 
     const dish = currentCustomization.dish;
     const isBento = isBentoCake(dish);
-    const hasWeight = (dish.has_weight !== false) && !isBento;
+    const enabledWeights = window.getEnabledWeightsForDish(dish);
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const hasCooling = (dish.has_cooling !== false) && !isBento;
-    const currentWeightKey = hasWeight ? (currentCustomization.selectedWeightKey || 'half_kg') : 'standard';
+    const currentWeightKey = hasWeight ? (enabledWeights.some(w => w.key === currentCustomization.selectedWeightKey) ? currentCustomization.selectedWeightKey : enabledWeights[0].key) : 'standard';
     const isCooling = hasCooling ? Boolean(currentCustomization.isCooling) : false;
     const isEggless = Boolean(currentCustomization.isEggless);
     const hasFlavours = isBento || (dish.has_flavours !== false);
@@ -20280,7 +20294,7 @@ window.renderProductDetailPageContent = function () {
             </div>
 
             <div class="pdp-size-grid">
-                ${WEIGHT_CONFIG.map(w => {
+                ${enabledWeights.map(w => {
         const price = (hasFlavours && currentFlavour) ? getDishFlavourPrice(dish, currentFlavour, w.key) : getWeightPrice(dish, w.key);
         const isSelected = currentWeightKey === w.key;
         const tag = w.key === '1kg' ? 'POPULAR' : (w.key === 'half_kg' ? 'MINI' : (w.key === '2kg' ? 'PARTY' : ''));

@@ -3684,6 +3684,43 @@ window.resetDefaultFlavourPrices = function () {
     }
 };
 
+window.ADMIN_WEIGHT_INPUT_MAP = {
+    half_kg: 'prodInputPrice05',
+    '1kg': 'prodInputPrice10',
+    '1_5kg': 'prodInputPrice15',
+    '2kg': 'prodInputPrice20',
+    '3kg': 'prodInputPrice30'
+};
+
+window.toggleAdminSingleWeight = function (weightKey, enabled) {
+    const chk = document.getElementById('prodInputEnableWeight_' + weightKey);
+    if (chk && chk.checked !== enabled) chk.checked = enabled;
+    const lbl = document.getElementById('weightToggleLbl_' + weightKey);
+    if (lbl) {
+        lbl.textContent = enabled ? 'ON' : 'OFF';
+        lbl.style.color = enabled ? '#16a34a' : '#94a3b8';
+    }
+    const inpId = window.ADMIN_WEIGHT_INPUT_MAP[weightKey];
+    const inp = inpId ? document.getElementById(inpId) : null;
+    if (inp) {
+        inp.disabled = !enabled;
+        inp.style.opacity = enabled ? '1' : '0.45';
+    }
+};
+
+window.setAdminEnabledWeights = function (enabledWeights) {
+    const keys = Object.keys(window.ADMIN_WEIGHT_INPUT_MAP);
+    const activeSet = Array.isArray(enabledWeights) ? new Set(enabledWeights) : new Set(keys);
+    keys.forEach(k => window.toggleAdminSingleWeight(k, activeSet.has(k)));
+};
+
+window.getAdminEnabledWeights = function () {
+    return Object.keys(window.ADMIN_WEIGHT_INPUT_MAP).filter(k => {
+        const chk = document.getElementById('prodInputEnableWeight_' + k);
+        return chk ? chk.checked : true;
+    });
+};
+
 window.toggleAdminWeightSection = function (enabled) {
     const chk = document.getElementById("prodInputHasWeight");
     if (chk && chk.checked !== enabled) chk.checked = enabled;
@@ -3962,6 +3999,7 @@ window.openAddProductModal = function () {
 
     // Initialize weight & cooling toggle states based on initial category
     const initialCat = document.getElementById("prodInputCategory") ? document.getElementById("prodInputCategory").value : "Specialty Cakes";
+    window.setAdminEnabledWeights(null);
     window.handleAdminCategoryChange(initialCat);
 
     modal.classList.add("open");
@@ -4072,6 +4110,7 @@ window.openEditProductModal = function (productId) {
     }
 
     window.toggleAdminWeightSection(hasWeight);
+    window.setAdminEnabledWeights(Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null);
     window.toggleAdminCoolingSection(hasCooling);
     if (window.toggleAdminFlavoursSection) window.toggleAdminFlavoursSection(hasFlavours);
     if (window.toggleAdminBentoFlavourMode) window.toggleAdminBentoFlavourMode(isBento);
@@ -4186,7 +4225,9 @@ window.handleProductFormSubmit = async function (e) {
         const price10 = Number(document.getElementById("prodInputPrice10").value || (price + 400));
         const price15 = Number(document.getElementById("prodInputPrice15").value || (price + 800));
         const price20 = Number(document.getElementById("prodInputPrice20").value || (price + 1200));
-        const price30 = price + 2000;
+        const price30El = document.getElementById("prodInputPrice30");
+        const price30 = Number((price30El && price30El.value) ? price30El.value : (price + 2000));
+        const enabledWeights = hasWeight ? window.getAdminEnabledWeights() : [];
         const coolingP = Number(document.getElementById("prodInputCoolingPrice").value || 50);
 
         const isVeg = document.getElementById("prodInputIsVeg").checked;
@@ -4207,6 +4248,10 @@ window.handleProductFormSubmit = async function (e) {
             hasWeight = false;
             hasCooling = false;
             hasFlavours = true;
+        }
+        const enabledWeights = hasWeight ? window.getAdminEnabledWeights() : [];
+        if (hasWeight && enabledWeights.length === 0) {
+            hasWeight = false;
         }
         const isDirectAdd = (!hasWeight && !hasCooling && !hasFlavours);
 
@@ -4294,6 +4339,7 @@ window.handleProductFormSubmit = async function (e) {
                     cooling_price_half_kg: finalCoolingP,
                     cooling_price_charge: finalCoolingP,
                     has_weight: hasWeight,
+                    enabled_weights: enabledWeights,
                     has_cooling: hasCooling,
                     has_flavours: hasFlavours,
                     isDirectAdd: isDirectAdd,
@@ -4314,7 +4360,7 @@ window.handleProductFormSubmit = async function (e) {
                     image, image_url: image, description: desc,
                     price_half_kg: finalPrice05, price_1kg: finalPrice10, price_1_5kg: finalPrice15, price_2kg: finalPrice20, price_3kg: finalPrice30,
                     cooling_price_half_kg: finalCoolingP, cooling_price_charge: finalCoolingP,
-                    has_weight: hasWeight, has_cooling: hasCooling, has_flavours: hasFlavours,
+                    has_weight: hasWeight, enabled_weights: enabledWeights, has_cooling: hasCooling, has_flavours: hasFlavours,
                     isDirectAdd: isDirectAdd,
                     flavour: hasFlavours ? flavour : "",
                     flavour_prices: hasFlavours ? flavourPrices : {},
@@ -4349,6 +4395,7 @@ window.handleProductFormSubmit = async function (e) {
                 cooling_price_2kg: hasCooling ? Math.round(coolingP * 3.2) : 0,
                 cooling_price_3kg: hasCooling ? Math.round(coolingP * 4.5) : 0,
                 has_weight: hasWeight,
+                enabled_weights: enabledWeights,
                 has_cooling: hasCooling,
                 has_flavours: hasFlavours,
                 isDirectAdd: isDirectAdd,
@@ -4392,6 +4439,7 @@ window.handleProductFormSubmit = async function (e) {
                 cooling_price_half_kg: finalCoolingP,
                 cooling_price_charge: finalCoolingP,
                 has_weight: hasWeight,
+                enabled_weights: enabledWeights,
                 has_cooling: hasCooling,
                 has_flavours: hasFlavours,
                 flavour: hasFlavours ? flavour : "",
