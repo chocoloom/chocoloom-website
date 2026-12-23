@@ -8048,6 +8048,11 @@ window.renderCouponsGrid = function () {
                                 <i class="fa-solid fa-graduation-cap"></i> Students Only
                             </span>
                         ` : ''}
+                        ${c.isHidden ? `
+                            <span class="coupon-metric-pill" style="color: #475569; background: #f1f5f9; border-color: #cbd5e1;" title="Hidden from customer cart list">
+                                <i class="fa-solid fa-eye-slash"></i> Hidden in Cart
+                            </span>
+                        ` : ''}
                         ${c.validTill ? `
                             <span class="coupon-metric-pill" style="color: #b45309; background: #fef3c7; border-color: #fde68a;" title="Expiry date">
                                 <i class="fa-regular fa-calendar"></i> Expires: ${c.validTill}
@@ -8065,6 +8070,9 @@ window.renderCouponsGrid = function () {
                         ID: ${c.id.slice(0, 14)}
                     </div>
                     <div class="coupon-card-actions">
+                        <button type="button" class="coupon-action-btn edit" onclick="toggleCouponHidden('${c.id}')" title="${c.isHidden ? 'Show in customer cart' : 'Hide from customer cart'}" style="${c.isHidden ? 'background:#e2e8f0;color:#334155;' : ''}">
+                            <i class="fa-solid ${c.isHidden ? 'fa-eye' : 'fa-eye-slash'}"></i> ${c.isHidden ? 'Show' : 'Hide'}
+                        </button>
                         <button type="button" class="coupon-action-btn edit" onclick="openEditCouponModal('${c.id}')" title="Edit this coupon">
                             <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
@@ -8144,6 +8152,8 @@ window.openAddCouponModal = function () {
     document.getElementById('couponInputDesc').value = 'Save on handcrafted cakes, artisan chocolates and sweet treats';
     document.getElementById('couponInputIsStudent').checked = false;
     document.getElementById('couponInputIsActive').checked = true;
+    const hideAddEl = document.getElementById('couponInputIsHidden');
+    if (hideAddEl) hideAddEl.checked = false;
 
     handleCouponTypeChange();
     updateCouponModalPreview();
@@ -8174,6 +8184,8 @@ window.openEditCouponModal = function (couponId) {
     document.getElementById('couponInputDesc').value = coupon.description || '';
     document.getElementById('couponInputIsStudent').checked = Boolean(coupon.isStudent);
     document.getElementById('couponInputIsActive').checked = coupon.isActive !== false;
+    const hideEditEl = document.getElementById('couponInputIsHidden');
+    if (hideEditEl) hideEditEl.checked = Boolean(coupon.isHidden);
 
     handleCouponTypeChange();
     updateCouponModalPreview();
@@ -8300,6 +8312,7 @@ window.saveCoupon = async function (e) {
     const desc = document.getElementById('couponInputDesc').value.trim();
     const isStudent = document.getElementById('couponInputIsStudent').checked;
     const isActive = document.getElementById('couponInputIsActive').checked;
+    const isHidden = document.getElementById('couponInputIsHidden') ? document.getElementById('couponInputIsHidden').checked : false;
 
     if (!code) {
         showToast('Please enter a coupon code', 'fa-solid fa-triangle-exclamation', '#ef4444');
@@ -8325,6 +8338,7 @@ window.saveCoupon = async function (e) {
         tagBg: tagBg,
         icon: isStudent ? 'fa-solid fa-graduation-cap' : (type === 'freeship' ? 'fa-solid fa-truck-fast' : 'fa-solid fa-tag'),
         isActive: isActive,
+        isHidden: isHidden,
         isStudent: isStudent,
         validTill: expiry,
         updatedAt: new Date().toISOString()
@@ -8370,6 +8384,29 @@ window.toggleCouponStatus = async function (couponId) {
 
     const statusText = coupon.isActive ? 'activated' : 'paused';
     showToast(`Coupon "${coupon.code}" ${statusText}`, coupon.isActive ? 'fa-solid fa-circle-check' : 'fa-solid fa-pause', coupon.isActive ? '#10b981' : '#f59e0b');
+
+    syncCouponsToServer(false).catch(() => { });
+};
+
+// Toggle Coupon Hidden in Customer Cart
+window.toggleCouponHidden = async function (couponId) {
+    const coupon = (AdminState.coupons || []).find(c => c.id === couponId);
+    if (!coupon) return;
+
+    coupon.isHidden = !coupon.isHidden;
+
+    try {
+        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(AdminState.coupons));
+    } catch (e) { }
+
+    updateCouponsKPIs();
+    renderCouponsGrid();
+
+    showToast(
+        coupon.isHidden ? `Coupon "${coupon.code}" hidden from cart list` : `Coupon "${coupon.code}" visible in cart list`,
+        coupon.isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye',
+        coupon.isHidden ? '#64748b' : '#10b981'
+    );
 
     syncCouponsToServer(false).catch(() => { });
 };

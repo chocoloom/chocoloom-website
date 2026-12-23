@@ -8389,7 +8389,7 @@ function updateCartUI() {
         ? '24/7 Pre-booking • Opens 9:00 AM'
         : (isUniOrder ? 'Campus Express • 20–30 mins' : `Delivering in 30–40 mins • ${restDist}`);
     const routeDestText = customerStreetVal.trim() ? customerStreetVal.trim() : fallbackRouteDest;
-    const offersCount = Array.isArray(window.AVAILABLE_COUPONS) ? window.AVAILABLE_COUPONS.length : 7;
+    const offersCount = Array.isArray(window.AVAILABLE_COUPONS) ? window.AVAILABLE_COUPONS.filter(c => c && !c.isHidden).length : 0;
     const isStudentEligible = (typeof isStudentUser === 'function') && isStudentUser();
 
     const payBtn = document.getElementById('proceedToPayBtn') || DOM.proceedToPayBtn;
@@ -8564,7 +8564,7 @@ function updateCartUI() {
                     ${(() => {
                         const quickList = (window.AVAILABLE_COUPONS || [])
                             .filter(c => {
-                                if (!c || !c.code) return false;
+                                if (!c || !c.code || c.isHidden) return false;
                                 if (typeof window.isCouponValid === 'function' && !window.isCouponValid(c)) return false;
                                 if (c.isStudent && !isStudentEligible) return false;
                                 return true;
@@ -9015,6 +9015,7 @@ window.loadDynamicCoupons = function () {
                         minOrder: Number(c.minOrder) || 0,
                         isStudent: Boolean(c.isStudent),
                         isActive: c.isActive !== false,
+                        isHidden: Boolean(c.isHidden),
                         validTill: c.validTill || '',
                         usageLimit: Number(c.usageLimit) || 0,
                         usedCount: Number(c.usedCount) || 0,
@@ -9083,7 +9084,7 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
 try { window.loadDynamicCoupons(); } catch (e) { }
 
 window.renderAllAvailableCouponsHTML = function (itemTotal) {
-    const list = window.AVAILABLE_COUPONS || [];
+    const list = (window.AVAILABLE_COUPONS || []).filter(c => c && !c.isHidden && (typeof window.isCouponValid !== 'function' || window.isCouponValid(c)));
     return list.map(c => {
         const isApplied = (AppState.activeCoupon === c.code ||
             (c.code === 'DIWALI40' && AppState.activeCoupon === 'DIWALI') ||
