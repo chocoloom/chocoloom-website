@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,10 +8,16 @@
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background: #ffffff;
@@ -19,6 +26,7 @@
             padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
             -webkit-font-smoothing: antialiased;
         }
+
         .topbar {
             position: sticky;
             top: 0;
@@ -31,11 +39,13 @@
             background: #ffffff;
             border-bottom: 1px solid #f1f5f9;
         }
+
         .topbar-left {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         .back-btn {
             width: 36px;
             height: 36px;
@@ -49,11 +59,13 @@
             align-items: center;
             justify-content: center;
         }
+
         .topbar-title {
             font-size: 16px;
             font-weight: 800;
             color: #0f172a;
         }
+
         .topbar-timer {
             display: inline-flex;
             align-items: center;
@@ -67,11 +79,13 @@
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
+
         .wrap {
             max-width: 520px;
             margin: 0 auto;
             padding: 16px;
         }
+
         .hero-media {
             position: relative;
             background: #f8fafc;
@@ -84,12 +98,14 @@
             overflow: hidden;
             margin-bottom: 18px;
         }
+
         .hero-cake-img {
             width: 78%;
             height: 82%;
             object-fit: contain;
             filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.14));
         }
+
         .hero-dhamaka-corner {
             position: absolute;
             top: 12px;
@@ -98,6 +114,7 @@
             height: 58px;
             object-fit: contain;
         }
+
         .bogo-corner-pill {
             position: absolute;
             top: 14px;
@@ -111,6 +128,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
         }
+
         .flash-tag {
             display: inline-flex;
             align-items: center;
@@ -121,6 +139,7 @@
             letter-spacing: 0.5px;
             margin-bottom: 6px;
         }
+
         .deal-heading {
             font-size: 24px;
             font-weight: 900;
@@ -128,6 +147,7 @@
             line-height: 1.2;
             margin-bottom: 10px;
         }
+
         .price-line {
             display: flex;
             align-items: center;
@@ -135,18 +155,21 @@
             margin-bottom: 14px;
             flex-wrap: wrap;
         }
+
         .price-now {
             font-size: 30px;
             font-weight: 900;
             color: #0f172a;
             line-height: 1;
         }
+
         .price-mrp {
             font-size: 16px;
             font-weight: 600;
             color: #94a3b8;
             text-decoration: line-through;
         }
+
         .bogo-tag {
             background: #dcfce7;
             color: #15803d;
@@ -155,6 +178,7 @@
             padding: 5px 10px;
             border-radius: 8px;
         }
+
         .timer-strip {
             display: flex;
             align-items: center;
@@ -165,6 +189,7 @@
             padding: 11px 14px;
             margin-bottom: 18px;
         }
+
         .timer-strip-lbl {
             font-size: 12px;
             font-weight: 700;
@@ -173,23 +198,27 @@
             align-items: center;
             gap: 6px;
         }
+
         .timer-strip-val {
             font-size: 13.5px;
             font-weight: 900;
             color: #0f172a;
             font-variant-numeric: tabular-nums;
         }
+
         .divider {
             height: 1px;
             background: #f1f5f9;
             margin: 16px 0;
         }
+
         .details-title {
             font-size: 14px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 12px;
         }
+
         .detail-row {
             display: flex;
             align-items: flex-start;
@@ -200,11 +229,13 @@
             line-height: 1.45;
             margin-bottom: 10px;
         }
+
         .detail-row i {
             color: #16a34a;
             margin-top: 3px;
             font-size: 13px;
         }
+
         .reminder-note {
             font-size: 12.5px;
             font-weight: 700;
@@ -212,6 +243,7 @@
             margin-top: 8px;
             min-height: 18px;
         }
+
         .sticky-bar {
             position: fixed;
             left: 0;
@@ -225,6 +257,7 @@
             align-items: center;
             gap: 10px;
         }
+
         .sticky-bar-inner {
             max-width: 520px;
             width: 100%;
@@ -233,6 +266,7 @@
             align-items: center;
             gap: 10px;
         }
+
         .menu-icon-btn {
             height: 48px;
             padding: 0 14px;
@@ -248,6 +282,7 @@
             gap: 6px;
             flex-shrink: 0;
         }
+
         .reminder-cta {
             flex: 1;
             height: 48px;
@@ -264,15 +299,19 @@
             gap: 8px;
             font-family: inherit;
         }
+
         .reminder-cta.active {
             background: #16a34a;
         }
     </style>
 </head>
+
 <body>
     <header class="topbar">
         <div class="topbar-left">
-            <button type="button" class="back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='order.html')" aria-label="Go Back">
+            <button type="button" class="back-btn"
+                onclick="history.length > 1 ? history.back() : (window.location.href='order.html')"
+                aria-label="Go Back">
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
             <span class="topbar-title">New Year Dhamaka</span>
@@ -300,7 +339,8 @@
         </div>
 
         <div class="timer-strip">
-            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Offer ends in</span>
+            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Offer ends
+                in</span>
             <span class="timer-strip-val" id="inlineCountdown">00d : 00h : 00m : 00s</span>
         </div>
 
@@ -385,7 +425,7 @@
                 const cap = window.Capacitor;
                 const LocalNotifs = cap && cap.Plugins && cap.Plugins.LocalNotifications;
                 if (LocalNotifs && typeof LocalNotifs.schedule === 'function') {
-                    await LocalNotifs.requestPermissions().catch(() => {});
+                    await LocalNotifs.requestPermissions().catch(() => { });
                     await LocalNotifs.schedule({
                         notifications: [{
                             id: 20270149,
@@ -393,16 +433,17 @@
                             body: '1/2 kg Cake is ₹199 Buy 1 Get 1 for a limited time. Grab yours on Chocoloom!',
                             schedule: { at: new Date(Date.now() + 5000) }
                         }]
-                    }).catch(() => {});
+                    }).catch(() => { });
                     return;
                 }
                 if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-                    await Notification.requestPermission().catch(() => {});
+                    await Notification.requestPermission().catch(() => { });
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
 
         renderReminderState();
     </script>
 </body>
+
 </html>

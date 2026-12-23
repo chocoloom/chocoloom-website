@@ -2591,13 +2591,15 @@ async function submitOrderToSupabase(orderPayload) {
     const cleanPayload = sanitizeSupabaseOrderPayload(orderPayload);
     const client = getSupabaseClient();
 
-    // Method A: Via Supabase JS Client
+    // Method A: Via Supabase JS Client (4s timeout so mobile/UPI resume never hangs)
     if (client) {
         try {
-            const { data, error } = await client
+            const insertPromise = client
                 .from('orders')
                 .insert([cleanPayload])
                 .select();
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase insert timeout')), 4000));
+            const { data, error } = await Promise.race([insertPromise, timeoutPromise]);
 
             if (!error && data && data.length > 0) {
                 console.log('✅ Supabase Order Created Successfully (via JS Client):', data[0]);
@@ -2611,8 +2613,10 @@ async function submitOrderToSupabase(orderPayload) {
         }
     }
 
-    // Method B: Via direct Supabase REST API
+    // Method B: Via direct Supabase REST API (4s timeout)
     try {
+        const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ac ? setTimeout(() => ac.abort(), 4000) : null;
         const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/orders`, {
             method: 'POST',
             headers: {
@@ -2621,8 +2625,10 @@ async function submitOrderToSupabase(orderPayload) {
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
-            body: JSON.stringify(cleanPayload)
+            body: JSON.stringify(cleanPayload),
+            signal: ac ? ac.signal : undefined
         });
+        if (timer) clearTimeout(timer);
 
         if (res.ok) {
             const resData = await res.json();
@@ -12925,7 +12931,12 @@ window.proceedToCheckout = async function () {
                 source: 'checkout_order'
             }).catch(neonErr => console.warn('Neon user details collect background error:', neonErr));
 
-            if (payBtn) payBtn.disabled = false;
+            if (payBtn) {
+                payBtn.disabled = false;
+                payBtn.innerHTML = `<span>PROCEED TO PAY</span><span id="cartCheckoutTotal">₹${orderData.final_total || 0}</span>`;
+            }
+            AppState.cart = [];
+            if (typeof saveCartToStorage === 'function') saveCartToStorage();
             updateCartUI();
             startOrderTracking(createdOrder || orderData);
         };
@@ -13087,6 +13098,7 @@ function showRazorpayUpiPaymentModal(orderPayload, finalizeOrder, payBtn) {
 
             orderPayload.payment_method = 'UPI / Online (Razorpay)';
             orderPayload.payment_status = 'completed';
+            orderPayload.status = 'Confirmed';
             orderPayload.payment_id = `pay_upi_${Date.now().toString().slice(-8)}`;
 
             modalOverlay.style.display = 'none';
@@ -13122,6 +13134,7 @@ function launchNativeRazorpay(keyId, orderPayload, finalizeOrder, modalOverlay, 
         return;
     }
 
+    let paymentHandled = false;
     const options = {
         key: keyId,
         amount: Math.round((Number(orderPayload.final_total) || 1) * 100),
@@ -13143,6 +13156,7 @@ function launchNativeRazorpay(keyId, orderPayload, finalizeOrder, modalOverlay, 
         },
         modal: {
             ondismiss: function () {
+                if (paymentHandled) return;
                 if (payBtn) {
                     payBtn.disabled = false;
                     payBtn.innerHTML = `<span>PROCEED TO PAY</span><span id="cartCheckoutTotal">₹${orderPayload.final_total}</span>`;
@@ -13150,12 +13164,24 @@ function launchNativeRazorpay(keyId, orderPayload, finalizeOrder, modalOverlay, 
             }
         },
         handler: async function (response) {
+            paymentHandled = true;
             console.log('💳 Razorpay Payment Success:', response);
             if (modalOverlay) modalOverlay.style.display = 'none';
+            if (payBtn) {
+                payBtn.disabled = true;
+                payBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> CONFIRMING ORDER...`;
+            }
             orderPayload.payment_method = 'UPI / Online (Razorpay)';
             orderPayload.payment_status = 'completed';
+            orderPayload.status = 'Confirmed';
             orderPayload.payment_id = response.razorpay_payment_id || '';
-            await finalizeOrder(orderPayload);
+            try {
+                await finalizeOrder(orderPayload);
+            } catch (err) {
+                console.error('Razorpay post-payment finalizeOrder error:', err);
+                saveOrderLocallyAndBroadcast(orderPayload);
+                startOrderTracking(orderPayload);
+            }
         }
     };
 
