@@ -4893,3 +4893,284 @@ body.orders-only-mode [data-order-only-ui="true"] {
     color: #ffffff;
     box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
 }
+
+/* ==================== PREMIUM CLASSIC ADMIN THEME (ESPRESSO, IVORY & CHAMPAGNE GOLD) ==================== */
+:root {
+    --primary: #8b5e34;
+    --primary-hover: #704926;
+    --primary-light: #f6efe6;
+    --primary-dark: #4a2e16;
+    --secondary: #c89b52;
+    --secondary-dark: #a67c37;
+
+    --bg-main: #f7f4ef;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fcfaf7;
+    --bg-sidebar: #1b1411;
+    --bg-sidebar-active: #2a201b;
+
+    --text-primary: #1c1613;
+    --text-secondary: #5c5148;
+    --text-muted: #8c7f74;
+    --border-color: #e7dfd5;
+    --border-light: #f1ebe3;
+    --border-focus: #c89b52;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+/* Espresso & Champagne Gold Sidebar */
+.sidebar {
+    background: linear-gradient(180deg, #1b1411 0%, #130e0c 100%);
+    border-right: 1px solid rgba(200, 155, 82, 0.16);
+}
+
+.sidebar-header {
+    border-bottom: 1px solid rgba(200, 155, 82, 0.14);
+}
+
+.sidebar-brand-text h2 {
+    letter-spacing: 1.4px;
+    color: #fbf8f3;
+}
+
+.sidebar-brand-text span {
+    color: #c89b52;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.nav-link {
+    color: #b7aaa0;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13.5px;
+}
+
+.nav-link:hover {
+    color: #fbf8f3;
+    background: rgba(200, 155, 82, 0.1);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #c89b52 0%, #9b6b36 100%);
+    box-shadow: 0 4px 14px rgba(200, 155, 82, 0.28);
+}
+
+.sidebar-footer {
+    border-top: 1px solid rgba(200, 155, 82, 0.14);
+}
+
+/* Crisp Top Header — Zero Right-Edge Clipping */
+.top-header {
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 24px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    box-shadow: 0 2px 12px rgba(28, 22, 19, 0.04);
+}
+
+.header-left {
+    flex: 1 1 210px;
+    max-width: 340px;
+    min-width: 180px;
+}
+
+.search-box input {
+    background: #faf7f2;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 9px 14px 9px 36px;
+    font-size: 13px;
+}
+
+.search-box input:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(200, 155, 82, 0.16);
+}
+
+.header-right {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+}
+
+.header-right > *,
+.header-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.header-btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    background: #ffffff;
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(28, 22, 19, 0.03);
+}
+
+.header-btn:hover {
+    background: #faf7f2;
+    border-color: #d6cabd;
+}
+
+.header-btn.primary {
+    background: linear-gradient(135deg, #1b1411 0%, #3a2a21 100%);
+    color: #fbf8f3;
+    border-color: #1b1411;
+    box-shadow: 0 4px 12px rgba(27, 20, 17, 0.18);
+}
+
+.header-btn.primary:hover {
+    background: linear-gradient(135deg, #2b201b 0%, #4b362b 100%);
+}
+
+/* Balanced 6-Column KPI Row (Eliminates Orphan Revenue Card) */
+.main-content {
+    padding: 22px 24px 36px;
+    gap: 20px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 1320px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 15px 16px;
+    box-shadow: 0 2px 10px rgba(28, 22, 19, 0.04);
+}
+
+.stat-card:hover {
+    border-color: rgba(200, 155, 82, 0.55);
+    box-shadow: 0 10px 24px rgba(28, 22, 19, 0.08);
+}
+
+.stat-card::before {
+    width: 3.5px;
+    background: var(--secondary);
+}
+
+.stat-card.revenue::before {
+    background: #8b5e34;
+}
+
+.stat-info span {
+    font-size: 10.5px;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+}
+
+.stat-info h3 {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.stat-card.revenue .stat-icon {
+    background: #f6efe6;
+    color: #8b5e34;
+}
+
+/* Classic Filter Bar & Pills */
+.filter-bar {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 2px 8px rgba(28, 22, 19, 0.03);
+}
+
+.filter-pill {
+    background: #f5f0e8;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    padding: 7px 13px;
+    font-size: 12.5px;
+}
+
+.filter-pill:hover {
+    background: #ebe3d7;
+    color: var(--text-primary);
+}
+
+.filter-pill.active {
+    background: #1b1411;
+    color: #fbf8f3;
+    border-color: #1b1411;
+    box-shadow: 0 3px 10px rgba(27, 20, 17, 0.16);
+}
+
+/* Classic Elevated Order Cards */
+.orders-grid {
+    gap: 16px;
+}
+
+.order-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(28, 22, 19, 0.04);
+}
+
+.order-card:hover {
+    border-color: rgba(200, 155, 82, 0.65);
+    box-shadow: 0 14px 30px rgba(28, 22, 19, 0.08);
+}
+
+.order-card .advance-btn {
+    background: linear-gradient(135deg, #1b1411 0%, #3a2a21 100%);
+    color: #ffffff;
+    border: none;
+}
+
+/* Coupons & Content Cards */
+.coupon-admin-card {
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(28, 22, 19, 0.04);
+}
+
+.coupon-admin-card:hover {
+    border-color: rgba(200, 155, 82, 0.6);
+    box-shadow: 0 12px 26px rgba(28, 22, 19, 0.08);
+}
