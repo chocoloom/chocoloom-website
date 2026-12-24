@@ -20634,14 +20634,9 @@ function renderProductDetailPageContent() {
             `;
         } else if (totalQtyInCart > 0) {
             btnWrap.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <button class="pdp-add-to-cart-btn" onclick="openCart()" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.45);">
-                        <i class="fa-solid fa-bag-shopping"></i> VIEW IN CART (${totalQtyInCart})
-                    </button>
-                    <button class="pdp-add-to-cart-btn" onclick="confirmProductPageAddToCart()" style="padding: 14px 20px;" title="Add another">
-                        <i class="fa-solid fa-plus"></i> ADD MORE
-                    </button>
-                </div>
+                <button class="pdp-add-to-cart-btn" onclick="openCart()" style="white-space: nowrap; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.45);">
+                    <i class="fa-solid fa-bag-shopping"></i> VIEW IN CART (${totalQtyInCart})
+                </button>
             `;
         } else {
             btnWrap.innerHTML = `
