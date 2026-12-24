@@ -2073,10 +2073,16 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
             } else if (liveItem.is_direct_add !== undefined) {
                 match.isDirectAdd = Boolean(liveItem.is_direct_add);
             }
-            if (liveItem.default_flavour || liveItem.flavour) match.flavour = liveItem.default_flavour || liveItem.flavour;
+            if (liveItem.default_flavour || liveItem.flavour) {
+                const nextFlav = liveItem.default_flavour || liveItem.flavour;
+                if (match.flavour !== nextFlav) {
+                    match.flavour = nextFlav;
+                    anyPriceUpdated = true;
+                }
+            }
             if (liveItem.flavour_price_truffle !== undefined || liveItem.flavour_price_red_velvet !== undefined || liveItem.flavour_prices) {
                 const fpObj = (typeof liveItem.flavour_prices === 'object' && liveItem.flavour_prices) ? liveItem.flavour_prices : {};
-                match.flavour_prices = {
+                const nextFp = {
                     ...fpObj,
                     chocolate_truffle: Number(liveItem.flavour_price_truffle ?? (fpObj.chocolate_truffle ?? 0)),
                     black_forest: Number(liveItem.flavour_price_black_forest ?? (fpObj.black_forest ?? 0)),
@@ -2090,6 +2096,10 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                     rasmalai: Number(liveItem.flavour_price_rasmalai ?? (fpObj.rasmalai ?? 100)),
                     hazelnut_ferrero: Number(liveItem.flavour_price_hazelnut ?? (fpObj.hazelnut_ferrero ?? 100))
                 };
+                if (JSON.stringify(match.flavour_prices || {}) !== JSON.stringify(nextFp)) {
+                    match.flavour_prices = nextFp;
+                    anyPriceUpdated = true;
+                }
             }
         } else {
             // Check if product was marked deleted
@@ -2171,15 +2181,7 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                 cooling_price_1_5kg: Number(lp.cooling_price_1_5kg || 199),
                 cooling_price_2kg: Number(lp.cooling_price_2kg || 200),
                 cooling_price_3kg: Number(lp.cooling_price_3kg || 299),
-                is_available: (() => {
-                    try {
-                        const ao = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
-                        const lpId = lp.id; const lpNorm = (lp.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-                        const ov = ao[lpId] || (lpNorm ? ao[lpNorm] : null) || (lp.name ? ao[lp.name.toLowerCase().trim()] : null);
-                        if (ov && ov.is_available !== undefined) return Boolean(ov.is_available);
-                    } catch (e) { }
-                    return (lp.is_available !== false && lp.is_available !== 'false' && lp.is_available !== 0 && lp.is_available !== '0');
-                })(),
+                is_available: (lp.is_available !== false && lp.is_available !== 'false' && lp.is_available !== 0 && lp.is_available !== '0'),
                 has_weight: hasW,
                 has_cooling: hasC,
                 has_flavours: hasF,
@@ -2214,7 +2216,10 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
         }
     });
 
-    if (anyPriceUpdated || showToastNotification) {
+    const isFirstLiveSync = !window._initialSupabaseRenderDone;
+    window._initialSupabaseRenderDone = true;
+
+    if (isFirstLiveSync || anyPriceUpdated || showToastNotification) {
         if (typeof window.invalidateProductsCache === 'function') {
             window.invalidateProductsCache();
         }
@@ -9450,6 +9455,8 @@ window.applyLiveProductMeta = function (meta) {
         }
         if (typeof window.invalidateProductsCache === 'function') window.invalidateProductsCache();
         if (typeof renderProductsGrid === 'function') renderProductsGrid();
+        if (typeof renderQuoteQuickCards === 'function') renderQuoteQuickCards();
+        if (typeof updateCartUI === 'function') updateCartUI();
         if (window.IS_PRODUCT_PAGE && typeof initProductDetailPage === 'function') {
             initProductDetailPage();
         }
