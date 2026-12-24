@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>About Us — Chocoloom Bakery &amp; Chocolaterie</title>
+    <meta name="description"
+        content="Discover Chocoloom in Bhimavaram — handcrafted celebration cakes, cooling cakes, Belgian chocolates, bento cakes, and interactive baking workshops.">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --espresso: #1b1411;
+            --espresso-soft: #2e221d;
+            --gold: #c89b52;
+            --gold-light: #f6efe6;
+            --ivory: #faf8f5;
+            --stone: #e7dfd5;
+            --ink: #1c1613;
+            --taupe: #5c5148;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--ivory);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .about-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--stone);
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+        }
+
+        .about-nav-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .brand-link img {
+            height: 36px;
+            width: auto;
+            border-radius: 8px;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            color: var(--espresso);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--taupe);
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--stone);
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--gold);
+            color: var(--ink);
+        }
+
+        .nav-pill.primary {
+            background: linear-gradient(135deg, #1b1411, #3a2a21);
+            color: #ffffff;
+            border-color: #1b1411;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #1b1411 0%, #2f211b 60%, #462e1f 100%);
+            color: #fbf8f3;
+            padding: 58px 20px 64px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #e6be78;
+            background: rgba(200, 155, 82, 0.14);
+            border: 1px solid rgba(200, 155, 82, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(30px, 4.5vw, 48px);
+            font-weight: 900;
+            line-height: 1.12;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-sub {
+            font-size: 15.5px;
+            color: #ddd2c6;
+            max-width: 580px;
+            margin-bottom: 26px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .cta-btn.gold {
+            background: linear-gradient(135deg, #c89b52, #a67c37);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(200, 155, 82, 0.3);
+        }
+
+        .cta-btn.ghost {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
+        .hero-card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(200, 155, 82, 0.25);
+            border-radius: 22px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .hero-stat {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #e6be78;
+        }
+
+        .hero-stat span {
+            font-size: 12px;
+            color: #d6cac0;
+            font-weight: 600;
+        }
+
+        .section {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 48px 20px;
+        }
+
+        .section-head {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .section-head h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(24px, 3vw, 34px);
+            font-weight: 900;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .section-head p {
+            color: var(--taupe);
+            font-size: 14.5px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .pillar-card {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(28, 22, 19, 0.04);
+        }
+
+        .pillar-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gold-light);
+            color: #8b5e34;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+
+        .pillar-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .pillar-card p {
+            font-size: 13px;
+            color: var(--taupe);
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .story-box {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 16px rgba(28, 22, 19, 0.04);
+        }
+
+        .story-box h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .story-box p {
+            font-size: 14px;
+            color: var(--taupe);
+            margin-bottom: 12px;
+        }
+
+        .contact-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .contact-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .contact-list i {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--gold-light);
+            color: #8b5e34;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .about-footer {
+            background: var(--espresso);
+            color: #cbbeb2;
+            text-align: center;
+            padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+            font-size: 13px;
+        }
+
+        .about-footer a {
+            color: #e6be78;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner,
+            .story-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pillars-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .pillars-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-pill.hide-sm {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="about-nav">
+        <div class="about-nav-inner">
+            <a href="order" class="brand-link">
+                <img src="assets/logo.png" alt="Chocoloom Logo">
+                <span class="brand-name">CHOCOLOOM</span>
+            </a>
+            <nav class="nav-links">
+                <a href="order" class="nav-pill">Menu</a>
+                <a href="workshop/" class="nav-pill hide-sm">Workshops</a>
+                <a href="uni-chocoloom" class="nav-pill hide-sm">Uni Chocoloom</a>
+                <a href="order" class="nav-pill primary"><i class="fa-solid fa-bag-shopping"></i> Order Now</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-inner">
+            <div>
+                <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> Handcrafted in Bhimavaram</span>
+                <h1 class="hero-title">Freshly Baked Celebration Cakes &amp; Artisan Chocolates</h1>
+                <p class="hero-sub">
+                    At Chocoloom, every cake, bento box, and chocolate truffle is handcrafted fresh to order using rich cocoa, real dairy cream, and zero shortcuts — delivered fast across Bhimavaram.
+                </p>
+                <div class="hero-actions">
+                    <a href="order" class="cta-btn gold"><i class="fa-solid fa-cake-candles"></i> Explore Our Menu</a>
+                    <a href="https://wa.me/918886361234?text=Hi%20Chocoloom,%20I%20would%20like%20to%20enquire%20about%20a%20custom%20cake!" target="_blank" rel="noopener" class="cta-btn ghost">
+                        <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="hero-stat-grid">
+                    <div class="hero-stat">
+                        <strong>4.95 ★</strong>
+                        <span>Customer Rating</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>100%</strong>
+                        <span>Baked Fresh Per Order</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>25 Min</strong>
+                        <span>Express Local Delivery</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>9 AM–8:30 PM</strong>
+                        <span>Open Daily (IST)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2>What Makes Chocoloom Special</h2>
+            <p>From midnight birthday surprises to grand wedding tiers and campus treats, every detail is crafted with care.</p>
+        </div>
+
+        <div class="pillars-grid">
+            <div class="pillar-card">
+                <div class="pillar-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3>Custom Designer Cakes</h3>
+                <p>Personalize weight (0.5 kg to 3.0 kg), normal or cooling flavours, eggless options, and custom cake messages.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon"><i class="fa-solid fa-snowflake"></i></div>
+                <h3>Signature Cooling Cakes</h3>
+                <p>Chilled, velvety mousses and cream-layered cooling cakes crafted for rich texture and refreshing flavour.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon"><i class="fa-solid fa-gift"></i></div>
+                <h3>Bento &amp; Chocolate Boxes</h3>
+                <p>Cute mini bento celebration cakes, Belgian chocolate truffles, brownies, and curated gift hampers.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3>Uni Chocoloom &amp; Workshops</h3>
+                <p>Exclusive campus student offers plus live hands-on cake and chocolate making workshops in Bhimavaram.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="story-grid">
+            <div class="story-box">
+                <h3>Our Story</h3>
+                <p>
+                    Born in Bhimavaram, Chocoloom started with a simple promise: celebrations deserve cakes that taste as extraordinary as they look. Instead of pre-frozen sponges, our pastry kitchen prepares orders fresh so every slice arrives soft, aromatic, and memorable.
+                </p>
+                <p>
+                    Whether you are ordering a quick bento surprise, planning an anniversary centerpiece, or reserving a slot in our weekend baking workshop, we bring warmth and craftsmanship to every box.
+                </p>
+            </div>
+
+            <div class="story-box">
+                <h3>Visit &amp; Contact Us</h3>
+                <p>Need help with a custom designer cake, bulk campus order, or pre-slot booking? Reach us directly:</p>
+                <ul class="contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> <span>Bhimavaram, Andhra Pradesh, India</span></li>
+                    <li><i class="fa-regular fa-clock"></i> <span>Open Daily: 9:00 AM – 8:30 PM IST (24/7 Pre-orders online)</span></li>
+                    <li><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp Support: +91 88863 61234</span></li>
+                    <li><i class="fa-solid fa-globe"></i> <span>Order Online: <a href="order" style="color:#8b5e34; text-decoration:none;">chocoloom.com/order</a></span></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer class="about-footer">
+        <p>&copy; 2026 Chocoloom Bakery &amp; Chocolaterie &bull; Made with love in Bhimavaram &bull; <a href="order">Back to Store</a></p>
+    </footer>
+</body>
+
+</html>
