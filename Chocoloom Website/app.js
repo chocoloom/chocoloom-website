@@ -6879,7 +6879,7 @@ function createProductCardHtml(prod, idPrefix = '') {
     const autoFlavour = hasFlavours ? ((prod.flavour && prod.flavour.trim()) ? prod.flavour.trim() : ((typeof detectDefaultFlavour === 'function') ? detectDefaultFlavour(prod) : 'Chocolate')) : null;
     const cardDisplayPrice = (hasFlavours && autoFlavour && typeof getDishFlavourPrice === 'function') ? getDishFlavourPrice(prod, autoFlavour, 'half_kg') : Number(prod.price || 0);
     const cardOriginalPrice = (prod.originalPrice ? Number(prod.originalPrice) : 0) + (cardDisplayPrice > Number(prod.price || 0) ? (cardDisplayPrice - Number(prod.price || 0)) : 0);
-    const hasDiscount = prod.originalPrice && Number(prod.originalPrice) > Number(prod.price);
+    const hasDiscount = Number(cardOriginalPrice) > Number(cardDisplayPrice) && Number(cardOriginalPrice) > 0;
     const discountPercent = hasDiscount ? Math.round(((Number(cardOriginalPrice) - Number(cardDisplayPrice)) / Number(cardOriginalPrice)) * 100) : 0;
     const isWishlisted = Array.isArray(AppState.wishlist) && AppState.wishlist.includes(prod.id);
 
@@ -7585,12 +7585,12 @@ function getDishFlavourPrice(dish, flavourName, currentWeightKey) {
     }
 
     if (entered !== null && !isNaN(entered) && entered > 0) {
-        // If admin entered a direct price rate for this flavour (e.g. 850, 899)
-        if (entered >= 150) {
+        const baseHalf = (typeof getWeightPrice === 'function') ? getWeightPrice(dish, 'half_kg') : Number(dish && dish.price || 0);
+        // If admin entered a direct price rate (or promo full price matching baseHalf / <150 when baseHalf <150)
+        if (entered >= 150 || entered === baseHalf || baseHalf < 150) {
             if (!currentWeightKey || currentWeightKey === 'half_kg') {
                 return entered;
             } else {
-                const baseHalf = (typeof getWeightPrice === 'function') ? getWeightPrice(dish, 'half_kg') : Number(dish && dish.price || 0);
                 const diff = Math.max(0, entered - baseHalf);
                 // Flavour price difference scales with cake weight!
                 return baseP + (diff * mult);

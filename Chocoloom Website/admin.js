@@ -3194,13 +3194,23 @@ function getAdminFlavourPrice(prod, flavourName) {
     const fNameLower = flavourName.toLowerCase();
 
     if (prod && prod.flavour_prices && typeof prod.flavour_prices === 'object') {
+        const fp = prod.flavour_prices;
+        // 1. Check explicit 0.5kg flavour price keys first (matches app.js getDishFlavourPrice)
+        for (const sfx of ['_05', '_half_kg']) {
+            for (const ck of [fKey + sfx, fNameLower + sfx, flavourName + sfx]) {
+                if (fp[ck] !== undefined && fp[ck] !== "" && Number(fp[ck]) > 0) {
+                    return Number(fp[ck]);
+                }
+            }
+        }
+
         let entered = null;
-        if (prod.flavour_prices[flavourName] !== undefined && prod.flavour_prices[flavourName] !== "") {
-            entered = Number(prod.flavour_prices[flavourName]);
-        } else if (prod.flavour_prices[fKey] !== undefined && prod.flavour_prices[fKey] !== "") {
-            entered = Number(prod.flavour_prices[fKey]);
+        if (fp[flavourName] !== undefined && fp[flavourName] !== "") {
+            entered = Number(fp[flavourName]);
+        } else if (fp[fKey] !== undefined && fp[fKey] !== "") {
+            entered = Number(fp[fKey]);
         } else {
-            for (const [k, v] of Object.entries(prod.flavour_prices)) {
+            for (const [k, v] of Object.entries(fp)) {
                 if (k.toLowerCase().trim() === fNameLower || k.toLowerCase().trim() === fKey) {
                     entered = Number(v);
                     break;
@@ -3208,8 +3218,8 @@ function getAdminFlavourPrice(prod, flavourName) {
             }
         }
         if (entered !== null && !isNaN(entered) && entered > 0) {
-            // Show only what was entered in flavour rate! Don't add extra price!
-            if (entered >= 150) {
+            // If entered >= 150 or matches/represents a promo full price (when basePrice < 150), return directly instead of doubling
+            if (entered >= 150 || entered === basePrice || basePrice < 150) {
                 return entered;
             } else {
                 return basePrice + entered;
