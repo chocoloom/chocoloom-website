@@ -2188,21 +2188,18 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                 isDirectAdd: (!hasW && !hasC && !hasF) || (!isBento && Boolean(lp.is_direct_add)),
                 category: lp.category || '',
                 description: lp.description || '',
-                image: lp.image_url || '',
-                image_url: lp.image_url || '',
+                image: (lp.image_url && !String(lp.image_url).startsWith('data:')) ? lp.image_url : '',
+                image_url: (lp.image_url && !String(lp.image_url).startsWith('data:')) ? lp.image_url : '',
                 flavour: lp.flavour || '',
                 flavour_prices: lp.flavour_prices || {}
             };
             if (lp.id) dbCache[lp.id] = pObj;
-            if (lp.name) {
-                dbCache[lp.name.toLowerCase().trim()] = pObj;
-                dbCache[normalizeKey(lp.name)] = pObj;
-            }
         });
         try {
             localStorage.setItem('chocoloom_db_catalog_cache', JSON.stringify(dbCache));
-            const curO = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
-            localStorage.setItem('chocoloom_price_overrides', JSON.stringify({ ...curO, ...dbCache }));
+            if (!window.location.pathname.includes('admin')) {
+                localStorage.removeItem('chocoloom_price_overrides');
+            }
         } catch (e) { }
     } catch (e) { }
 
@@ -6461,8 +6458,9 @@ function getAllProducts() {
     // Filter out deleted items
     list = list.filter(p => !deletedIds.includes(p.id) && (!p.sql_id || !deletedIds.includes(p.sql_id)));
 
-    // Apply price & detail overrides (Admin overrides always take precedence for availability & live prices)
-    list.forEach(item => {
+    // Apply price & detail overrides ONLY when cloud DB hasn't loaded yet (prevents stale localStorage from overwriting live DB prices)
+    if (!window._cloudDatabaseLoaded && !window._supabaseLoaded) {
+        list.forEach(item => {
         const key = item.sql_id || item.id;
         const normName = item.name ? item.name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
         const over = priceOverrides[key] || priceOverrides[item.id] || (normName ? priceOverrides[normName] : null) || (item.name ? priceOverrides[item.name.toLowerCase().trim()] : null);
@@ -6511,7 +6509,8 @@ function getAllProducts() {
                 }
             }
         }
-    });
+        });
+    }
 
     // Prepend custom added products from admin if not already in list
     customProducts.forEach(newProd => {
