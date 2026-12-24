@@ -12,6 +12,15 @@
       ]
     },
     {
+      "source": "/(.*\\.html|app\\.js|admin\\.js|data\\.js|styles\\.css|admin_styles\\.css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
