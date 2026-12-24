@@ -8948,7 +8948,9 @@ window.getAdminDeliverySettings = function () {
                     storeName: String(p.storeName || 'Chocoloom Flagship Bakery, Bhimavaram'),
                     storeLat: Number(p.storeLat) || 16.5449,
                     storeLng: Number(p.storeLng) || 81.5212,
-                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20
+                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20,
+                    platformFee: (p.platformFee !== undefined && !isNaN(Number(p.platformFee))) ? Math.max(0, Number(p.platformFee)) : 6,
+                    packagingFee: (p.packagingFee !== undefined && !isNaN(Number(p.packagingFee))) ? Math.max(0, Number(p.packagingFee)) : 15
                 };
             }
         }
@@ -8957,12 +8959,15 @@ window.getAdminDeliverySettings = function () {
         storeName: 'Chocoloom Flagship Bakery, Bhimavaram',
         storeLat: 16.5449,
         storeLng: 81.5212,
-        ratePerKm: 20
+        ratePerKm: 20,
+        platformFee: 6,
+        packagingFee: 15
     };
 };
 
 window.openDeliverySettingsModal = async function () {
     let cfg = window.getAdminDeliverySettings();
+    let loadedFromCloud = false;
     try {
         const sql = getNeonClient();
         if (sql) {
@@ -8972,21 +8977,38 @@ window.openDeliverySettingsModal = async function () {
                 if (parsed && typeof parsed === 'object') {
                     cfg = { ...cfg, ...parsed };
                     localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                    loadedFromCloud = true;
                 }
             }
         }
     } catch (e) { }
+    if (!loadedFromCloud && supabaseClient) {
+        try {
+            const { data, error } = await supabaseClient.from('store_settings').select('value').eq('key', 'delivery_settings_json').limit(1);
+            if (!error && Array.isArray(data) && data[0]?.value) {
+                const parsed = JSON.parse(data[0].value);
+                if (parsed && typeof parsed === 'object') {
+                    cfg = { ...cfg, ...parsed };
+                    localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                }
+            }
+        } catch (e) { }
+    }
 
     const addrEl = document.getElementById('adminStoreAddress');
     const latEl = document.getElementById('adminStoreLat');
     const lngEl = document.getElementById('adminStoreLng');
     const rateEl = document.getElementById('adminDeliveryRatePerKm');
+    const platEl = document.getElementById('adminPlatformFee');
+    const packEl = document.getElementById('adminPackagingFee');
     const prevEl = document.getElementById('adminDeliveryRatePreview');
 
     if (addrEl) addrEl.value = cfg.storeName;
     if (latEl) latEl.value = cfg.storeLat;
     if (lngEl) lngEl.value = cfg.storeLng;
     if (rateEl) rateEl.value = cfg.ratePerKm;
+    if (platEl) platEl.value = cfg.platformFee !== undefined ? cfg.platformFee : 6;
+    if (packEl) packEl.value = cfg.packagingFee !== undefined ? cfg.packagingFee : 15;
     if (prevEl) prevEl.textContent = `Example: 2.5 KM × ₹${cfg.ratePerKm} = ₹${Math.round(2.5 * cfg.ratePerKm)}`;
 
     openAdminModal('deliverySettingsModal');
@@ -8997,6 +9019,10 @@ window.saveDeliverySettings = async function () {
     const storeLat = Number(document.getElementById('adminStoreLat')?.value);
     const storeLng = Number(document.getElementById('adminStoreLng')?.value);
     const ratePerKm = Number(document.getElementById('adminDeliveryRatePerKm')?.value);
+    const platRaw = document.getElementById('adminPlatformFee')?.value;
+    const packRaw = document.getElementById('adminPackagingFee')?.value;
+    const platformFee = (platRaw !== undefined && platRaw !== '') ? Number(platRaw) : 6;
+    const packagingFee = (packRaw !== undefined && packRaw !== '') ? Number(packRaw) : 15;
 
     if (isNaN(storeLat) || isNaN(storeLng)) {
         showToast('Please enter valid store latitude & longitude', 'fa-solid fa-triangle-exclamation', '#ef4444');
@@ -9006,12 +9032,18 @@ window.saveDeliverySettings = async function () {
         showToast('Please enter a valid delivery rate per KM (₹)', 'fa-solid fa-triangle-exclamation', '#ef4444');
         return;
     }
+    if (isNaN(platformFee) || platformFee < 0 || isNaN(packagingFee) || packagingFee < 0) {
+        showToast('Please enter valid Platform Fee and Secure Packaging amounts (₹)', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
 
     const cfg = {
         storeName,
         storeLat,
         storeLng,
         ratePerKm,
+        platformFee,
+        packagingFee,
         updatedAt: new Date().toISOString()
     };
     const serialized = JSON.stringify(cfg);
@@ -9073,7 +9105,7 @@ window.saveDeliverySettings = async function () {
     } catch (e) { }
 
     closeAdminModal('deliverySettingsModal');
-    showToast(`🚚 Delivery rate saved: ₹${ratePerKm}/km from ${storeName}`, 'fa-solid fa-check', '#10b981');
+    showToast(`🚚 Saved: ₹${ratePerKm}/km • Platform ₹${platformFee} • Packaging ₹${packagingFee}`, 'fa-solid fa-check', '#10b981');
 };
 
 // Sync Coupons to Server, Neon Cloud, Supabase Realtime & Broadcast Channel

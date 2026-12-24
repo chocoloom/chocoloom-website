@@ -2508,6 +2508,16 @@
                     <input type="number" step="1" min="0" id="adminDeliveryRatePerKm" value="20" placeholder="20" oninput="var r=Number(this.value||0); var p=document.getElementById('adminDeliveryRatePreview'); if(p) p.textContent='Example: 2.5 KM × ₹' + r + ' = ₹' + Math.round(2.5 * r);">
                     <span id="adminDeliveryRatePreview" style="font-size: 11.5px; color: #8b5e34; font-weight: 700; margin-top: 4px; display: block;">Example: 2.5 KM &times; ₹20 = ₹50</span>
                 </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Platform Fee (₹)</label>
+                        <input type="number" step="1" min="0" id="adminPlatformFee" value="6" placeholder="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Secure Packaging (₹)</label>
+                        <input type="number" step="1" min="0" id="adminPackagingFee" value="15" placeholder="15">
+                    </div>
+                </div>
             </div>
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" class="header-btn" onclick="closeAdminModal('deliverySettingsModal')">Cancel</button>

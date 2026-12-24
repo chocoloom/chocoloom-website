@@ -362,7 +362,9 @@ window.getDeliverySettings = function () {
                     storeName: String(p.storeName || 'Chocoloom Flagship Bakery, Bhimavaram'),
                     storeLat: Number(p.storeLat) || 16.5449,
                     storeLng: Number(p.storeLng) || 81.5212,
-                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20
+                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20,
+                    platformFee: (p.platformFee !== undefined && !isNaN(Number(p.platformFee))) ? Math.max(0, Number(p.platformFee)) : 6,
+                    packagingFee: (p.packagingFee !== undefined && !isNaN(Number(p.packagingFee))) ? Math.max(0, Number(p.packagingFee)) : 15
                 };
             }
         }
@@ -371,7 +373,9 @@ window.getDeliverySettings = function () {
         storeName: 'Chocoloom Flagship Bakery, Bhimavaram',
         storeLat: 16.5449,
         storeLng: 81.5212,
-        ratePerKm: 20
+        ratePerKm: 20,
+        platformFee: 6,
+        packagingFee: 15
     };
 };
 
@@ -383,6 +387,9 @@ window.applyLiveDeliverySettings = function (settings) {
         localStorage.setItem('chocoloom_delivery_settings', serialized);
         if (typeof window.refreshDeliveryQuote === 'function') {
             window.refreshDeliveryQuote(true).catch(() => { });
+        }
+        if (typeof updateCartUI === 'function') {
+            updateCartUI();
         }
     } catch (e) { }
 };
@@ -2653,8 +2660,9 @@ function createSupabaseOrderPayload() {
     }, 0);
     const quote = (typeof window.getVerifiedDeliveryQuote === 'function') ? window.getVerifiedDeliveryQuote() : { status: 'ready', distanceKm: 0, fee: 0, ratePerKm: 20 };
     const deliveryFee = quote.status === 'ready' ? Math.max(0, Math.round(Number(quote.fee) || 0)) : 0;
-    const platformFee = 6;
-    const secureCharges = 15;
+    const feeCfg = (typeof window.getDeliverySettings === 'function') ? window.getDeliverySettings() : { platformFee: 6, packagingFee: 15 };
+    const platformFee = (feeCfg.platformFee !== undefined && !isNaN(Number(feeCfg.platformFee))) ? Math.max(0, Number(feeCfg.platformFee)) : 6;
+    const secureCharges = (feeCfg.packagingFee !== undefined && !isNaN(Number(feeCfg.packagingFee))) ? Math.max(0, Number(feeCfg.packagingFee)) : 15;
 
     let discount = 0;
     const activeCode = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : null;
@@ -8719,8 +8727,9 @@ function updateCartUI() {
     // Calculate Bill & Coupon Discount (Dynamic Road-Distance Delivery)
     const delQuote = (typeof window.getVerifiedDeliveryQuote === 'function') ? window.getVerifiedDeliveryQuote() : { status: 'unverified', distanceKm: null, fee: 0, ratePerKm: 20 };
     const deliveryFee = delQuote.status === 'ready' ? Math.max(0, Math.round(Number(delQuote.fee) || 0)) : 0;
-    const platformFee = 6;
-    const secureCharges = 15;
+    const feeCfg = (typeof window.getDeliverySettings === 'function') ? window.getDeliverySettings() : { platformFee: 6, packagingFee: 15 };
+    const platformFee = (feeCfg.platformFee !== undefined && !isNaN(Number(feeCfg.platformFee))) ? Math.max(0, Number(feeCfg.platformFee)) : 6;
+    const secureCharges = (feeCfg.packagingFee !== undefined && !isNaN(Number(feeCfg.packagingFee))) ? Math.max(0, Number(feeCfg.packagingFee)) : 15;
 
     let couponDiscount = 0;
     let activeCouponObj = null;
