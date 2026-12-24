@@ -11460,8 +11460,11 @@ window.getStoreOperatingStatus = function () {
         return { isOpen: false, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Store Closed', statusTitle: 'Store Closed' };
     }
 
-    // 2. Check admin force-closure (if admin manually clicked to close the store)
+    // 2. Check admin store status toggle (if admin manually opened or closed the store)
     const adminStatus = localStorage.getItem('chocoloom_store_status');
+    if (adminStatus === 'open') {
+        return { isOpen: true, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Accepting Orders', statusTitle: 'Accepting Orders' };
+    }
     if (adminStatus === 'closed') {
         return { isOpen: false, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Store Closed', statusTitle: 'Store Closed' };
     }
