@@ -20854,6 +20854,23 @@ function updateWishlistIcons(prodId) {
         return el;
     }
 
+    window.logChocoloomNetworkDiagnostic = function (context, status, targetUrl) {
+        try {
+            const entry = {
+                ts: new Date().toISOString(),
+                context: String(context || 'network'),
+                status: Number(status) || 0,
+                url: String(targetUrl || '').split('?')[0].slice(0, 120)
+            };
+            console.warn('[Chocoloom Diagnostic]', entry);
+            const raw = sessionStorage.getItem('chocoloom_diag_log');
+            const list = raw ? JSON.parse(raw) : [];
+            const next = Array.isArray(list) ? list.slice(-19) : [];
+            next.push(entry);
+            sessionStorage.setItem('chocoloom_diag_log', JSON.stringify(next));
+        } catch (e) { }
+    };
+
     async function probeInternetConnection() {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             return false;
@@ -20865,12 +20882,16 @@ function updateWishlistIcons(prodId) {
             const probeUrl = isLocal
                 ? `https://chocoloom.com/manifest.json?ping=${Date.now()}`
                 : `./manifest.json?ping=${Date.now()}`;
-            await fetch(probeUrl, {
+            const res = await fetch(probeUrl, {
                 mode: isLocal ? 'no-cors' : 'same-origin',
                 cache: 'no-store',
                 signal: controller.signal
             });
             clearTimeout(timer);
+            if (!isLocal && res && (res.status === 403 || res.status === 429 || res.status >= 500)) {
+                window.logChocoloomNetworkDiagnostic('connectivity_probe', res.status, probeUrl);
+                return false;
+            }
             return true;
         } catch (e) {
             return false;
@@ -20899,7 +20920,7 @@ function updateWishlistIcons(prodId) {
                 if (await probeInternetConnection()) {
                     triggerAutoReload();
                 }
-            }, 2500);
+            }, 8000);
         }
     }
 

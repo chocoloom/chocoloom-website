@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.8.15';
+const CACHE_NAME = 'chocoloom-cache-v1.8.16';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -63,8 +63,12 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
 
-    // Bypass API / database sync requests from caching (keep Supabase Storage public images cacheable)
-    if (url.pathname.includes('/save_catalog') ||
+    // Bypass Vercel Security Checkpoint, edge challenge paths, ping probes, and API/database sync requests
+    if (url.pathname.startsWith('/_vercel/') ||
+        url.pathname.startsWith('/.well-known/') ||
+        url.pathname.startsWith('/cdn-cgi/') ||
+        url.searchParams.has('ping') ||
+        url.pathname.includes('/save_catalog') ||
         url.pathname.includes('/api/') ||
         (url.hostname.includes('supabase.co') && !url.pathname.includes('/storage/v1/object/public/')) ||
         url.hostname.includes('neon.tech')) {
