@@ -8434,17 +8434,22 @@ function updateCartUI() {
             unlockedCoupons = JSON.parse(localStorage.getItem('chocoloom_unlocked_coupons') || '[]');
         } catch (e) { unlockedCoupons = []; }
         const dynMatch =
+            (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.get === 'function' ? window.ALL_COUPONS_MAP.get(activeClean) : null) ||
             (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeClean) ||
             (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === activeClean) : null);
         if (dynMatch) {
             activeCouponObj = dynMatch;
-            if (dynMatch.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(activeClean)) {
+            const catRestricted = Array.isArray(dynMatch.applicableCategories) && dynMatch.applicableCategories.length > 0 &&
+                !AppState.cart.some(it => dynMatch.applicableCategories.some(ac => String(ac).toLowerCase().trim() === String(it.dish?.category || '').toLowerCase().trim()));
+            if ((typeof window.isCouponValid === 'function' && !window.isCouponValid(dynMatch)) ||
+                (dynMatch.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(activeClean)) ||
+                (dynMatch.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) ||
+                catRestricted ||
+                itemTotal < (Number(dynMatch.minOrder) || 0)) {
                 AppState.activeCoupon = null;
                 activeCouponObj = null;
-            } else if (dynMatch.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
-                AppState.activeCoupon = null;
-                activeCouponObj = null;
-            } else if (itemTotal >= (dynMatch.minOrder || 0)) {
+                try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
+            } else {
                 if (typeof dynMatch.calcDiscount === 'function') {
                     couponDiscount = dynMatch.calcDiscount(itemTotal);
                 } else if (dynMatch.discountType === 'percent') {
@@ -9122,7 +9127,6 @@ let _lastCloudCouponsSyncMs = 0;
 window.syncLiveCouponsFromCloud = async function (force = true) {
     const now = Date.now();
     if (!force && (now - _lastCloudCouponsSyncMs < 25000)) return false;
-    _lastCloudCouponsSyncMs = now;
 
     // 1. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
     try {
@@ -9140,6 +9144,7 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
                     } else if (row.key === 'coupons_json' && row.value) {
                         const parsed = JSON.parse(row.value);
                         if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
+                            _lastCloudCouponsSyncMs = Date.now();
                             window.applyLiveCouponsUpdate(parsed);
                             return true;
                         }
@@ -9157,6 +9162,7 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
             if (!error && Array.isArray(data) && data.length > 0 && data[0].value) {
                 const parsed = JSON.parse(data[0].value);
                 if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
+                    _lastCloudCouponsSyncMs = Date.now();
                     window.applyLiveCouponsUpdate(parsed);
                     return true;
                 }
@@ -9429,13 +9435,18 @@ window.applySpecificCoupon = function (code) {
     return false;
 };
 
-window.applyManualCouponInput = function () {
+window.applyManualCouponInput = async function () {
     const input = document.getElementById('manualCouponInput');
     if (!input) return;
     const code = input.value.trim().toUpperCase();
     if (!code) {
         if (typeof showToast === 'function') showToast('Please enter a coupon code', 'fa-solid fa-keyboard', '#f59e0b');
         return;
+    }
+    const knownLocally = (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.has === 'function' && window.ALL_COUPONS_MAP.has(code)) ||
+        (window.AVAILABLE_COUPONS || []).some(c => c && c.code && c.code.toUpperCase() === code);
+    if (!knownLocally && typeof window.syncLiveCouponsFromCloud === 'function') {
+        try { await window.syncLiveCouponsFromCloud(true); } catch (e) { }
     }
     window.applySpecificCoupon(code);
 };
