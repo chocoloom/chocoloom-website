@@ -2445,6 +2445,16 @@ async function syncStoreStatusToCloud(isOpen) {
                 payload: { storeOpen: isOpen, status: statusVal }
             }).catch(() => { });
         } catch (e) { }
+
+        try {
+            if (adminLiveCatalogChannel) {
+                adminLiveCatalogChannel.send({
+                    type: 'broadcast',
+                    event: 'STORE_STATUS_UPDATE',
+                    payload: { storeOpen: isOpen, store_status: statusVal, status: statusVal, timestamp: Date.now() }
+                }).catch(() => { });
+            }
+        } catch (e) { }
     }
 
     // Neon Serverless Postgres
@@ -3319,6 +3329,14 @@ window.saveAdminCategoryVisibility = async function (cfg) {
     const serialized = JSON.stringify(clean);
     try { localStorage.setItem('chocoloom_category_visibility', serialized); } catch (e) { }
 
+    if ('BroadcastChannel' in window) {
+        try {
+            const chBus = new BroadcastChannel('chocoloom_orders_bus');
+            chBus.postMessage({ type: 'CATEGORY_VISIBILITY_UPDATED', config: clean, timestamp: Date.now() });
+            setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+        } catch (e) { }
+    }
+
     try {
         if (adminLiveCatalogChannel) {
             adminLiveCatalogChannel.send({
@@ -3355,6 +3373,14 @@ window.saveAdminCategoryVisibility = async function (cfg) {
                 VALUES ('category_visibility_json', ${serialized}, NOW())
                 ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
             `;
+        }
+    } catch (e) { }
+
+    try {
+        if (supabaseClient) {
+            await supabaseClient
+                .from('store_settings')
+                .upsert({ key: 'category_visibility_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
         }
     } catch (e) { }
 };
@@ -4623,6 +4649,7 @@ window.handleProductFormSubmit = async function (e) {
                 await Promise.allSettled([
                     syncProductToSupabase(updatedProduct),
                     syncProductToNeon(updatedProduct),
+                    syncProductMetaToCloud(updatedProduct),
                     syncCatalogToServer()
                 ]);
             } catch (syncErr) {
@@ -4858,7 +4885,10 @@ function saveCustomProductLocally(prod) {
             overrides[orig.toLowerCase().trim()] = { ...(overrides[orig.toLowerCase().trim()] || {}), ...prod };
         }
         localStorage.setItem("chocoloom_price_overrides", JSON.stringify(overrides));
-        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+        try {
+            sessionStorage.removeItem('chocoloom_products_cache_v2');
+            sessionStorage.removeItem('chocoloom_products_cache_v3');
+        } catch (e) { }
     } catch (e) { }
 
     syncCatalogToServer();
@@ -4969,7 +4999,10 @@ function savePriceOverrideLocally(id, data) {
             }
             localStorage.setItem("chocoloom_db_catalog_cache", JSON.stringify(dbC));
         } catch (e) { }
-        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+        try {
+            sessionStorage.removeItem('chocoloom_products_cache_v2');
+            sessionStorage.removeItem('chocoloom_products_cache_v3');
+        } catch (e) { }
     } catch (e) { }
 
     // Find full product details from memory to guarantee complete attributes sync to database
@@ -5853,6 +5886,63 @@ function broadcastProductUpdate(action, prod) {
         }
 
         sendCrossOriginSync(payload);
+    } catch (e) { }
+}
+
+// Persist extra product metadata (enabled_weights, isDirectAdd) to Neon & Supabase store_settings
+async function syncProductMetaToCloud(prod) {
+    if (!prod) return;
+    try {
+        const meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+        const entry = {
+            enabled_weights: Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null,
+            isDirectAdd: Boolean(prod.isDirectAdd),
+            updated_at: Date.now()
+        };
+        if (prod.id) meta[prod.id] = entry;
+        if (prod.sql_id) meta[prod.sql_id] = entry;
+        if (prod.name) meta[prod.name.toLowerCase().trim()] = entry;
+        const serialized = JSON.stringify(meta);
+        try { localStorage.setItem('chocoloom_product_meta', serialized); } catch (e) { }
+
+        if ('BroadcastChannel' in window) {
+            try {
+                const chBus = new BroadcastChannel('chocoloom_orders_bus');
+                chBus.postMessage({ type: 'PRODUCT_META_UPDATED', meta, timestamp: Date.now() });
+                setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+            } catch (e) { }
+        }
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'PRODUCT_META_UPDATED',
+                payload: { meta, timestamp: Date.now() }
+            }).catch(() => { });
+        }
+        try {
+            const sql = getNeonClient();
+            if (sql) {
+                await sql`
+                    CREATE TABLE IF NOT EXISTS store_settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT,
+                        updated_at TIMESTAMPTZ DEFAULT NOW()
+                    );
+                `;
+                await sql`
+                    INSERT INTO store_settings (key, value, updated_at)
+                    VALUES ('product_meta_json', ${serialized}, NOW())
+                    ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+                `;
+            }
+        } catch (e) { }
+        try {
+            if (supabaseClient) {
+                await supabaseClient
+                    .from('store_settings')
+                    .upsert({ key: 'product_meta_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+            }
+        } catch (e) { }
     } catch (e) { }
 }
 
@@ -8810,6 +8900,14 @@ window.saveDeliverySettings = async function () {
     };
     const serialized = JSON.stringify(cfg);
     try { localStorage.setItem('chocoloom_delivery_settings', serialized); } catch (e) { }
+
+    if ('BroadcastChannel' in window) {
+        try {
+            const chBus = new BroadcastChannel('chocoloom_orders_bus');
+            chBus.postMessage({ type: 'DELIVERY_SETTINGS_UPDATED', settings: cfg, timestamp: Date.now() });
+            setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+        } catch (e) { }
+    }
 
     try {
         if (adminLiveCatalogChannel) {

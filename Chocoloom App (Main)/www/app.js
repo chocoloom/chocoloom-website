@@ -1851,22 +1851,24 @@ window.loadCatalogFromNeon = async function (showToast = false) {
     return false;
 };
 
-// Fetch all products directly from Supabase (Egress Optimized with Client-Side 10-min Cache)
-async function fetchLiveProductsFromSupabase() {
+// Fetch all products directly from Supabase (Egress Optimized with Client-Side Cache)
+async function fetchLiveProductsFromSupabase(forceRefresh = false) {
     const CACHE_KEY = 'chocoloom_products_cache_v3';
     const CACHE_TTL_MS = 600000; // 10 minutes cache TTL
     const PRODUCT_SELECT_COLUMNS = '*';
 
-    // 0. Check client-side memory/session cache first (0 bytes egress!)
-    try {
-        const rawCached = sessionStorage.getItem(CACHE_KEY);
-        if (rawCached) {
-            const cached = JSON.parse(rawCached);
-            if (cached && cached.timestamp && (Date.now() - cached.timestamp < CACHE_TTL_MS) && Array.isArray(cached.data)) {
-                return cached.data;
+    // 0. Check client-side memory/session cache first unless forceRefresh is requested
+    if (!forceRefresh) {
+        try {
+            const rawCached = sessionStorage.getItem(CACHE_KEY);
+            if (rawCached) {
+                const cached = JSON.parse(rawCached);
+                if (cached && cached.timestamp && (Date.now() - cached.timestamp < CACHE_TTL_MS) && Array.isArray(cached.data)) {
+                    return cached.data;
+                }
             }
-        }
-    } catch (cacheReadErr) { }
+        } catch (cacheReadErr) { }
+    }
 
     const client = getSupabaseClient();
     if (client) {
@@ -2240,9 +2242,9 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
 }
 
 // Load catalog directly from Supabase (Primary Production Database)
-window.loadCatalogFromSupabase = async function (showToast = false) {
+window.loadCatalogFromSupabase = async function (showToast = false, forceRefresh = false) {
     try {
-        const liveProducts = await fetchLiveProductsFromSupabase();
+        const liveProducts = await fetchLiveProductsFromSupabase(forceRefresh);
         if (liveProducts && Array.isArray(liveProducts) && liveProducts.length > 0) {
             syncSupabaseProducts(liveProducts, showToast);
             return true;
@@ -2278,16 +2280,18 @@ function subscribeToSupabaseRealtime() {
                             syncSupabaseProducts([payload.new], false);
                             // Update client-side cache dynamically without re-querying
                             try {
-                                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v2');
-                                if (rawCached) {
-                                    const cachedObj = JSON.parse(rawCached);
-                                    if (Array.isArray(cachedObj.data)) {
-                                        const idx = cachedObj.data.findIndex(p => p.id === payload.new.id);
-                                        if (idx !== -1) cachedObj.data[idx] = { ...cachedObj.data[idx], ...payload.new };
-                                        else cachedObj.data.push(payload.new);
-                                        sessionStorage.setItem('chocoloom_products_cache_v2', JSON.stringify(cachedObj));
+                                ['chocoloom_products_cache_v3', 'chocoloom_products_cache_v2'].forEach(ck => {
+                                    const rawCached = sessionStorage.getItem(ck);
+                                    if (rawCached) {
+                                        const cachedObj = JSON.parse(rawCached);
+                                        if (Array.isArray(cachedObj.data)) {
+                                            const idx = cachedObj.data.findIndex(p => p.id === payload.new.id);
+                                            if (idx !== -1) cachedObj.data[idx] = { ...cachedObj.data[idx], ...payload.new };
+                                            else cachedObj.data.push(payload.new);
+                                            sessionStorage.setItem(ck, JSON.stringify(cachedObj));
+                                        }
                                     }
-                                }
+                                });
                             } catch (e) { }
                         }
                     } else if (payload.eventType === 'DELETE') {
@@ -2312,7 +2316,10 @@ function subscribeToSupabaseRealtime() {
                 ({ payload }) => {
                     console.log('⚡ Supabase Realtime Broadcast PRODUCT_UPDATE:', payload);
                     if (payload) {
-                        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+                        try {
+                            sessionStorage.removeItem('chocoloom_products_cache_v2');
+                            sessionStorage.removeItem('chocoloom_products_cache_v3');
+                        } catch (e) { }
                         if (typeof applyLiveAdminUpdates === 'function') {
                             applyLiveAdminUpdates({
                                 type: 'PRODUCTS_UPDATED',
@@ -2355,6 +2362,50 @@ function subscribeToSupabaseRealtime() {
                     }
                 }
             )
+            .on(
+                'broadcast',
+                { event: 'STORE_STATUS_UPDATE' },
+                ({ payload }) => {
+                    const statusVal = payload?.store_status || payload?.status || (payload?.storeOpen === false ? 'closed' : 'open');
+                    try { localStorage.setItem('chocoloom_store_status', statusVal); } catch (e) { }
+                    if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+                }
+            )
+            .on(
+                'broadcast',
+                { event: 'PRODUCT_META_UPDATED' },
+                ({ payload }) => {
+                    if (payload && payload.meta && typeof window.applyLiveProductMeta === 'function') {
+                        window.applyLiveProductMeta(payload.meta);
+                    }
+                }
+            )
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'store_settings' },
+                payload => {
+                    const row = payload?.new;
+                    if (!row || !row.key) return;
+                    try {
+                        if (row.key === 'store_status' && row.value) {
+                            localStorage.setItem('chocoloom_store_status', row.value);
+                            if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+                        } else if (row.key === 'coupons_json' && row.value) {
+                            const parsed = JSON.parse(row.value);
+                            if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') window.applyLiveCouponsUpdate(parsed);
+                        } else if (row.key === 'category_visibility_json' && row.value) {
+                            const parsed = JSON.parse(row.value);
+                            if (parsed && typeof window.applyLiveCategoryVisibility === 'function') window.applyLiveCategoryVisibility(parsed);
+                        } else if (row.key === 'delivery_settings_json' && row.value) {
+                            const parsed = JSON.parse(row.value);
+                            if (parsed && typeof window.applyLiveDeliverySettings === 'function') window.applyLiveDeliverySettings(parsed);
+                        } else if (row.key === 'product_meta_json' && row.value) {
+                            const parsed = JSON.parse(row.value);
+                            if (parsed && typeof window.applyLiveProductMeta === 'function') window.applyLiveProductMeta(parsed);
+                        }
+                    } catch (e) { }
+                }
+            )
             .subscribe((status) => {
                 if (status === 'SUBSCRIBED') {
                     console.log('✅ Supabase Realtime Connected to "live-products-sync"');
@@ -2371,7 +2422,7 @@ async function initSupabaseSync() {
         // 1. PRIMARY SOURCE: Supabase Cloud Database (Directly updated by Admin Panel)
         let supaLoaded = false;
         try {
-            supaLoaded = await window.loadCatalogFromSupabase(false);
+            supaLoaded = await window.loadCatalogFromSupabase(false, true);
             if (supaLoaded) {
                 console.log('⚡ Primary live database active: Catalog synced directly from Supabase!');
             }
@@ -2381,7 +2432,7 @@ async function initSupabaseSync() {
 
         // 2. Always sync live coupons & store settings from Neon/Supabase (even when Supabase products loaded)
         if (typeof window.syncLiveCouponsFromCloud === 'function') {
-            window.syncLiveCouponsFromCloud().catch(() => { });
+            window.syncLiveCouponsFromCloud(true).catch(() => { });
         }
 
         // 3. FALLBACK: Load from Neon only if Supabase is unreachable
@@ -2405,23 +2456,26 @@ if (typeof window !== 'undefined') {
     setInterval(async () => {
         try {
             if (document.visibilityState === 'visible') {
-                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v2');
+                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v3');
                 const isExpired = !rawCached || (Date.now() - (JSON.parse(rawCached)?.timestamp || 0) > 600000);
                 if (isExpired && typeof window.loadCatalogFromSupabase === 'function') {
-                    await window.loadCatalogFromSupabase(false);
+                    await window.loadCatalogFromSupabase(false, true);
                 }
             }
         } catch (e) { }
     }, 600000);
 
-    // Auto-refresh live catalog only if cache has truly expired when returning to tab
+    // Auto-refresh live catalog & settings when returning to tab
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             try {
-                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v2');
-                const isExpired = !rawCached || (Date.now() - (JSON.parse(rawCached)?.timestamp || 0) > 600000);
-                if (isExpired && typeof window.loadCatalogFromSupabase === 'function') {
-                    window.loadCatalogFromSupabase(false);
+                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v3');
+                const isStale = !rawCached || (Date.now() - (JSON.parse(rawCached)?.timestamp || 0) > 30000);
+                if (isStale && typeof window.loadCatalogFromSupabase === 'function') {
+                    window.loadCatalogFromSupabase(false, true);
+                }
+                if (typeof window.syncLiveCouponsFromCloud === 'function') {
+                    window.syncLiveCouponsFromCloud(true).catch(() => { });
                 }
             } catch (e) { }
             if (typeof loadServerCatalogOverrides === 'function') loadServerCatalogOverrides();
@@ -2484,8 +2538,10 @@ async function loadServerCatalogOverrides() {
                     if (data && typeof data === "object") {
                         let hasChanges = false;
 
-                        // Sync Store Open / Closed Status
-                        if (data.store_status) {
+                        // Sync Store Open / Closed Status (skip static catalog_overrides.json when cloud DB is active)
+                        const isStaticFallback = ep.includes('catalog_overrides.json');
+                        const cloudActive = Boolean(window._cloudDatabaseLoaded || window._supabaseLoaded || window._neonDatabaseLoaded);
+                        if (data.store_status && !(isStaticFallback && cloudActive)) {
                             const curStatus = localStorage.getItem("chocoloom_store_status");
                             if (curStatus !== data.store_status) {
                                 localStorage.setItem("chocoloom_store_status", data.store_status);
@@ -2541,7 +2597,7 @@ async function loadServerCatalogOverrides() {
                                 hasChanges = true;
                             }
                         }
-                        if (data.coupons && Array.isArray(data.coupons) && data.coupons.length > 0) {
+                        if (data.coupons && Array.isArray(data.coupons) && data.coupons.length > 0 && !(isStaticFallback && cloudActive)) {
                             const curC = localStorage.getItem("chocoloom_custom_coupons");
                             const nextC = JSON.stringify(data.coupons);
                             if (curC !== nextC) {
@@ -4134,7 +4190,7 @@ function initApp() {
         window.IS_PRODUCT_PAGE = true;
         // Synchronously hydrate from sessionStorage Supabase cache if available for instant PDP render
         try {
-            const rawCached = sessionStorage.getItem('chocoloom_products_cache_v2');
+            const rawCached = sessionStorage.getItem('chocoloom_products_cache_v3') || sessionStorage.getItem('chocoloom_products_cache_v2');
             if (rawCached) {
                 const parsed = JSON.parse(rawCached);
                 if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0 && typeof syncSupabaseProducts === 'function') {
@@ -9345,53 +9401,102 @@ window.isCouponValid = function (c) {
     return true;
 };
 
+window.applyLiveProductMeta = function (meta) {
+    if (!meta || typeof meta !== 'object') return;
+    try { localStorage.setItem('chocoloom_product_meta', JSON.stringify(meta)); } catch (e) { }
+    try {
+        const menu = SWIGGY_DATA?.restaurants?.[0]?.menu;
+        if (Array.isArray(menu)) {
+            menu.forEach(item => {
+                const entry = meta[item.sql_id] || meta[item.id] || (item.name ? meta[item.name.toLowerCase().trim()] : null);
+                if (entry) {
+                    if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) {
+                        item.enabled_weights = entry.enabled_weights;
+                    }
+                    if (entry.isDirectAdd !== undefined) {
+                        item.isDirectAdd = Boolean(entry.isDirectAdd);
+                    }
+                }
+            });
+        }
+        if (typeof window.invalidateProductsCache === 'function') window.invalidateProductsCache();
+        if (typeof renderProductsGrid === 'function') renderProductsGrid();
+    } catch (e) { }
+};
+
 let _lastCloudCouponsSyncMs = 0;
 window.syncLiveCouponsFromCloud = async function (force = true) {
     const now = Date.now();
     if (!force && (now - _lastCloudCouponsSyncMs < 25000)) return false;
 
-    // 1. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
+    const applyStoreSettingsRows = (rows) => {
+        if (!Array.isArray(rows)) return false;
+        let appliedCoupons = false;
+        for (const row of rows) {
+            if (!row || !row.key || !row.value) continue;
+            try {
+                if (row.key === 'store_status') {
+                    const cur = localStorage.getItem('chocoloom_store_status');
+                    if (cur !== row.value) {
+                        localStorage.setItem('chocoloom_store_status', row.value);
+                        if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
+                    }
+                } else if (row.key === 'coupons_json') {
+                    const parsed = JSON.parse(row.value);
+                    if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
+                        _lastCloudCouponsSyncMs = Date.now();
+                        window.applyLiveCouponsUpdate(parsed);
+                        appliedCoupons = true;
+                    }
+                } else if (row.key === 'category_visibility_json') {
+                    const parsed = JSON.parse(row.value);
+                    if (parsed && typeof window.applyLiveCategoryVisibility === 'function') {
+                        window.applyLiveCategoryVisibility(parsed);
+                    }
+                } else if (row.key === 'delivery_settings_json') {
+                    const parsed = JSON.parse(row.value);
+                    if (parsed && typeof window.applyLiveDeliverySettings === 'function') {
+                        window.applyLiveDeliverySettings(parsed);
+                    }
+                } else if (row.key === 'product_meta_json') {
+                    const parsed = JSON.parse(row.value);
+                    if (parsed && typeof window.applyLiveProductMeta === 'function') {
+                        window.applyLiveProductMeta(parsed);
+                    }
+                }
+            } catch (e) { }
+        }
+        return appliedCoupons;
+    };
+
+    // 1. Primary Cloud Source: Neon Postgres store_settings
+    let neonApplied = false;
     try {
         const sql = typeof getNeonClient === 'function' ? getNeonClient() : null;
         if (sql) {
-            const rows = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json');`;
-            if (Array.isArray(rows)) {
-                for (const row of rows) {
-                    if (row.key === 'store_status' && row.value) {
-                        const cur = localStorage.getItem('chocoloom_store_status');
-                        if (cur !== row.value) {
-                            localStorage.setItem('chocoloom_store_status', row.value);
-                            if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
-                        }
-                    } else if (row.key === 'coupons_json' && row.value) {
-                        const parsed = JSON.parse(row.value);
-                        if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
-                            _lastCloudCouponsSyncMs = Date.now();
-                            window.applyLiveCouponsUpdate(parsed);
-                            return true;
-                        }
-                    }
-                }
+            const rows = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json');`;
+            if (Array.isArray(rows) && rows.length > 0) {
+                neonApplied = applyStoreSettingsRows(rows);
+                if (neonApplied) return true;
             }
         }
     } catch (e) { }
 
-    // 2. Fallback: Supabase store_settings if Neon was unreachable
+    // 2. Fallback: Supabase store_settings if Neon was unreachable or missing keys
     try {
         const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
         if (client) {
-            const { data, error } = await client.from('store_settings').select('value').eq('key', 'coupons_json').limit(1);
-            if (!error && Array.isArray(data) && data.length > 0 && data[0].value) {
-                const parsed = JSON.parse(data[0].value);
-                if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
-                    _lastCloudCouponsSyncMs = Date.now();
-                    window.applyLiveCouponsUpdate(parsed);
-                    return true;
-                }
+            const { data, error } = await client
+                .from('store_settings')
+                .select('key, value')
+                .in('key', ['store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json']);
+            if (!error && Array.isArray(data) && data.length > 0) {
+                const supaApplied = applyStoreSettingsRows(data);
+                if (supaApplied) return true;
             }
         }
     } catch (e) { }
-    return false;
+    return neonApplied;
 };
 
 window.loadDynamicCoupons = function () {
@@ -13130,7 +13235,10 @@ function applyLiveAdminUpdates(data) {
         }
 
         // Invalidate product cache so getAllProducts computes fresh state
-        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+        try {
+            sessionStorage.removeItem('chocoloom_products_cache_v2');
+            sessionStorage.removeItem('chocoloom_products_cache_v3');
+        } catch (e) { }
         if (typeof window.invalidateProductsCache === "function") {
             window.invalidateProductsCache();
         }
@@ -13173,6 +13281,28 @@ window.addEventListener("storage", function (e) {
             customProducts: JSON.parse(localStorage.getItem("chocoloom_custom_products") || "[]"),
             deletedProducts: JSON.parse(localStorage.getItem("chocoloom_deleted_products") || "[]")
         });
+    } else if (e.key === "chocoloom_store_status") {
+        if (typeof updateStoreOperatingStatusUI === "function") updateStoreOperatingStatusUI();
+    } else if (e.key === "chocoloom_custom_coupons" && e.newValue) {
+        try {
+            const parsed = JSON.parse(e.newValue);
+            if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === "function") window.applyLiveCouponsUpdate(parsed);
+        } catch (err) { }
+    } else if (e.key === "chocoloom_category_visibility" && e.newValue) {
+        try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && typeof window.applyLiveCategoryVisibility === "function") window.applyLiveCategoryVisibility(parsed);
+        } catch (err) { }
+    } else if (e.key === "chocoloom_delivery_settings" && e.newValue) {
+        try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && typeof window.applyLiveDeliverySettings === "function") window.applyLiveDeliverySettings(parsed);
+        } catch (err) { }
+    } else if (e.key === "chocoloom_product_meta" && e.newValue) {
+        try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && typeof window.applyLiveProductMeta === "function") window.applyLiveProductMeta(parsed);
+        } catch (err) { }
     }
 });
 
@@ -13210,6 +13340,24 @@ if (typeof window !== "undefined" && "BroadcastChannel" in window) {
                         showToast(`Item removed from menu`);
                     }
                 }
+            }
+
+            if (data.type === "STORE_STATUS_UPDATE") {
+                const statusVal = data.store_status || data.status || (data.storeOpen === false ? 'closed' : 'open');
+                try { localStorage.setItem('chocoloom_store_status', statusVal); } catch (e) { }
+                if (typeof updateStoreOperatingStatusUI === "function") updateStoreOperatingStatusUI();
+            }
+            if (data.type === "COUPONS_UPDATED" && Array.isArray(data.coupons)) {
+                if (typeof window.applyLiveCouponsUpdate === "function") window.applyLiveCouponsUpdate(data.coupons);
+            }
+            if (data.type === "CATEGORY_VISIBILITY_UPDATED" && data.config) {
+                if (typeof window.applyLiveCategoryVisibility === "function") window.applyLiveCategoryVisibility(data.config);
+            }
+            if (data.type === "DELIVERY_SETTINGS_UPDATED" && data.settings) {
+                if (typeof window.applyLiveDeliverySettings === "function") window.applyLiveDeliverySettings(data.settings);
+            }
+            if (data.type === "PRODUCT_META_UPDATED" && data.meta) {
+                if (typeof window.applyLiveProductMeta === "function") window.applyLiveProductMeta(data.meta);
             }
 
             if (data.type === "STATUS_UPDATE") {
