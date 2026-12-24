@@ -846,10 +846,10 @@
         </div>
     </div>
 
-    <!-- Floating Spin Dhamaka & Hot Deals Button (Alternates every 5s) -->
-    <button type="button" class="floating-spin-dhamaka-btn" id="floatingSpinDhamakaBtn" data-mode="spin"
-        onclick="typeof handleFloatingPromoClick==='function' ? handleFloatingPromoClick() : (typeof openSpinWheelModal==='function' && openSpinWheelModal())"
-        aria-label="Spin Dhamaka & Hot Deals" title="Spin Dhamaka & Hot Deals">
+    <!-- Floating New Year Dhamaka Deals Button -->
+    <button type="button" class="floating-spin-dhamaka-btn" id="floatingSpinDhamakaBtn" data-mode="deals"
+        onclick="window.location.href='new-year-deals.html'"
+        aria-label="New Year Dhamaka Deals" title="New Year Dhamaka Deals">
         <span class="spin-dhamaka-pointer" aria-hidden="true"></span>
         <span class="spin-dhamaka-wheel-wrap" aria-hidden="true">
             <img src="assets/spin_dhamaka_wheel.webp" alt="" class="spin-dhamaka-wheel-img">
@@ -857,7 +857,7 @@
         <span class="hot-deals-icon-wrap" aria-hidden="true">
             <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="" class="hot-deals-icon-img">
         </span>
-        <span class="spin-dhamaka-badge" id="floatingPromoBadge">SPIN</span>
+        <span class="spin-dhamaka-badge" id="floatingPromoBadge">NEW YEAR</span>
     </button>
 
     <!-- Restaurant Menu Modal / Overlay -->

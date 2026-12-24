@@ -21531,26 +21531,16 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
 };
 
 
-// ==================== FLOATING SPIN <-> HOT DEALS (5s ALTERNATING) ====================
+// ==================== FLOATING HOT DEALS (NEW YEAR DHAMAKA ONLY) ====================
 (function initFloatingPromoToggle() {
-    if (window.__floatingPromoInterval) return;
-    const toggle = () => {
-        const btn = document.getElementById('floatingSpinDhamakaBtn');
-        const badge = document.getElementById('floatingPromoBadge');
-        if (!btn) return;
-        const nextMode = btn.getAttribute('data-mode') === 'deals' ? 'spin' : 'deals';
-        btn.setAttribute('data-mode', nextMode);
-        if (badge) {
-            badge.textContent = nextMode === 'deals' ? 'NEW YEAR' : 'SPIN';
-        }
-    };
-    window.__floatingPromoInterval = setInterval(toggle, 5000);
+    const btn = document.getElementById('floatingSpinDhamakaBtn');
+    const badge = document.getElementById('floatingPromoBadge');
+    if (btn) btn.setAttribute('data-mode', 'deals');
+    if (badge) badge.textContent = 'NEW YEAR';
 })();
 
 window.handleFloatingPromoClick = function () {
-    const btn = document.getElementById('floatingSpinDhamakaBtn');
-    const mode = btn ? btn.getAttribute('data-mode') : 'spin';
-    window.location.href = mode === 'deals' ? 'new-year-deals.html' : 'spin-dhamaka.html';
+    window.location.href = 'new-year-deals.html';
 };
 
 window.openHotDealsModal = function () {
