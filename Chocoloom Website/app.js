@@ -6386,25 +6386,27 @@ window.invalidateProductsCache = function () {
 
 function getAllProducts() {
     if (_cachedProductsList) {
-        // Always ensure live out-of-stock flags and detail overrides are strictly respected
-        try {
-            const liveOverrides = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
-            _cachedProductsList.forEach(item => {
-                const key = item.sql_id || item.id;
-                const normName = item.name ? item.name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-                const over = liveOverrides[key] || liveOverrides[item.id] || (normName ? liveOverrides[normName] : null) || (item.name ? liveOverrides[item.name.toLowerCase().trim()] : null);
-                if (over) {
-                    if (over.is_available !== undefined) {
-                        item.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
+        if (!window._cloudDatabaseLoaded && !window._supabaseLoaded) {
+            // Always ensure live out-of-stock flags and detail overrides are strictly respected before cloud DB loads
+            try {
+                const liveOverrides = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
+                _cachedProductsList.forEach(item => {
+                    const key = item.sql_id || item.id;
+                    const normName = item.name ? item.name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+                    const over = liveOverrides[key] || liveOverrides[item.id] || (normName ? liveOverrides[normName] : null) || (item.name ? liveOverrides[item.name.toLowerCase().trim()] : null);
+                    if (over) {
+                        if (over.is_available !== undefined) {
+                            item.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
+                        }
+                        if (over.name) item.name = over.name;
+                        if (over.price !== undefined) item.price = Number(over.price);
+                        if (over.category) item.category = over.category;
+                        if (over.image) item.image = window.getThemeAssetUrl(over.image);
+                        if (over.image_url) { item.image = window.getThemeAssetUrl(over.image_url); item.image_url = item.image; }
                     }
-                    if (over.name) item.name = over.name;
-                    if (over.price !== undefined) item.price = Number(over.price);
-                    if (over.category) item.category = over.category;
-                    if (over.image) item.image = window.getThemeAssetUrl(over.image);
-                    if (over.image_url) { item.image = window.getThemeAssetUrl(over.image_url); item.image_url = item.image; }
-                }
-            });
-        } catch (e) { }
+                });
+            } catch (e) { }
+        }
         return _cachedProductsList;
     }
 

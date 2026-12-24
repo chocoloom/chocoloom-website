@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.8.48';
+const CACHE_NAME = 'chocoloom-cache-v1.8.49';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
@@ -82,10 +82,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // HTML Navigation requests: Network first, fall back to cached HTML
+    // HTML Navigation requests: Network first (bypass HTTP cache), fall back to cached HTML
     if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
         event.respondWith(
-            fetch(request)
+            fetch(request, { cache: 'no-store' })
                 .then((response) => {
                     if (response.status === 200) {
                         const copy = response.clone();
@@ -102,10 +102,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Core Stylesheets & Scripts: Network first so UI/logic updates show immediately, cache fallback offline
+    // Core Stylesheets & Scripts: Network first (bypass HTTP cache) so UI/logic updates show immediately, cache fallback offline
     if (url.pathname.endsWith('.css') || url.pathname.endsWith('.js')) {
         event.respondWith(
-            fetch(request)
+            fetch(request, { cache: 'no-store' })
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.status === 200 && request.url.startsWith(self.location.origin)) {
                         const copy = networkResponse.clone();
