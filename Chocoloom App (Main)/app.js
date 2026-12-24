@@ -21334,24 +21334,21 @@ function updateWishlistIcons(prodId) {
         }
         try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 3500);
+            const timer = setTimeout(() => controller.abort(), 6000);
             const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname) || window.location.protocol === 'file:' || window.location.protocol === 'capacitor:';
             const probeUrl = isLocal
                 ? `https://chocoloom.com/manifest.json?ping=${Date.now()}`
                 : `./manifest.json?ping=${Date.now()}`;
-            const res = await fetch(probeUrl, {
+            await fetch(probeUrl, {
                 mode: isLocal ? 'no-cors' : 'same-origin',
                 cache: 'no-store',
                 signal: controller.signal
             });
             clearTimeout(timer);
-            if (!isLocal && res && (res.status === 403 || res.status === 429 || res.status >= 500)) {
-                window.logChocoloomNetworkDiagnostic('connectivity_probe', res.status, probeUrl);
-                return false;
-            }
+            // Any HTTP response means network connectivity is present
             return true;
         } catch (e) {
-            return false;
+            return typeof navigator !== 'undefined' ? navigator.onLine !== false : false;
         }
     }
 
@@ -21374,24 +21371,15 @@ function updateWishlistIcons(prodId) {
         el.classList.add('is-visible');
         if (!probeInterval) {
             probeInterval = setInterval(async () => {
-                if (await probeInternetConnection()) {
+                if (typeof navigator !== 'undefined' && navigator.onLine !== false && await probeInternetConnection()) {
                     triggerAutoReload();
                 }
-            }, 8000);
+            }, 5000);
         }
     }
 
     async function syncOfflineState(forceOnline) {
-        if (forceOnline === false) {
-            showOfflineScreen();
-            return;
-        }
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            showOfflineScreen();
-            return;
-        }
-        const reachable = await probeInternetConnection();
-        if (!reachable) {
+        if (forceOnline === false || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
             showOfflineScreen();
             return;
         }
