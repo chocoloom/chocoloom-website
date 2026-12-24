@@ -7523,6 +7523,7 @@ window.openCustomizationModal = function (dishId, restaurantId) {
 
 window.closeCustomizationModal = function () {
     const modal = document.getElementById('cakeCustomizationModalBackdrop');
+    const wasModalOpen = Boolean(modal && modal.classList.contains('open'));
     if (modal) modal.classList.remove('open');
     const modalFooter = document.querySelector('.customization-modal-footer');
     if (modalFooter) modalFooter.style.display = 'flex';
@@ -7530,7 +7531,10 @@ window.closeCustomizationModal = function () {
         try { window._cakeStudioRoot.unmount(); } catch (e) { }
         window._cakeStudioRoot = null;
     }
-    currentCustomization = null;
+    const isProductPage = typeof document !== 'undefined' && document.body && document.body.classList.contains('product-detail-page');
+    if (wasModalOpen || !isProductPage) {
+        currentCustomization = null;
+    }
 };
 
 function renderCustomizationModalContent() {
@@ -20099,7 +20103,7 @@ if (typeof window !== 'undefined') {
 
 
 // ==================== DEDICATED PRODUCT DETAILS PAGE (PDP) CONTROLLER ====================
-window.initProductDetailPage = function () {
+function initProductDetailPage() {
     const params = new URLSearchParams(window.location.search);
     const prodId = params.get('id') || params.get('productId') || params.get('dishId');
     const restId = params.get('restId') || 'rest_chocoloom_flagship';
@@ -20206,7 +20210,8 @@ window.initProductDetailPage = function () {
     renderProductDetailPage(dish, restaurant);
 };
 
-window.renderProductDetailPage = function (dish, restaurant) {
+window.renderProductDetailPage = renderProductDetailPage;
+function renderProductDetailPage(dish, restaurant) {
     const container = document.getElementById('productPageContainer');
     if (!container || !dish) return;
 
@@ -20329,7 +20334,8 @@ window.renderProductDetailPage = function (dish, restaurant) {
     updateWishlistIcons(dish.id);
 };
 
-window.renderProductDetailPageContent = function () {
+window.renderProductDetailPageContent = renderProductDetailPageContent;
+function renderProductDetailPageContent() {
     if (!currentCustomization || !currentCustomization.dish) return;
     const infoCol = document.getElementById('pdpInfoColContent');
     if (!infoCol) return;
@@ -20691,11 +20697,15 @@ window.confirmProductPageAddToCart = function () {
     }
 
     confirmAddCustomizedItem();
+    if (typeof renderProductDetailPageContent === 'function') {
+        renderProductDetailPageContent();
+    }
     const pdpBadge = document.getElementById('pdpCartBadge');
     if (pdpBadge && typeof getCartItemCount === 'function') {
         pdpBadge.textContent = getCartItemCount();
     }
 };
+window.initProductDetailPage = initProductDetailPage;
 
 window.productPageGoBack = function () {
     const params = new URLSearchParams(window.location.search);
