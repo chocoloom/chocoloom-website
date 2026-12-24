@@ -8302,6 +8302,7 @@ function updateCartUI() {
     const secureCharges = 15;
 
     let couponDiscount = 0;
+    let activeCouponObj = null;
     if (AppState.activeCoupon) {
         const activeClean = String(AppState.activeCoupon).trim().toUpperCase();
         let unlockedCoupons = [];
@@ -8312,8 +8313,13 @@ function updateCartUI() {
             (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeClean) ||
             (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === activeClean) : null);
         if (dynMatch) {
-            if (dynMatch.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
+            activeCouponObj = dynMatch;
+            if (dynMatch.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(activeClean)) {
                 AppState.activeCoupon = null;
+                activeCouponObj = null;
+            } else if (dynMatch.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
+                AppState.activeCoupon = null;
+                activeCouponObj = null;
             } else if (itemTotal >= (dynMatch.minOrder || 0)) {
                 if (typeof dynMatch.calcDiscount === 'function') {
                     couponDiscount = dynMatch.calcDiscount(itemTotal);
@@ -8557,7 +8563,9 @@ function updateCartUI() {
                         <div style="min-width: 0;">
                             <div style="font-size: 12.2px; font-weight: 800; color: #1f1f1c;">${escapeOrderHtml(AppState.activeCoupon)} applied</div>
                             <div style="font-size: 11px; color: #059669; font-weight: 700;">
-                                ${couponDiscount > 0 ? `Saving ₹${couponDiscount} on this order` : 'Active on your bag'}
+                                ${activeCouponObj && activeCouponObj.customPerk
+                                    ? `${escapeOrderHtml(activeCouponObj.customPerk)}${couponDiscount > 0 ? ` • Saving ₹${couponDiscount}` : ''}`
+                                    : (couponDiscount > 0 ? `Saving ₹${couponDiscount} on this order` : 'Active on your bag')}
                             </div>
                         </div>
                     </div>
@@ -8726,7 +8734,12 @@ function updateCartUI() {
             }</span>
                     <span>-₹${couponDiscount}</span>
                 </div>
-            ` : ''}
+            ` : (activeCouponObj && activeCouponObj.customPerk ? `
+                <div class="bill-row discount-row">
+                    <span>Promo Perk (${escapeOrderHtml(AppState.activeCoupon)})</span>
+                    <span>${escapeOrderHtml(activeCouponObj.customPerk)}</span>
+                </div>
+            ` : '')}
             <div class="bill-row">
                 <span>Delivery Fee • ${escapeOrderHtml(currentRest?.distance || '1.2 km')}</span>
                 <span>₹${deliveryFee}</span>
@@ -8931,8 +8944,38 @@ window.AVAILABLE_COUPONS = [
 
 window.BASE_AVAILABLE_COUPONS = JSON.parse(JSON.stringify(window.AVAILABLE_COUPONS));
 
+window.getUsedOneTimeCoupons = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_used_one_time_coupons');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(x => String(x).toUpperCase()) : [];
+    } catch (e) {
+        return [];
+    }
+};
+
+window.hasUsedOneTimeCoupon = function (code) {
+    if (!code) return false;
+    const clean = String(code).trim().toUpperCase();
+    return window.getUsedOneTimeCoupons().includes(clean);
+};
+
+window.markOneTimeCouponUsed = function (code) {
+    if (!code) return;
+    const clean = String(code).trim().toUpperCase();
+    try {
+        const used = window.getUsedOneTimeCoupons();
+        if (!used.includes(clean)) {
+            used.push(clean);
+            localStorage.setItem('chocoloom_used_one_time_coupons', JSON.stringify(used));
+        }
+        if (typeof window.loadDynamicCoupons === 'function') window.loadDynamicCoupons();
+    } catch (e) { }
+};
+
 window.isCouponValid = function (c) {
     if (!c || c.isActive === false) return false;
+    if (c.oneTimeUse && window.hasUsedOneTimeCoupon(c.code)) return false;
     if (c.validTill) {
         const rawTill = String(c.validTill).trim();
         const expiryMs = /^\d{4}-\d{2}-\d{2}$/.test(rawTill)
@@ -9027,6 +9070,8 @@ window.loadDynamicCoupons = function () {
                         isStudent: Boolean(c.isStudent),
                         isActive: c.isActive !== false,
                         isHidden: Boolean(c.isHidden),
+                        oneTimeUse: Boolean(c.oneTimeUse),
+                        customPerk: c.customPerk || '',
                         validTill: c.validTill || '',
                         usageLimit: Number(c.usageLimit) || 0,
                         usedCount: Number(c.usedCount) || 0,
@@ -9265,6 +9310,12 @@ window.applySpecificCoupon = function (code) {
         (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === clean) : null);
 
     if (dynCoupon) {
+        if (dynCoupon.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(clean)) {
+            if (typeof showToast === 'function') {
+                showToast(`Promo code ${clean} is one-time use and has already been redeemed.`, 'fa-solid fa-lock', '#ef4444');
+            }
+            return false;
+        }
         if (typeof window.isCouponValid === 'function' && !window.isCouponValid(dynCoupon)) {
             if (typeof showToast === 'function') {
                 showToast(`Coupon ${clean} is expired or inactive.`, 'fa-solid fa-calendar-xmark', '#ef4444');
@@ -12273,6 +12324,11 @@ function showOrderSuccessModal(createdOrder = null) {
         localStorage.setItem('chocoloom_orders_history', JSON.stringify(orderHistory.slice(0, 40)));
         if (typeof updateAuthUI === 'function') updateAuthUI();
     } catch (e) { }
+
+    // Mark applied one-time promo code as redeemed
+    if (AppState.activeCoupon && typeof window.markOneTimeCouponUsed === 'function') {
+        window.markOneTimeCouponUsed(AppState.activeCoupon);
+    }
 
     // Clear cart completely
     AppState.cart = [];

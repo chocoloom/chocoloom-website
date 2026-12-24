@@ -8001,6 +8001,8 @@ window.renderCouponsGrid = function () {
         coupons = coupons.filter(c => c.discountType === 'freeship');
     } else if (filter === 'STUDENT') {
         coupons = coupons.filter(c => c.isStudent);
+    } else if (filter === 'ONE_TIME') {
+        coupons = coupons.filter(c => c.oneTimeUse || c.isHidden);
     } else if (filter === 'INACTIVE') {
         coupons = coupons.filter(c => c.isActive === false);
     }
@@ -8043,6 +8045,10 @@ window.renderCouponsGrid = function () {
             discountTypeClass = 'is-percent';
         } else if (c.discountType === 'freeship') {
             discountDisplay = `Free Delivery (Save ₹35)`;
+            discountTypeClass = 'is-freeship';
+        } else if (c.discountType === 'free_item' || c.discountType === 'custom') {
+            const perkText = c.customPerk ? escapeHtml(c.customPerk) : (c.discountType === 'free_item' ? 'Complimentary Treat' : 'Custom Perk');
+            discountDisplay = `${c.discountType === 'free_item' ? '🎁' : '✨'} ${perkText}${Number(c.fixedOff) > 0 ? ` + ₹${c.fixedOff} OFF` : ''}`;
             discountTypeClass = 'is-freeship';
         } else {
             discountDisplay = `Flat ₹${c.fixedOff} OFF`;
@@ -8098,6 +8104,11 @@ window.renderCouponsGrid = function () {
                         ${c.isHidden ? `
                             <span class="coupon-metric-pill" style="color: #475569; background: #f1f5f9; border-color: #cbd5e1;" title="Hidden from customer cart list">
                                 <i class="fa-solid fa-eye-slash"></i> Hidden in Cart
+                            </span>
+                        ` : ''}
+                        ${c.oneTimeUse ? `
+                            <span class="coupon-metric-pill" style="color: #6d28d9; background: #f3e8ff; border-color: #ddd6fe;" title="One-time use per customer">
+                                <i class="fa-solid fa-lock"></i> 1× One-Time
                             </span>
                         ` : ''}
                         ${c.validTill ? `
@@ -8201,11 +8212,52 @@ window.openAddCouponModal = function () {
     document.getElementById('couponInputIsActive').checked = true;
     const hideAddEl = document.getElementById('couponInputIsHidden');
     if (hideAddEl) hideAddEl.checked = false;
+    const oneTimeAddEl = document.getElementById('couponInputOneTime');
+    if (oneTimeAddEl) oneTimeAddEl.checked = false;
+    const customPerkAddEl = document.getElementById('couponInputCustomPerk');
+    if (customPerkAddEl) customPerkAddEl.value = '';
+    const customAmtAddEl = document.getElementById('couponInputCustomAmount');
+    if (customAmtAddEl) customAmtAddEl.value = '0';
 
     handleCouponTypeChange();
     updateCouponModalPreview();
 
     modal.classList.add('open');
+};
+
+window.generateRandomPromoCode = function () {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let suffix = '';
+    for (let i = 0; i < 5; i++) {
+        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const code = 'VIP' + suffix;
+    const codeEl = document.getElementById('couponInputCode');
+    if (codeEl) {
+        codeEl.value = code;
+        updateCouponModalPreview();
+    }
+    return code;
+};
+
+window.openAddOneTimePromoModal = function () {
+    window.openAddCouponModal();
+    const headerEl = document.getElementById('couponModalHeaderTitle');
+    if (headerEl) {
+        headerEl.innerHTML = '<i class="fa-solid fa-user-secret" style="color: #7c3aed;"></i> Create Hidden One-Time Promo Code';
+    }
+    const hideEl = document.getElementById('couponInputIsHidden');
+    if (hideEl) hideEl.checked = true;
+    const oneTimeEl = document.getElementById('couponInputOneTime');
+    if (oneTimeEl) oneTimeEl.checked = true;
+    const tagEl = document.getElementById('couponInputTag');
+    if (tagEl) tagEl.value = 'VIP 1-TIME 🔒';
+    const presetEl = document.getElementById('couponInputTagPreset');
+    if (presetEl) {
+        presetEl.value = 'purple';
+        applyCouponTagPreset('purple');
+    }
+    window.generateRandomPromoCode();
 };
 
 window.openEditCouponModal = function (couponId) {
@@ -8233,6 +8285,12 @@ window.openEditCouponModal = function (couponId) {
     document.getElementById('couponInputIsActive').checked = coupon.isActive !== false;
     const hideEditEl = document.getElementById('couponInputIsHidden');
     if (hideEditEl) hideEditEl.checked = Boolean(coupon.isHidden);
+    const oneTimeEditEl = document.getElementById('couponInputOneTime');
+    if (oneTimeEditEl) oneTimeEditEl.checked = Boolean(coupon.oneTimeUse);
+    const customPerkEditEl = document.getElementById('couponInputCustomPerk');
+    if (customPerkEditEl) customPerkEditEl.value = coupon.customPerk || '';
+    const customAmtEditEl = document.getElementById('couponInputCustomAmount');
+    if (customAmtEditEl) customAmtEditEl.value = coupon.fixedOff || 0;
 
     handleCouponTypeChange();
     updateCouponModalPreview();
@@ -8245,19 +8303,23 @@ window.handleCouponTypeChange = function () {
     const groupPercent = document.getElementById('groupCouponPercent');
     const groupMaxDisc = document.getElementById('groupCouponMaxDiscount');
     const groupFlat = document.getElementById('groupCouponFlat');
+    const groupCustom = document.getElementById('groupCouponCustom');
 
     if (type === 'percent') {
         if (groupPercent) groupPercent.style.display = 'flex';
         if (groupMaxDisc) groupMaxDisc.style.display = 'flex';
         if (groupFlat) groupFlat.style.display = 'none';
-    } else if (type === 'flat') {
+        if (groupCustom) groupCustom.style.display = 'none';
+    } else if (type === 'flat' || type === 'freeship') {
         if (groupPercent) groupPercent.style.display = 'none';
         if (groupMaxDisc) groupMaxDisc.style.display = 'none';
         if (groupFlat) groupFlat.style.display = 'grid';
-    } else if (type === 'freeship') {
+        if (groupCustom) groupCustom.style.display = 'none';
+    } else {
         if (groupPercent) groupPercent.style.display = 'none';
         if (groupMaxDisc) groupMaxDisc.style.display = 'none';
-        if (groupFlat) groupFlat.style.display = 'grid';
+        if (groupFlat) groupFlat.style.display = 'none';
+        if (groupCustom) groupCustom.style.display = 'grid';
     }
 };
 
@@ -8300,6 +8362,10 @@ window.updateCouponModalPreview = function () {
         calcDesc = `Saves ${pct}% up to ₹${cap} on orders ₹${minOrder}+`;
     } else if (type === 'freeship') {
         calcDesc = `Free delivery saves ₹35 on orders ₹${minOrder}+`;
+    } else if (type === 'free_item' || type === 'custom') {
+        const perk = document.getElementById('couponInputCustomPerk')?.value.trim() || (type === 'free_item' ? 'Complimentary Treat' : 'Special Custom Perk');
+        const extraAmt = Number(document.getElementById('couponInputCustomAmount')?.value || 0);
+        calcDesc = `${perk}${extraAmt > 0 ? ` + ₹${extraAmt} OFF` : ''} on orders ₹${minOrder}+`;
     } else {
         const flat = document.getElementById('couponInputFlatOff')?.value || '100';
         calcDesc = `Flat ₹${flat} OFF instant savings on orders ₹${minOrder}+`;
@@ -8360,6 +8426,9 @@ window.saveCoupon = async function (e) {
     const isStudent = document.getElementById('couponInputIsStudent').checked;
     const isActive = document.getElementById('couponInputIsActive').checked;
     const isHidden = document.getElementById('couponInputIsHidden') ? document.getElementById('couponInputIsHidden').checked : false;
+    const oneTimeUse = document.getElementById('couponInputOneTime') ? document.getElementById('couponInputOneTime').checked : false;
+    const customPerk = document.getElementById('couponInputCustomPerk') ? document.getElementById('couponInputCustomPerk').value.trim() : '';
+    const customAmount = document.getElementById('couponInputCustomAmount') ? (Number(document.getElementById('couponInputCustomAmount').value) || 0) : 0;
 
     if (!code) {
         showToast('Please enter a coupon code', 'fa-solid fa-triangle-exclamation', '#ef4444');
@@ -8370,22 +8439,27 @@ window.saveCoupon = async function (e) {
         return;
     }
 
+    const isCustomType = (type === 'free_item' || type === 'custom');
+    const resolvedFixedOff = type === 'flat' ? flatOff : (type === 'freeship' ? 35 : (isCustomType ? customAmount : 0));
+
     const couponObj = {
         id: idInput || ('c_' + code.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-4)),
         code: code,
         title: title,
         discountType: type,
         discountPercent: type === 'percent' ? percent : 0,
-        maxDiscount: type === 'percent' ? maxDiscount : (type === 'freeship' ? 35 : flatOff),
-        fixedOff: type === 'flat' ? flatOff : (type === 'freeship' ? 35 : 0),
+        maxDiscount: type === 'percent' ? maxDiscount : (type === 'freeship' ? 35 : resolvedFixedOff),
+        fixedOff: resolvedFixedOff,
+        customPerk: isCustomType ? customPerk : '',
         minOrder: minOrder,
         description: desc,
         tag: tag,
         tagColor: tagColor,
         tagBg: tagBg,
-        icon: isStudent ? 'fa-solid fa-graduation-cap' : (type === 'freeship' ? 'fa-solid fa-truck-fast' : 'fa-solid fa-tag'),
+        icon: isStudent ? 'fa-solid fa-graduation-cap' : (type === 'freeship' ? 'fa-solid fa-truck-fast' : (type === 'free_item' ? 'fa-solid fa-gift' : 'fa-solid fa-tag')),
         isActive: isActive,
         isHidden: isHidden,
+        oneTimeUse: oneTimeUse,
         isStudent: isStudent,
         validTill: expiry,
         updatedAt: new Date().toISOString()
