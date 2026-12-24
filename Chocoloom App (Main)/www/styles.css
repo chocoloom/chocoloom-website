@@ -3026,11 +3026,11 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg path {
 
 @media (min-width: 769px) {
     .hero-ad-arrow.prev {
-        left: max(24px, calc(50% - 460px));
+        left: 24px;
     }
 
     .hero-ad-arrow.next {
-        right: max(24px, calc(50% - 460px));
+        right: 24px;
     }
 }
 
@@ -27182,4 +27182,109 @@ a, button, input, select, textarea, [onclick], [role="button"],
 .cart-auth-prompt, .dock-tab-btn, .filter-pill {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* ==================== DESKTOP SITE UI POLISH (>= 769px) ==================== */
+@media (min-width: 769px) {
+    .navbar {
+        background: linear-gradient(180deg, rgba(18, 13, 10, 0.84) 0%, rgba(18, 13, 10, 0.48) 72%, rgba(18, 13, 10, 0) 100%) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    .navbar.scrolled {
+        background: rgba(255, 255, 255, 0.96) !important;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .navbar .nav-inner {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 0 28px !important;
+        gap: 16px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .navbar .nav-left {
+        gap: 16px !important;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .navbar .brand-dock-group {
+        min-width: 0;
+        max-width: 310px;
+    }
+
+    .navbar .nav-right {
+        gap: 14px !important;
+        flex-shrink: 0 !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .navbar .nav-item,
+    .navbar .nav-item-uni,
+    .navbar .nav-item-auth {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+    }
+
+    .navbar .nav-item-uni .nav-text,
+    .navbar .nav-item .nav-text,
+    .navbar .nav-item-auth .nav-text {
+        white-space: nowrap !important;
+    }
+
+    .navbar .nav-uni-badge {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Hero Arrows & Text Safe Clearance */
+    .hero-ad-arrow.prev {
+        left: 24px !important;
+    }
+
+    .hero-ad-arrow.next {
+        right: 24px !important;
+    }
+
+    .hero-ad-slide {
+        padding-left: 84px !important;
+        padding-right: 84px !important;
+    }
+
+    .hero-ad-slide-inner,
+    .hero-ad-content {
+        max-width: 1220px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* "What's on your mind?" Even Distribution on Desktop */
+    main.container {
+        max-width: 1320px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    .mind-category-section .category-scroll-container {
+        justify-content: space-between !important;
+        gap: 16px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+    .header-order-notice-pill {
+        display: none !important;
+    }
 }
