@@ -1485,6 +1485,8 @@ function applyCachedDbPricesToMenu() {
                 if (over.cooling_price_2kg !== undefined) item.cooling_price_2kg = Number(over.cooling_price_2kg);
                 if (over.cooling_price_3kg !== undefined) item.cooling_price_3kg = Number(over.cooling_price_3kg);
                 if (over.is_available !== undefined) item.is_available = Boolean(over.is_available);
+                if (over.isVeg !== undefined) item.isVeg = Boolean(over.isVeg);
+                else if (over.is_veg !== undefined) item.isVeg = Boolean(over.is_veg);
                 if (over.has_weight !== undefined) item.has_weight = (over.has_weight === true || over.has_weight === 'true' || over.has_weight === 1 || over.has_weight === '1');
                 if (Array.isArray(over.enabled_weights)) item.enabled_weights = over.enabled_weights;
                 if (over.has_cooling !== undefined) item.has_cooling = (over.has_cooling === true || over.has_cooling === 'true' || over.has_cooling === 1 || over.has_cooling === '1');
@@ -1739,7 +1741,7 @@ function applyNeonProductsToCatalog(liveProducts, showToastNotification = false)
             catLower.includes('uni');
         const hasWeight = isBento ? false : (r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
         const hasCooling = isBento ? false : (r.has_cooling !== undefined ? (r.has_cooling === true || r.has_cooling === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
-        const hasFlavours = isBento ? true : (r.has_flavours !== undefined ? (r.has_flavours === true || r.has_flavours === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
+        const hasFlavours = r.has_flavours !== undefined ? (r.has_flavours === true || r.has_flavours === 'true') : (isBento ? true : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
         const isDirectAdd = (!hasWeight && !hasCooling && !hasFlavours) || (!isBento && ['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category));
 
         const finalImage = (r.image_url && r.image_url.trim()) ? r.image_url.trim() : ((existing && existing.image) ? existing.image : 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600');
@@ -1763,14 +1765,14 @@ function applyNeonProductsToCatalog(liveProducts, showToastNotification = false)
             cooling_price_2kg: cooling20,
             cooling_price_3kg: cooling30,
             cooling_price_charge: cooling05,
-            has_flavours: r.has_flavours !== undefined ? (r.has_flavours === true || r.has_flavours === 'true') : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(category),
+            has_flavours: hasFlavours,
             flavour: r.flavour || (existing ? existing.flavour : ''),
             default_flavour: r.default_flavour || r.flavour || (existing ? existing.default_flavour : 'Auto-Detect from Cake Name'),
             flavour_prices: (typeof r.flavour_prices === 'object' && r.flavour_prices !== null) ? r.flavour_prices : (existing && existing.flavour_prices ? existing.flavour_prices : {}),
             description: r.description || (existing ? existing.description : ''),
             image: finalImage,
             image_url: finalImage,
-            isVeg: true,
+            isVeg: (r.is_veg !== undefined ? (r.is_veg !== false && r.is_veg !== 'false') : (r.isVeg !== undefined ? Boolean(r.isVeg) : (existing ? existing.isVeg !== false : true))),
             isBestseller: existing ? Boolean(existing.isBestseller) : (idx % 7 === 0),
             rating: existing ? existing.rating : 4.8,
             reviewsCount: existing ? existing.reviewsCount : 120,
@@ -2071,6 +2073,16 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                     anyPriceUpdated = true;
                 }
             }
+            if (liveItem.is_veg !== undefined || liveItem.isVeg !== undefined) {
+                const vVal = liveItem.is_veg !== undefined ? (liveItem.is_veg !== false && liveItem.is_veg !== 'false' && liveItem.is_veg !== 0) : Boolean(liveItem.isVeg);
+                if (match.isVeg !== vVal) {
+                    match.isVeg = vVal;
+                    anyPriceUpdated = true;
+                }
+            }
+            if (over && over.isVeg !== undefined) {
+                match.isVeg = Boolean(over.isVeg);
+            }
             if (match.has_weight === false && match.has_cooling === false && match.has_flavours === false) {
                 match.isDirectAdd = true;
             } else if (match.has_weight || match.has_cooling || match.has_flavours) {
@@ -2110,9 +2122,9 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
             const hasCooling = isBento ? false : (liveItem.has_cooling !== undefined
                 ? (liveItem.has_cooling === true || liveItem.has_cooling === 'true' || liveItem.has_cooling === 1 || liveItem.has_cooling === '1')
                 : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(liveItem.category || ''));
-            const hasFlavours = isBento ? true : (liveItem.has_flavours !== undefined
+            const hasFlavours = liveItem.has_flavours !== undefined
                 ? (liveItem.has_flavours === true || liveItem.has_flavours === 'true' || liveItem.has_flavours === 1 || liveItem.has_flavours === '1')
-                : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(liveItem.category || ''));
+                : (isBento ? true : !['Chocolates', 'Snacks', 'Desserts', 'Combos', 'Extras'].includes(liveItem.category || ''));
             menu.push({
                 id: liveItem.id || `choco_sql_${menu.length + 1}`,
                 sql_id: liveItem.id,
@@ -2135,7 +2147,7 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                 isDirectAdd: (!hasWeight && !hasCooling && !hasFlavours) || (!isBento && Boolean(liveItem.is_direct_add)),
                 category: liveItem.category || 'Specialty Cakes',
                 isUniSpecial: Boolean(liveItem.isUniSpecial || liveItem.is_uni_special || (liveItem.id && String(liveItem.id).startsWith('uni_')) || (liveItem.category && String(liveItem.category).toLowerCase().includes('uni'))),
-                isVeg: true,
+                isVeg: liveItem.is_veg !== undefined ? (liveItem.is_veg !== false && liveItem.is_veg !== 'false' && liveItem.is_veg !== 0) : (liveItem.isVeg !== undefined ? Boolean(liveItem.isVeg) : true),
                 is_available: isAvail,
                 isBestseller: false,
                 rating: 4.8,
@@ -2161,7 +2173,7 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
             const isBento = isBentoCake(lp);
             const hasW = isBento ? false : (lp.has_weight !== undefined ? (lp.has_weight === true || lp.has_weight === 'true' || lp.has_weight === 1 || lp.has_weight === '1') : true);
             const hasC = isBento ? false : (lp.has_cooling !== undefined ? (lp.has_cooling === true || lp.has_cooling === 'true' || lp.has_cooling === 1 || lp.has_cooling === '1') : true);
-            const hasF = isBento ? true : (lp.has_flavours !== undefined ? (lp.has_flavours === true || lp.has_flavours === 'true' || lp.has_flavours === 1 || lp.has_flavours === '1') : true);
+            const hasF = lp.has_flavours !== undefined ? (lp.has_flavours === true || lp.has_flavours === 'true' || lp.has_flavours === 1 || lp.has_flavours === '1') : true;
             const pObj = {
                 price: Number(lp.discount_price && Number(lp.discount_price) > 0 ? lp.discount_price : lp.price || 0),
                 discount_price: Number(lp.discount_price || lp.price || 0),
@@ -6428,7 +6440,7 @@ function getAllProducts() {
                             dCatLower.includes('uni');
                         const itemHasWeight = isBento ? false : (d.has_weight !== undefined ? (d.has_weight === true || d.has_weight === 'true' || d.has_weight === 1 || d.has_weight === '1') : !isNonCake);
                         const itemHasCooling = isBento ? false : (d.has_cooling !== undefined ? (d.has_cooling === true || d.has_cooling === 'true' || d.has_cooling === 1 || d.has_cooling === '1') : !isNonCake);
-                        const itemHasFlavours = isBento ? true : (d.has_flavours !== undefined ? (d.has_flavours === true || d.has_flavours === 'true' || d.has_flavours === 1 || d.has_flavours === '1') : !isNonCake);
+                        const itemHasFlavours = d.has_flavours !== undefined ? (d.has_flavours === true || d.has_flavours === 'true' || d.has_flavours === 1 || d.has_flavours === '1') : (isBento ? true : !isNonCake);
                         list.push({
                             ...d,
                             isUniSpecial: isUniItem,
@@ -6489,7 +6501,11 @@ function getAllProducts() {
             if (over.isUniSpecial !== undefined) item.isUniSpecial = Boolean(over.isUniSpecial);
             if (isBentoCake(item)) {
                 item.has_weight = false;
-                item.has_flavours = true;
+                if (over.has_flavours !== undefined) {
+                    item.has_flavours = (over.has_flavours === true || over.has_flavours === 'true' || over.has_flavours === 1 || over.has_flavours === '1');
+                } else if (item.has_flavours === undefined) {
+                    item.has_flavours = true;
+                }
                 item.isDirectAdd = false;
             } else {
                 if (over.has_weight !== undefined) item.has_weight = (over.has_weight === true || over.has_weight === 'true' || over.has_weight === 1 || over.has_weight === '1');
@@ -7778,7 +7794,7 @@ window.openCustomizationModal = function (dishId, restaurantId) {
     const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
     const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
-    const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
+    const defaultFlavour = (dish.has_flavours !== false) ? detectDefaultFlavour(dish, !initialCooling) : null;
     currentCustomization = {
         dish: dish,
         restaurant: restaurant,
@@ -7850,7 +7866,7 @@ function renderCustomizationModalContent() {
     const currentWeightKey = hasWeight ? (enabledWeights.some(w => w.key === currentCustomization.selectedWeightKey) ? currentCustomization.selectedWeightKey : enabledWeights[0].key) : 'standard';
     const isCooling = hasCooling ? Boolean(currentCustomization.isCooling) : false;
     const isEggless = Boolean(currentCustomization.isEggless);
-    const hasFlavours = isBento || (dish.has_flavours !== false);
+    const hasFlavours = dish.has_flavours !== false;
     const currentFlavour = currentCustomization.selectedFlavour || (hasFlavours ? detectDefaultFlavour(dish, !isCooling) : null);
     currentCustomization.selectedFlavour = currentFlavour;
     currentCustomization.selectedWeightKey = currentWeightKey;
@@ -7882,7 +7898,7 @@ function renderCustomizationModalContent() {
                     <span style="font-size: 11px; font-weight: 700; color: var(--primary); background: rgba(124, 92, 252, 0.1); padding: 1px 6px; border-radius: 4px;">${categoryName}</span>
                     ${hasEggOption ? `<span style="font-size: 10.5px; font-weight: 700; color: ${isEggless ? '#15803d' : '#b45309'}; background: ${isEggless ? '#dcfce7' : '#fef3c7'}; padding: 1px 6px; border-radius: 4px;">
                         ${isEggless ? '🌱 100% Eggless' : '🥚 With Egg'}
-                    </span>` : `<span style="font-size: 10.5px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 4px;">🌱 100% Pure Veg</span>`}
+                    </span>` : (dish.isVeg !== false ? `<span style="font-size: 10.5px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 4px;">🌱 100% Pure Veg</span>` : `<span style="font-size: 10.5px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 1px 6px; border-radius: 4px;">🥚 Classic Recipe</span>`)}
                 </div>
                 <h4 class="customization-product-title" title="${dish.name}">${dish.name}</h4>
                 <div class="customization-product-meta">
@@ -8208,8 +8224,8 @@ window.confirmAddCustomizedItem = function () {
     const weightPrice = hasWeight ? getWeightPrice(dish, weightKey) : Number(dish.price || dish.price_half_kg || 0);
     const coolingPrice = (hasCooling && isCooling) ? getCoolingCharge(dish, weightKey) : 0;
     const egglessPrice = isEggless ? (hasWeight ? getEgglessPrice(weightKey) : 30) : 0;
-    const selectedFlavour = currentCustomization.selectedFlavour || (dish.has_flavours === false && !isBento ? 'Standard' : detectDefaultFlavour(dish));
-    const flavourRate = (dish.has_flavours !== false || isBento) ? getDishFlavourPrice(dish, selectedFlavour, weightKey) : weightPrice;
+    const selectedFlavour = currentCustomization.selectedFlavour || (dish.has_flavours === false ? 'Standard' : detectDefaultFlavour(dish));
+    const flavourRate = (dish.has_flavours !== false) ? getDishFlavourPrice(dish, selectedFlavour, weightKey) : weightPrice;
     const flavourPrice = Math.max(0, flavourRate - weightPrice);
     const finalUnitPrice = flavourRate + coolingPrice + egglessPrice;
 
@@ -9416,11 +9432,30 @@ window.applyLiveProductMeta = function (meta) {
                     if (entry.isDirectAdd !== undefined) {
                         item.isDirectAdd = Boolean(entry.isDirectAdd);
                     }
+                    if (entry.isVeg !== undefined) {
+                        item.isVeg = Boolean(entry.isVeg);
+                    }
+                    if (entry.has_weight !== undefined) {
+                        item.has_weight = Boolean(entry.has_weight);
+                    }
+                    if (entry.has_cooling !== undefined) {
+                        item.has_cooling = Boolean(entry.has_cooling);
+                    }
+                    if (entry.has_flavours !== undefined) {
+                        item.has_flavours = Boolean(entry.has_flavours);
+                    }
                 }
             });
         }
         if (typeof window.invalidateProductsCache === 'function') window.invalidateProductsCache();
         if (typeof renderProductsGrid === 'function') renderProductsGrid();
+        if (typeof currentCustomization !== 'undefined' && currentCustomization && currentCustomization.dish) {
+            const updated = (menu || []).find(p => p.id === currentCustomization.dish.id || (p.sql_id && p.sql_id === currentCustomization.dish.sql_id) || p.name === currentCustomization.dish.name);
+            if (updated) {
+                currentCustomization.dish = updated;
+                if (typeof renderCustomizationModalContent === 'function') renderCustomizationModalContent();
+            }
+        }
     } catch (e) { }
 };
 
@@ -13184,6 +13219,8 @@ function applyLiveAdminUpdates(data) {
                                 if (prod.has_weight !== undefined) item.has_weight = (prod.has_weight === true || prod.has_weight === 'true' || prod.has_weight === 1 || prod.has_weight === '1');
                                 if (prod.has_cooling !== undefined) item.has_cooling = (prod.has_cooling === true || prod.has_cooling === 'true' || prod.has_cooling === 1 || prod.has_cooling === '1');
                                 if (prod.has_flavours !== undefined) item.has_flavours = (prod.has_flavours === true || prod.has_flavours === 'true' || prod.has_flavours === 1 || prod.has_flavours === '1');
+                                if (prod.isVeg !== undefined) item.isVeg = Boolean(prod.isVeg);
+                                else if (prod.is_veg !== undefined) item.isVeg = Boolean(prod.is_veg);
                                 if (item.has_weight === false && item.has_cooling === false && item.has_flavours === false) {
                                     item.isDirectAdd = true;
                                 } else if (prod.isDirectAdd !== undefined) {
@@ -20636,7 +20673,7 @@ function initProductDetailPage() {
     const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const isCoolingCategory = (dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling');
     const initialCooling = (dish.has_cooling !== false && !isBento) ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
-    const defaultFlavour = (dish.has_flavours !== false || isBento) ? detectDefaultFlavour(dish, !initialCooling) : null;
+    const defaultFlavour = (dish.has_flavours !== false) ? detectDefaultFlavour(dish, !initialCooling) : null;
 
     currentCustomization = {
         dish: dish,
@@ -20789,7 +20826,7 @@ function renderProductDetailPageContent() {
     const currentWeightKey = hasWeight ? (enabledWeights.some(w => w.key === currentCustomization.selectedWeightKey) ? currentCustomization.selectedWeightKey : enabledWeights[0].key) : 'standard';
     const isCooling = hasCooling ? Boolean(currentCustomization.isCooling) : false;
     const isEggless = Boolean(currentCustomization.isEggless);
-    const hasFlavours = isBento || (dish.has_flavours !== false);
+    const hasFlavours = dish.has_flavours !== false;
     const currentFlavour = currentCustomization.selectedFlavour || (hasFlavours ? detectDefaultFlavour(dish, !isCooling) : null);
     currentCustomization.selectedFlavour = currentFlavour;
     currentCustomization.selectedWeightKey = currentWeightKey;
@@ -20820,7 +20857,8 @@ function renderProductDetailPageContent() {
     else if (isBento) specsArr.push('Bento Box');
     if (currentFlavour) specsArr.push(currentFlavour);
     if (hasEggOption) specsArr.push(isEggless ? '🌱 Eggless' : '🥚 With Egg');
-    else specsArr.push('🌱 100% Pure Veg');
+    else if (dish.isVeg !== false) specsArr.push('🌱 100% Pure Veg');
+    else specsArr.push('🥚 Classic Recipe');
     if (hasCooling && isCooling) specsArr.push('❄️ Cooling');
     const specsText = specsArr.join(' • ');
 

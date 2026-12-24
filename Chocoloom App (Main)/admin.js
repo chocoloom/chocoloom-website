@@ -5874,6 +5874,7 @@ function broadcastProductUpdate(action, prod) {
                         name: prod?.name,
                         originalName: prod?._originalName || prod?.originalName || "",
                         is_available: prod ? (prod.is_available !== false) : true,
+                        isVeg: prod ? (prod.isVeg !== false) : true,
                         price: prod?.price,
                         has_weight: prod ? (prod.has_weight !== false) : true,
                         has_cooling: prod ? (prod.has_cooling !== false) : true,
@@ -5897,6 +5898,10 @@ async function syncProductMetaToCloud(prod) {
         const entry = {
             enabled_weights: Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null,
             isDirectAdd: Boolean(prod.isDirectAdd),
+            isVeg: prod.isVeg !== false,
+            has_weight: prod.has_weight !== false,
+            has_cooling: prod.has_cooling !== false,
+            has_flavours: Boolean(prod.has_flavours),
             updated_at: Date.now()
         };
         if (prod.id) meta[prod.id] = entry;
