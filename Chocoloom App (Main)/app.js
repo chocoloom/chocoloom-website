@@ -9473,7 +9473,12 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
     try {
         const nextStr = JSON.stringify(couponsArray);
         const curStr = localStorage.getItem('chocoloom_custom_coupons');
-        if (curStr === nextStr) return;
+        if (curStr === nextStr) {
+            if (!window.ALL_COUPONS_MAP && typeof window.loadDynamicCoupons === 'function') {
+                window.loadDynamicCoupons();
+            }
+            return;
+        }
 
         localStorage.setItem('chocoloom_custom_coupons', nextStr);
         if (typeof window.loadDynamicCoupons === 'function') {
@@ -9491,12 +9496,6 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
         }
 
         if (typeof updateCartUI === 'function') updateCartUI();
-    if (typeof window.syncLiveCouponsFromCloud === 'function') {
-        window.syncLiveCouponsFromCloud(false).catch(() => { });
-    }
-    if (typeof window.refreshDeliveryQuote === 'function') {
-        window.refreshDeliveryQuote(false).catch(() => { });
-    }
     } catch (e) { }
 };
 
@@ -9663,15 +9662,19 @@ window.applySpecificCoupon = function (code) {
 window.applyManualCouponInput = async function () {
     const input = document.getElementById('manualCouponInput');
     if (!input) return;
-    const code = input.value.trim().toUpperCase();
+    const code = String(input.value || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toUpperCase();
     if (!code) {
         if (typeof showToast === 'function') showToast('Please enter a coupon code', 'fa-solid fa-keyboard', '#f59e0b');
         return;
     }
+    const applyBtn = document.querySelector('.cart-promo-apply-btn');
+    const prevText = applyBtn ? applyBtn.textContent : 'Apply';
     const knownLocally = (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.has === 'function' && window.ALL_COUPONS_MAP.has(code)) ||
         (window.AVAILABLE_COUPONS || []).some(c => c && c.code && c.code.toUpperCase() === code);
     if (!knownLocally && typeof window.syncLiveCouponsFromCloud === 'function') {
+        if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '...'; }
         try { await window.syncLiveCouponsFromCloud(true); } catch (e) { }
+        if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = prevText; }
     }
     window.applySpecificCoupon(code);
 };
