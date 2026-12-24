@@ -317,7 +317,7 @@ const AppState = {
     selectedLocation: initialSelectedLoc,
     selectedCollege: savedCollege,
     cart: initialCart,
-    activeCoupon: null,
+    activeCoupon: (() => { try { return localStorage.getItem('chocoloom_active_coupon') || null; } catch (e) { return null; } })(),
     activeFilter: null,
     activeCategory: null,
     searchQuery: '',
@@ -6590,13 +6590,19 @@ function getFilteredProducts() {
 
 // Reusable product card HTML generator
 function createProductCardHtml(prod, idPrefix = '') {
-    const cartItem = (Array.isArray(AppState.cart) ? AppState.cart : []).find(c => c && c.dish && (c.dish.id === prod.id || (c.dish.sql_id && prod.sql_id && c.dish.sql_id === prod.sql_id) || (c.dish.name && prod.name && c.dish.name === prod.name)));
+    const rawProdId = prod.id ?? prod.sql_id ?? prod.name ?? '';
+    const rawIdStr = String(rawProdId);
+    const cartItem = (Array.isArray(AppState.cart) ? AppState.cart : []).find(c => c && c.dish && (
+        String(c.dish.id ?? '') === rawIdStr ||
+        (c.dish.sql_id && prod.sql_id && String(c.dish.sql_id) === String(prod.sql_id)) ||
+        (c.dish.name && prod.name && c.dish.name.trim().toLowerCase() === prod.name.trim().toLowerCase())
+    ));
     const qty = cartItem ? (Number(cartItem.quantity) || 0) : 0;
     const restId = prod.restaurantId || 'rest_chocoloom_flagship';
-    const cardId = idPrefix ? `${idPrefix}_productCard_${prod.id}` : `productCard_${prod.id}`;
-    const btnBoxId = idPrefix ? `${idPrefix}_prodBtnBox_${prod.id}` : `prodBtnBox_${prod.id}`;
-    const safeProdId = String(prod.id || '').replace(/'/g, "\\'");
-    const safeRestId = String(restId || '').replace(/'/g, "\\'");
+    const cardId = idPrefix ? `${idPrefix}_productCard_${rawIdStr}` : `productCard_${rawIdStr}`;
+    const btnBoxId = idPrefix ? `${idPrefix}_prodBtnBox_${rawIdStr}` : `prodBtnBox_${rawIdStr}`;
+    const safeProdId = rawIdStr.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const safeRestId = String(restId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     const hasFlavours = prod.has_flavours !== false && !(prod.category && ['chocolates', 'snacks', 'shakes', 'combos', 'extras', 'dark', 'milk', 'ruby'].includes(prod.category.toLowerCase()));
     const autoFlavour = hasFlavours ? ((prod.flavour && prod.flavour.trim()) ? prod.flavour.trim() : ((typeof detectDefaultFlavour === 'function') ? detectDefaultFlavour(prod) : 'Chocolate')) : null;
@@ -7463,7 +7469,9 @@ window.openCustomizationModal = function (dishId, restaurantId) {
     const storeStatus = (typeof getStoreOperatingStatus === 'function') ? getStoreOperatingStatus() : { isOpen: true };
 
     const allProds = getAllProducts();
-    let dish = allProds.find(d => d.id === dishId || (d.sql_id && d.sql_id === dishId) || (d.name && d.name === dishId));
+    let dish = (typeof window.findProductByAnyId === 'function')
+        ? window.findProductByAnyId(dishId, allProds)
+        : allProds.find(d => String(d.id ?? '') === String(dishId ?? '') || (d.sql_id && String(d.sql_id) === String(dishId)) || (d.name && d.name === dishId));
 
     // Fallback: search in SWIGGY_DATA.restaurants
     if (!dish && SWIGGY_DATA.restaurants) {
@@ -7911,9 +7919,10 @@ window.confirmAddCustomizedItem = function () {
 
     const restaurant = currentCustomization.restaurant;
     const isBento = isBentoCake(dish);
-    const hasWeight = (dish.has_weight !== false) && !isBento;
+    const enabledWeights = (typeof window.getEnabledWeightsForDish === 'function') ? window.getEnabledWeightsForDish(dish) : WEIGHT_CONFIG;
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
     const hasCooling = (dish.has_cooling !== false) && !isBento;
-    const weightKey = hasWeight ? (currentCustomization.selectedWeightKey || 'half_kg') : 'standard';
+    const weightKey = hasWeight ? (currentCustomization.selectedWeightKey || enabledWeights[0].key) : 'standard';
     const isCooling = hasCooling ? Boolean(currentCustomization.isCooling) : false;
     const isEggless = Boolean(currentCustomization.isEggless);
     const customMsg = (currentCustomization.customMessage || '').trim();
@@ -7987,17 +7996,28 @@ window.confirmAddCustomizedItem = function () {
     showToast(`Added ${dish.name} (${dietaryToast} • ${selectedFlavour}, ${hasWeight ? weightOpt.weightTag : '1 Unit'}) to Cart!`, 'fa-solid fa-cake-candles', '#7c5cfc');
 };
 
-// Cart Management Operations - Add to Cart triggers Customization or Direct Add
-window.addToCart = function (dishId, restaurantId) {
-    // Intercept if store is closed (9:00 AM – 8:30 PM IST)
-    // Allow customizing & adding items to cart 24/7 (pre-orders supported when closed)
-    const storeStatus = (typeof getStoreOperatingStatus === 'function') ? getStoreOperatingStatus() : { isOpen: true };
-
-    let dish = (typeof getAllProducts === 'function' ? getAllProducts() : []).find(d => d.id === dishId || (d.sql_id && d.sql_id === dishId) || (d.name && d.name === dishId));
-    if (!dish && SWIGGY_DATA.restaurants) {
+window.findProductByAnyId = function (dishId, preloadedList) {
+    if (dishId === undefined || dishId === null || dishId === '') return null;
+    const target = String(dishId).trim();
+    const targetLower = target.toLowerCase();
+    const list = Array.isArray(preloadedList) ? preloadedList : (typeof getAllProducts === 'function' ? getAllProducts() : []);
+    let dish = list.find(d =>
+        d && (
+            String(d.id ?? '') === target ||
+            (d.sql_id !== undefined && d.sql_id !== null && String(d.sql_id) === target) ||
+            (d.name && d.name.trim().toLowerCase() === targetLower)
+        )
+    );
+    if (!dish && typeof SWIGGY_DATA !== 'undefined' && Array.isArray(SWIGGY_DATA.restaurants)) {
         for (const r of SWIGGY_DATA.restaurants) {
-            if (r.menu) {
-                const found = r.menu.find(d => d.id === dishId || (d.sql_id && d.sql_id === dishId) || (d.name && d.name === dishId));
+            if (Array.isArray(r.menu)) {
+                const found = r.menu.find(d =>
+                    d && (
+                        String(d.id ?? '') === target ||
+                        (d.sql_id !== undefined && d.sql_id !== null && String(d.sql_id) === target) ||
+                        (d.name && d.name.trim().toLowerCase() === targetLower)
+                    )
+                );
                 if (found) {
                     dish = { ...found, restaurantId: r.id, restaurantName: r.name };
                     break;
@@ -8005,6 +8025,13 @@ window.addToCart = function (dishId, restaurantId) {
             }
         }
     }
+    return dish || null;
+};
+
+// Cart Management Operations - Add to Cart triggers Customization or Direct Add
+window.addToCart = function (dishId, restaurantId) {
+    // Allow customizing & adding items to cart 24/7 (pre-orders supported when closed)
+    const dish = window.findProductByAnyId(dishId);
 
     if (dish && dish.is_available === false) {
         if (typeof showToast === 'function') {
@@ -8023,10 +8050,8 @@ window.addToCart = function (dishId, restaurantId) {
 
 window.addDirectItemToCart = function (dish) {
     if (!dish) return;
-    // Allow customizing & adding items to cart 24/7 (pre-orders supported when closed)
-    const storeStatus = (typeof getStoreOperatingStatus === 'function') ? getStoreOperatingStatus() : { isOpen: true };
     if (!Array.isArray(AppState.cart)) AppState.cart = [];
-    AppState.cart = AppState.cart.filter(c => c && c.dish && (c.dish.id || c.dish.name));
+    AppState.cart = AppState.cart.filter(c => c && c.dish && (c.dish.id || c.dish.sql_id || c.dish.name));
 
     const defaultRest = (SWIGGY_DATA.restaurants && SWIGGY_DATA.restaurants[0]) ? SWIGGY_DATA.restaurants[0] : {
         id: 'rest_chocoloom_flagship',
@@ -8036,29 +8061,52 @@ window.addDirectItemToCart = function (dish) {
     const restaurant = (SWIGGY_DATA.restaurants && SWIGGY_DATA.restaurants.find(r => r.id === dish.restaurantId)) || defaultRest;
 
     const isBento = typeof isBentoCake === 'function' ? isBentoCake(dish) : false;
-    const unitPrice = Number(dish.price || dish.price_half_kg || 499);
-    const defaultWeight = isBento ? 'Bento Box' : (dish.has_weight !== false ? '1/2 kg' : 'Standard');
-    const defaultWeightKey = isBento ? 'standard' : (dish.has_weight !== false ? 'half_kg' : 'standard');
-    const autoFlavour = (dish.has_flavours !== false && typeof detectDefaultFlavour === 'function') ? detectDefaultFlavour(dish, true) : null;
+    const enabledWeights = (typeof window.getEnabledWeightsForDish === 'function') ? window.getEnabledWeightsForDish(dish) : WEIGHT_CONFIG;
+    const hasWeight = (dish.has_weight !== false) && !isBento && enabledWeights.length > 0;
+    const firstWeightOpt = hasWeight ? enabledWeights[0] : null;
+    const defaultWeight = isBento ? 'Bento Box' : (hasWeight && firstWeightOpt ? firstWeightOpt.weightTag : 'Standard');
+    const defaultWeightKey = isBento ? 'standard' : (hasWeight && firstWeightOpt ? firstWeightOpt.key : 'standard');
 
-    const cartItemId = `${dish.id || dish.sql_id || dish.name}_direct`;
+    const hasCooling = (dish.has_cooling !== false) && !isBento;
+    const isCoolingCategory = ((dish.category || '').toLowerCase().includes('cooling') || (dish.name || '').toLowerCase().includes('cooling'));
+    const initialCooling = hasCooling ? (isCoolingCategory || (dish.has_cooling === true && !hasWeight)) : false;
+    const autoFlavour = (dish.has_flavours !== false && typeof detectDefaultFlavour === 'function') ? detectDefaultFlavour(dish, !initialCooling) : null;
+
+    const baseWeightPrice = (hasWeight && typeof getWeightPrice === 'function')
+        ? getWeightPrice(dish, defaultWeightKey)
+        : (parseFloat(String(dish.price || dish.price_half_kg || 499).replace(/[^0-9.]/g, '')) || 499);
+    const flavourRate = (dish.has_flavours !== false && autoFlavour && typeof getDishFlavourPrice === 'function')
+        ? getDishFlavourPrice(dish, autoFlavour, defaultWeightKey)
+        : baseWeightPrice;
+    const coolingCharge = (initialCooling && typeof getCoolingCharge === 'function')
+        ? getCoolingCharge(dish, defaultWeightKey)
+        : 0;
+    const unitPrice = Math.round((flavourRate || baseWeightPrice) + coolingCharge);
+
+    const resolvedId = dish.id ?? dish.sql_id ?? dish.name;
+    const cartItemId = `${resolvedId}_direct`;
     const customizedDish = {
         ...dish,
+        id: resolvedId,
         price: unitPrice,
         originalPrice: Number(dish.originalPrice || unitPrice),
         selectedWeight: defaultWeight,
         selectedWeightKey: defaultWeightKey,
-        selectedWeightLabel: dish.name,
+        selectedWeightLabel: (hasWeight && firstWeightOpt) ? firstWeightOpt.label : dish.name,
         selectedFlavour: autoFlavour,
-        weightPrice: unitPrice,
-        isCooling: false,
-        coolingOption: 'Fresh & Ready',
-        coolingPrice: 0,
+        weightPrice: baseWeightPrice,
+        isCooling: initialCooling,
+        coolingOption: hasCooling ? (initialCooling ? 'Cooling Cake' : 'Fresh & Ready') : 'Standard',
+        coolingPrice: coolingCharge,
         customMessage: null
     };
 
     const existingIndex = AppState.cart.findIndex(c => c.cartItemId === cartItemId || (
-        c.dish && (c.dish.id === dish.id || (c.dish.sql_id && dish.sql_id && c.dish.sql_id === dish.sql_id) || (c.dish.name === dish.name))
+        c.dish && (
+            String(c.dish.id ?? '') === String(resolvedId) ||
+            (c.dish.sql_id && dish.sql_id && String(c.dish.sql_id) === String(dish.sql_id)) ||
+            (c.dish.name && dish.name && c.dish.name.trim().toLowerCase() === dish.name.trim().toLowerCase())
+        )
     ));
 
     if (existingIndex > -1) {
@@ -8079,20 +8127,23 @@ window.addDirectItemToCart = function (dish) {
 
     saveCart();
     updateCartUI();
-    updateProductCardBtn(dish.id || dish.sql_id);
+    updateProductCardBtn(resolvedId);
+    if (dish.sql_id && String(dish.sql_id) !== String(resolvedId)) updateProductCardBtn(dish.sql_id);
     if (typeof renderUniModalProducts === 'function') renderUniModalProducts();
     if (typeof renderQuoteQuickCards === 'function') renderQuoteQuickCards();
 
-    showToast(`Added ${dish.name} to Cart! 🎓`, 'fa-solid fa-bag-shopping', '#7c5cfc');
+    showToast(`Added ${dish.name} to Cart!`, 'fa-solid fa-bag-shopping', '#7c5cfc');
 };
 
 window.updateItemQuantity = function (dishId, change) {
     if (!Array.isArray(AppState.cart)) return;
+    const target = String(dishId ?? '').trim();
+    const targetLower = target.toLowerCase();
     const itemIndex = AppState.cart.findIndex(c => c && c.dish && (
-        c.dish.id === dishId ||
-        (c.dish.sql_id && c.dish.sql_id === dishId) ||
-        (c.dish.name && c.dish.name.trim().toLowerCase() === String(dishId).trim().toLowerCase()) ||
-        (c.cartItemId && c.cartItemId.startsWith(dishId))
+        String(c.dish.id ?? '') === target ||
+        (c.dish.sql_id && String(c.dish.sql_id) === target) ||
+        (c.dish.name && c.dish.name.trim().toLowerCase() === targetLower) ||
+        (c.cartItemId && c.cartItemId.startsWith(target + '_'))
     ));
     if (itemIndex === -1) {
         if (change > 0) addToCart(dishId);
@@ -8187,16 +8238,25 @@ window.clearEntireCart = function () {
 };
 
 function updateProductCardBtn(dishId) {
-    if (!dishId) return;
-    const safeProdId = String(dishId).replace(/'/g, "\\'");
-    const boxes = document.querySelectorAll(`[id$="prodBtnBox_${dishId}"]`);
+    if (dishId === undefined || dishId === null || dishId === '') return;
+    const targetId = String(dishId);
+    const safeProdId = targetId.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const allBoxes = document.querySelectorAll('[id*="prodBtnBox_"]');
+    const boxes = Array.from(allBoxes).filter(el => {
+        const parts = el.id.split('prodBtnBox_');
+        return parts[1] === targetId;
+    });
     if (!boxes || boxes.length === 0) return;
 
-    const prod = (typeof getAllProducts === 'function' ? getAllProducts() : []).find(p => p.id === dishId || p.sql_id === dishId || (p.name && p.name.trim().toLowerCase() === String(dishId).trim().toLowerCase()));
-    const cartItem = (Array.isArray(AppState.cart) ? AppState.cart : []).find(c => c && c.dish && (c.dish.id === dishId || (c.dish.sql_id && c.dish.sql_id === dishId) || (c.dish.name && c.dish.name === dishId)));
+    const prod = (typeof window.findProductByAnyId === 'function') ? window.findProductByAnyId(targetId) : null;
+    const cartItem = (Array.isArray(AppState.cart) ? AppState.cart : []).find(c => c && c.dish && (
+        String(c.dish.id ?? '') === targetId ||
+        (c.dish.sql_id && String(c.dish.sql_id) === targetId) ||
+        (c.dish.name && c.dish.name.trim().toLowerCase() === targetId.trim().toLowerCase())
+    ));
     const qty = cartItem ? (Number(cartItem.quantity) || 0) : 0;
     const rId = (prod && prod.restaurantId) ? prod.restaurantId : 'rest_chocoloom_flagship';
-    const safeRestId = String(rId).replace(/'/g, "\\'");
+    const safeRestId = String(rId).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     boxes.forEach(prodBtnBox => {
         if (prod && prod.is_available === false) {
@@ -8914,6 +8974,7 @@ window.applyDiwaliCoupon = function () {
 window.removeCoupon = function () {
     AppState.activeCoupon = null;
     AppState.showAllCoupons = false;
+    try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
     if (typeof updateCartUI === 'function') {
         updateCartUI();
     }
@@ -9136,6 +9197,7 @@ window.loadDynamicCoupons = function () {
                         isHidden: Boolean(c.isHidden),
                         oneTimeUse: Boolean(c.oneTimeUse),
                         customPerk: c.customPerk || '',
+                        applicableCategories: Array.isArray(c.applicableCategories) ? c.applicableCategories : (Array.isArray(c.categories) ? c.categories : []),
                         validTill: c.validTill || '',
                         usageLimit: Number(c.usageLimit) || 0,
                         usedCount: Number(c.usedCount) || 0,
@@ -9165,8 +9227,14 @@ window.loadDynamicCoupons = function () {
                 }
             });
 
+            window.ALL_COUPONS_MAP = map;
             window.AVAILABLE_COUPONS = Array.from(map.values()).filter(window.isCouponValid);
         } else {
+            const baseMap = new Map();
+            (window.BASE_AVAILABLE_COUPONS || []).forEach(bc => {
+                if (bc && bc.code) baseMap.set(bc.code.toUpperCase(), bc);
+            });
+            window.ALL_COUPONS_MAP = baseMap;
             window.AVAILABLE_COUPONS = (window.BASE_AVAILABLE_COUPONS || []).filter(window.isCouponValid);
         }
     } catch (e) { }
@@ -9278,131 +9346,78 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
 };
 
 window.applySpecificCoupon = function (code) {
-    if (!code) return;
-    const clean = code.trim().toUpperCase();
-    const itemTotal = (AppState.cart || []).reduce((sum, it) => sum + (Number(it.dish?.price || 0) * Number(it.quantity || 1)), 0);
+    if (!code) return false;
+    const clean = String(code).trim().toUpperCase();
+    const cartItems = Array.isArray(AppState.cart) ? AppState.cart : [];
+    const itemTotal = cartItems.reduce((sum, it) => {
+        const p = parseFloat(String(it.dish?.price || 0).replace(/[^0-9.]/g, '')) || 0;
+        return sum + (p * (Number(it.quantity) || 1));
+    }, 0);
 
-    if (clean === 'DIWALI40' || clean === 'DIWALI') {
-        return window.applyDiwaliCoupon();
-    }
-    if (clean === 'DIWALI250') {
-        const status = window.getDiwaliOfferStatus();
-        if (!status.isActive) {
-            if (typeof showToast === 'function') {
-                showToast(status.state === 'UPCOMING' ? '🪔 DIWALI250 unlocks on Nov 7!' : '🪔 DIWALI250 offer ended on Nov 9.', 'fa-solid fa-calendar-xmark', '#ef4444');
-            }
-            return false;
-        }
-        if (itemTotal < 699) {
-            if (typeof showToast === 'function') {
-                showToast('Add items worth ₹' + (699 - itemTotal) + ' more to unlock DIWALI250!', 'fa-solid fa-bag-shopping', '#f59e0b');
-            }
-        }
-        AppState.activeCoupon = 'DIWALI250';
-        AppState.showAllCoupons = false;
-        updateCartUI();
-        if (typeof showToast === 'function') {
-            showToast('🪔 DIWALI250 applied! Flat ₹250 OFF on orders ₹699+', 'fa-solid fa-sparkles', '#16a34a');
-        }
-        return true;
-    }
-    if (clean === 'UNICHOCO' || clean === 'STUDENT25') {
-        return window.applyUniCoupon();
-    }
-    if (clean === 'CHOCO50' || clean === 'CHOCOLOOM50' || clean === 'TOMBOLA50' || clean === 'TOMBOLA') {
-        if (itemTotal < 149) {
-            if (typeof showToast === 'function') {
-                showToast('Add items worth ₹' + (149 - itemTotal) + ' more to unlock 50% OFF!', 'fa-solid fa-bag-shopping', '#f59e0b');
-            }
-        }
-        AppState.activeCoupon = clean;
-        AppState.showAllCoupons = false;
-        updateCartUI();
-        if (typeof showToast === 'function') {
-            showToast('✨ ' + clean + ' applied! Flat 50% OFF up to ₹150', 'fa-solid fa-tag', '#16a34a');
-        }
-        return true;
-    }
-    if (clean === 'CHOCO100') {
-        if (itemTotal < 499) {
-            if (typeof showToast === 'function') {
-                showToast('Add items worth ₹' + (499 - itemTotal) + ' more to unlock ₹100 OFF!', 'fa-solid fa-bag-shopping', '#f59e0b');
-            }
-        }
-        AppState.activeCoupon = 'CHOCO100';
-        AppState.showAllCoupons = false;
-        updateCartUI();
-        if (typeof showToast === 'function') {
-            showToast('💰 CHOCO100 applied! Flat ₹100 OFF on orders ₹499+', 'fa-solid fa-tag', '#16a34a');
-        }
-        return true;
-    }
-    if (clean === 'FREESHIP' || clean === 'FREEDEL') {
-        if (itemTotal < 299) {
-            if (typeof showToast === 'function') {
-                showToast('Add items worth ₹' + (299 - itemTotal) + ' more for Free Delivery!', 'fa-solid fa-truck', '#f59e0b');
-            }
-        }
-        AppState.activeCoupon = clean;
-        AppState.showAllCoupons = false;
-        updateCartUI();
-        if (typeof showToast === 'function') {
-            showToast('🚚 Free Delivery applied! You save delivery fee', 'fa-solid fa-truck-fast', '#16a34a');
-        }
-        return true;
-    }
-    if (clean === 'PARTY20') {
-        if (itemTotal < 799) {
-            if (typeof showToast === 'function') {
-                showToast('Add items worth ₹' + (799 - itemTotal) + ' more for 20% OFF!', 'fa-solid fa-champagne-glasses', '#f59e0b');
-            }
-        }
-        AppState.activeCoupon = 'PARTY20';
-        AppState.showAllCoupons = false;
-        updateCartUI();
-        if (typeof showToast === 'function') {
-            showToast('🎉 PARTY20 applied! Flat 20% OFF up to ₹300', 'fa-solid fa-tags', '#16a34a');
-        }
-        return true;
-    }
-
-    // Dynamic or Admin-Created Coupons (also check unlocked spin/game coupons)
+    // 1. Check Admin / Dynamic / Base Coupons Map FIRST (so Admin edits, pauses, expiries, & limits always take effect)
     let unlockedCoupons = [];
     try { unlockedCoupons = JSON.parse(localStorage.getItem('chocoloom_unlocked_coupons') || '[]'); } catch (e) { unlockedCoupons = []; }
+
+    const aliasMap = { 'DIWALI': 'DIWALI40', 'STUDENT25': 'UNICHOCO', 'FREEDEL': 'FREESHIP', 'CHOCOLOOM50': 'CHOCO50', 'TOMBOLA': 'TOMBOLA50' };
+    const lookupCode = aliasMap[clean] || clean;
+
     const dynCoupon =
-        (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === clean) ||
+        (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.get === 'function' ? (window.ALL_COUPONS_MAP.get(clean) || window.ALL_COUPONS_MAP.get(lookupCode)) : null) ||
+        (window.AVAILABLE_COUPONS || []).find(c => c && c.code && (c.code.toUpperCase() === clean || c.code.toUpperCase() === lookupCode)) ||
         (Array.isArray(unlockedCoupons) ? unlockedCoupons.find(c => c && c.code && c.code.toUpperCase() === clean) : null);
 
     if (dynCoupon) {
-        if (dynCoupon.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(clean)) {
-            if (typeof showToast === 'function') {
-                showToast(`Promo code ${clean} is one-time use and has already been redeemed.`, 'fa-solid fa-lock', '#ef4444');
-            }
+        if (dynCoupon.isActive === false) {
+            if (typeof showToast === 'function') showToast(`Coupon ${clean} is currently paused/inactive.`, 'fa-solid fa-pause', '#ef4444');
             return false;
         }
-        if (typeof window.isCouponValid === 'function' && !window.isCouponValid(dynCoupon)) {
-            if (typeof showToast === 'function') {
-                showToast(`Coupon ${clean} is expired or inactive.`, 'fa-solid fa-calendar-xmark', '#ef4444');
+        if (dynCoupon.validTill) {
+            const rawTill = String(dynCoupon.validTill).trim();
+            const expiryMs = /^\d{4}-\d{2}-\d{2}$/.test(rawTill) ? new Date(rawTill + 'T23:59:59').getTime() : new Date(rawTill).getTime();
+            if (!isNaN(expiryMs) && Date.now() > expiryMs) {
+                if (typeof showToast === 'function') showToast(`Coupon ${clean} has expired.`, 'fa-solid fa-calendar-xmark', '#ef4444');
+                return false;
             }
+        }
+        if (dynCoupon.usageLimit && Number(dynCoupon.usageLimit) > 0 && Number(dynCoupon.usedCount || 0) >= Number(dynCoupon.usageLimit)) {
+            if (typeof showToast === 'function') showToast(`Coupon ${clean} has reached its maximum usage limit.`, 'fa-solid fa-ban', '#ef4444');
             return false;
+        }
+        if (dynCoupon.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(clean)) {
+            if (typeof showToast === 'function') showToast(`Promo code ${clean} is one-time use and has already been redeemed.`, 'fa-solid fa-lock', '#ef4444');
+            return false;
+        }
+        if (dynCoupon.isDiwali && typeof window.getDiwaliOfferStatus === 'function') {
+            const dStatus = window.getDiwaliOfferStatus();
+            if (!dStatus.isActive) {
+                if (typeof showToast === 'function') showToast(dStatus.state === 'UPCOMING' ? `🪔 ${clean} unlocks on Nov 7!` : `🪔 ${clean} offer has ended.`, 'fa-solid fa-calendar-xmark', '#ef4444');
+                return false;
+            }
         }
         if (dynCoupon.isStudent && typeof isStudentUser === 'function' && !isStudentUser()) {
-            if (typeof showToast === 'function') {
-                showToast(`🎓 Coupon ${clean} is strictly for verified students!`, 'fa-solid fa-graduation-cap', '#7e22ce');
-            }
+            if (typeof showToast === 'function') showToast(`🎓 Coupon ${clean} is strictly for verified students!`, 'fa-solid fa-graduation-cap', '#7e22ce');
             return false;
         }
-        if (itemTotal < (dynCoupon.minOrder || 0)) {
-            if (typeof showToast === 'function') {
-                showToast(`Add items worth ₹${(dynCoupon.minOrder - itemTotal)} more to unlock ${clean} (Min order ₹${dynCoupon.minOrder})!`, 'fa-solid fa-bag-shopping', '#f59e0b');
+        if (Array.isArray(dynCoupon.applicableCategories) && dynCoupon.applicableCategories.length > 0 && cartItems.length > 0) {
+            const allowedSet = new Set(dynCoupon.applicableCategories.map(x => String(x).toLowerCase().trim()));
+            const hasEligibleItem = cartItems.some(it => allowedSet.has(String(it.dish?.category || '').toLowerCase().trim()));
+            if (!hasEligibleItem) {
+                if (typeof showToast === 'function') showToast(`Coupon ${clean} is valid only on: ${dynCoupon.applicableCategories.join(', ')}`, 'fa-solid fa-tag', '#f59e0b');
+                return false;
             }
+        }
+        if (itemTotal < (Number(dynCoupon.minOrder) || 0)) {
+            if (typeof showToast === 'function') showToast(`Add items worth ₹${Math.max(1, Math.round(Number(dynCoupon.minOrder) - itemTotal))} more to unlock ${clean} (Min order ₹${dynCoupon.minOrder})!`, 'fa-solid fa-bag-shopping', '#f59e0b');
             return false;
         }
-        AppState.activeCoupon = clean;
+
+        AppState.activeCoupon = dynCoupon.code || clean;
         AppState.showAllCoupons = false;
+        try { localStorage.setItem('chocoloom_active_coupon', AppState.activeCoupon); } catch (e) { }
         updateCartUI();
         if (typeof showToast === 'function') {
-            showToast(`✨ ${clean} applied! ${dynCoupon.title || ''}`, 'fa-solid fa-tag', '#16a34a');
+            const perkMsg = dynCoupon.customPerk ? ` (${dynCoupon.customPerk})` : (dynCoupon.title ? ` — ${dynCoupon.title}` : '');
+            showToast(`✨ ${AppState.activeCoupon} applied!${perkMsg}`, 'fa-solid fa-tag', '#16a34a');
         }
         return true;
     }

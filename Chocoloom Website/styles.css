@@ -10098,6 +10098,19 @@ html.category-view-active .catalog-header {
     margin-bottom: 16px !important;
 }
 
+body.category-view-active .product-add-btn-wrap,
+body.category-view-active .direct-add-btn,
+body.category-view-active .qty-counter-box,
+body.category-view-active .qty-btn,
+html.category-view-active .product-add-btn-wrap,
+html.category-view-active .direct-add-btn,
+html.category-view-active .qty-counter-box,
+html.category-view-active .qty-btn {
+    position: relative;
+    z-index: 6;
+    pointer-events: auto !important;
+}
+
 body.category-view-active .category-back-nav-btn,
 html.category-view-active .category-back-nav-btn {
     display: inline-flex !important;
