@@ -1195,6 +1195,7 @@ body {
     }
 
     #printableReceiptContainer {
+        display: block !important;
         position: absolute;
         left: 0;
         top: 0;
@@ -1205,6 +1206,13 @@ body {
         color: #000000;
         font-family: 'Courier New', Courier, monospace;
         font-size: 12px;
+    }
+
+    #printableReceiptContainer img {
+        display: block !important;
+        visibility: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .no-print {

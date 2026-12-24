@@ -38,7 +38,7 @@
     <script src="data.js"></script>
 
     <!-- Custom Admin Stylesheet (Dedicated Admin Styles) -->
-    <link rel="stylesheet" href="admin_styles.css?v=5.5">
+    <link rel="stylesheet" href="admin_styles.css?v=5.6">
 </head>
 
 <body>
@@ -68,19 +68,22 @@
                     <span class="nav-badge" id="sidebarCardsBadge"
                         style="background: rgba(147, 51, 234, 0.25); color: #d8b4fe;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
+                <button class="nav-link" id="tabNavProducts" data-non-order-ui="true"
+                    onclick="switchAdminTab('products')">
                     <i class="fa-solid fa-cake-candles"></i>
                     <span>Menu & Items</span>
                     <span class="nav-badge" id="sidebarProductsBadge"
                         style="background: rgba(124, 92, 252, 0.25); color: #c4b5fd;">0</span>
                 </button>
-                <button class="nav-link" id="tabNavAdvertisements" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
+                <button class="nav-link" id="tabNavAdvertisements" data-non-order-ui="true"
+                    onclick="switchAdminTab('advertisements')">
                     <i class="fa-solid fa-rectangle-ad" style="color: #f59e0b;"></i>
                     <span>Advertisements</span>
                     <span class="nav-badge" id="sidebarBannersBadge"
                         style="background: rgba(245, 158, 11, 0.25); color: #fbbf24;">4</span>
                 </button>
-                <button class="nav-link" id="tabNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
+                <button class="nav-link" id="tabNavCoupons" data-non-order-ui="true"
+                    onclick="switchAdminTab('coupons')">
                     <i class="fa-solid fa-tags" style="color: #10b981;"></i>
                     <span>Coupons & Offers</span>
                     <span class="nav-badge" id="sidebarCouponsBadge"
@@ -120,18 +123,22 @@
             </nav>
 
             <div class="sidebar-footer">
-                <button type="button" class="sidebar-devices-btn orders-only-btn" id="sidebarOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Switch between Orders-Only Receiver and Full Admin">
+                <button type="button" class="sidebar-devices-btn orders-only-btn" id="sidebarOrdersOnlyBtn"
+                    onclick="toggleOrdersOnlyMode()" title="Switch between Orders-Only Receiver and Full Admin">
                     <i class="fa-solid fa-inbox" style="color: #a78bfa;"></i>
                     <span class="orders-only-label">Orders Only: OFF</span>
                 </button>
-                <button type="button" class="sidebar-devices-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Chocoloom Admin as an App">
+                <button type="button" class="sidebar-devices-btn admin-install-app-btn" onclick="installChocoloomApp()"
+                    title="Install Chocoloom Admin as an App">
                     <i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i>
                     <span class="install-btn-label">Install App</span>
                 </button>
-                <button type="button" class="sidebar-devices-btn" onclick="openActiveDevicesModal()" title="View logged-in devices">
+                <button type="button" class="sidebar-devices-btn" onclick="openActiveDevicesModal()"
+                    title="View logged-in devices">
                     <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                     <span>Active Devices</span>
-                    <span class="nav-badge" id="sidebarDevicesBadge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; margin-left: auto;">1</span>
+                    <span class="nav-badge" id="sidebarDevicesBadge"
+                        style="background: rgba(16, 185, 129, 0.2); color: #34d399; margin-left: auto;">1</span>
                 </button>
                 <div class="store-status-card" id="storeStatusBtn" style="cursor: pointer;"
                     title="Toggle Store Online/Offline">
@@ -166,10 +173,12 @@
                         <span class="mobile-brand-title">CHOCOLOOM</span>
                     </div>
                     <div class="mobile-top-actions">
-                        <button class="mobile-action-icon-btn admin-install-app-btn" onclick="installChocoloomApp()" title="Install Admin App">
+                        <button class="mobile-action-icon-btn admin-install-app-btn" onclick="installChocoloomApp()"
+                            title="Install Admin App">
                             <i class="fa-solid fa-download" style="color: #38bdf8;"></i>
                         </button>
-                        <button class="mobile-action-icon-btn" onclick="openActiveDevicesModal()" title="Active Devices" style="position: relative;">
+                        <button class="mobile-action-icon-btn" onclick="openActiveDevicesModal()" title="Active Devices"
+                            style="position: relative;">
                             <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                             <span class="mobile-devices-badge" id="mobileDevicesBadge">1</span>
                         </button>
@@ -198,7 +207,8 @@
                     </div>
 
                     <!-- Active Devices Pill/Button -->
-                    <button type="button" class="header-btn devices-btn" id="activeDevicesHeaderBtn" onclick="openActiveDevicesModal()" title="View logged-in devices">
+                    <button type="button" class="header-btn devices-btn" id="activeDevicesHeaderBtn"
+                        onclick="openActiveDevicesModal()" title="View logged-in devices">
                         <i class="fa-solid fa-laptop-mobile" style="color: #10b981;"></i>
                         <span id="activeDevicesCountText">1 Device Active</span>
                     </button>
@@ -212,18 +222,21 @@
                     </button>
 
                     <!-- Orders-Only Receiver Mode Toggle -->
-                    <button type="button" class="header-btn orders-only-btn" id="headerOrdersOnlyBtn" onclick="toggleOrdersOnlyMode()" title="Focus strictly on receiving live orders">
+                    <button type="button" class="header-btn orders-only-btn" id="headerOrdersOnlyBtn"
+                        onclick="toggleOrdersOnlyMode()" title="Focus strictly on receiving live orders">
                         <i class="fa-solid fa-inbox"></i> <span class="orders-only-label">Orders Only: OFF</span>
                     </button>
 
                     <!-- Install Admin App Button -->
-                    <button type="button" class="header-btn admin-install-app-btn" id="headerInstallAppBtn" onclick="installChocoloomApp()" title="Use Chocoloom Admin as a standalone App">
+                    <button type="button" class="header-btn admin-install-app-btn" id="headerInstallAppBtn"
+                        onclick="installChocoloomApp()" title="Use Chocoloom Admin as a standalone App">
                         <i class="fa-solid fa-download"></i> <span class="install-btn-label">Install App</span>
                     </button>
 
                     <!-- Add Coupon Button -->
-                    <button class="header-btn" id="headerAddCouponBtn" data-non-order-ui="true" onclick="openAddCouponModal()"
-                        title="Create and publish a new discount coupon" style="border-color: rgba(16, 185, 129, 0.35); color: #047857; background: #ecfdf5;">
+                    <button class="header-btn" id="headerAddCouponBtn" data-non-order-ui="true"
+                        onclick="openAddCouponModal()" title="Create and publish a new discount coupon"
+                        style="border-color: rgba(16, 185, 129, 0.35); color: #047857; background: #ecfdf5;">
                         <i class="fa-solid fa-ticket"></i> + Add Coupon
                     </button>
 
@@ -787,16 +800,22 @@
                             <h2 style="display: flex; align-items: center; gap: 8px;">
                                 <i class="fa-solid fa-tags" style="color: #10b981;"></i> Discount Coupons & Offers
                             </h2>
-                            <p class="section-subtitle">Create, edit, toggle, and distribute discount codes and free delivery vouchers for your customers</p>
+                            <p class="section-subtitle">Create, edit, toggle, and distribute discount codes and free
+                                delivery vouchers for your customers</p>
                         </div>
-                        <div class="header-action-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <button class="header-btn" onclick="syncCouponsToServer(true)" title="Force sync coupons to live customer store">
+                        <div class="header-action-group"
+                            style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <button class="header-btn" onclick="syncCouponsToServer(true)"
+                                title="Force sync coupons to live customer store">
                                 <i class="fa-solid fa-arrows-rotate"></i> Sync Live
                             </button>
-                            <button class="header-btn" onclick="resetCouponsToDefault()" title="Reset coupons to Chocoloom defaults">
+                            <button class="header-btn" onclick="resetCouponsToDefault()"
+                                title="Reset coupons to Chocoloom defaults">
                                 <i class="fa-solid fa-clock-rotate-left"></i> Reset Defaults
                             </button>
-                            <button class="header-btn primary" onclick="openAddCouponModal()" title="Create and publish a new discount coupon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <button class="header-btn primary" onclick="openAddCouponModal()"
+                                title="Create and publish a new discount coupon"
+                                style="background: linear-gradient(135deg, #10b981, #059669);">
                                 <i class="fa-solid fa-plus"></i> + Add Coupon
                             </button>
                         </div>
@@ -866,22 +885,34 @@
                             </div>
 
                             <div class="filter-pills" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                <button class="filter-pill active" id="couponFilter_ALL" onclick="filterCoupons('ALL')">All Coupons</button>
-                                <button class="filter-pill" id="couponFilter_ACTIVE" onclick="filterCoupons('ACTIVE')">Active Only</button>
-                                <button class="filter-pill" id="couponFilter_PERCENT" onclick="filterCoupons('PERCENT')">% Discount</button>
-                                <button class="filter-pill" id="couponFilter_FLAT" onclick="filterCoupons('FLAT')">Flat ₹ OFF</button>
-                                <button class="filter-pill" id="couponFilter_FREESHIP" onclick="filterCoupons('FREESHIP')">Free Delivery</button>
-                                <button class="filter-pill" id="couponFilter_STUDENT" onclick="filterCoupons('STUDENT')">🎓 Students</button>
-                                <button class="filter-pill" id="couponFilter_ONE_TIME" onclick="filterCoupons('ONE_TIME')">🔒 One-Time / Hidden</button>
-                                <button class="filter-pill" id="couponFilter_INACTIVE" onclick="filterCoupons('INACTIVE')">Inactive</button>
+                                <button class="filter-pill active" id="couponFilter_ALL"
+                                    onclick="filterCoupons('ALL')">All Coupons</button>
+                                <button class="filter-pill" id="couponFilter_ACTIVE"
+                                    onclick="filterCoupons('ACTIVE')">Active Only</button>
+                                <button class="filter-pill" id="couponFilter_PERCENT"
+                                    onclick="filterCoupons('PERCENT')">% Discount</button>
+                                <button class="filter-pill" id="couponFilter_FLAT" onclick="filterCoupons('FLAT')">Flat
+                                    ₹ OFF</button>
+                                <button class="filter-pill" id="couponFilter_FREESHIP"
+                                    onclick="filterCoupons('FREESHIP')">Free Delivery</button>
+                                <button class="filter-pill" id="couponFilter_STUDENT"
+                                    onclick="filterCoupons('STUDENT')">🎓 Students</button>
+                                <button class="filter-pill" id="couponFilter_ONE_TIME"
+                                    onclick="filterCoupons('ONE_TIME')">🔒 One-Time / Hidden</button>
+                                <button class="filter-pill" id="couponFilter_INACTIVE"
+                                    onclick="filterCoupons('INACTIVE')">Inactive</button>
                             </div>
                         </div>
 
                         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                            <button type="button" class="header-btn primary" onclick="openAddOneTimePromoModal()" title="Create a hidden one-time promo code (Discount, Free Delivery, or Custom Perk)" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">
+                            <button type="button" class="header-btn primary" onclick="openAddOneTimePromoModal()"
+                                title="Create a hidden one-time promo code (Discount, Free Delivery, or Custom Perk)"
+                                style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">
                                 <i class="fa-solid fa-user-secret"></i> + Hidden One-Time Promo
                             </button>
-                            <button class="header-btn primary" onclick="openAddCouponModal()" title="Create and publish a new discount coupon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <button class="header-btn primary" onclick="openAddCouponModal()"
+                                title="Create and publish a new discount coupon"
+                                style="background: linear-gradient(135deg, #10b981, #059669);">
                                 <i class="fa-solid fa-plus"></i> + Add Coupon
                             </button>
                         </div>
@@ -898,22 +929,26 @@
 
         <!-- Modern Mobile Bottom Navigation Bar (Visible <= 768px) -->
         <nav class="mobile-bottom-nav" id="mobileBottomNav">
-            <button class="mobile-nav-item active" id="mobNavOrders" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'ALL\']'); if(p) p.click(); }, 60);">
+            <button class="mobile-nav-item active" id="mobNavOrders"
+                onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'ALL\']'); if(p) p.click(); }, 60);">
                 <i class="fa-solid fa-bell-concierge"></i>
                 <span>Orders</span>
                 <span class="mobile-nav-badge" id="mobBadgeOrders" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavKitchen" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Preparing\']'); if(p) p.click(); }, 60);">
+            <button class="mobile-nav-item" id="mobNavKitchen" data-order-only-ui="true"
+                onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Preparing\']'); if(p) p.click(); }, 60);">
                 <i class="fa-solid fa-fire-burner"></i>
                 <span>Kitchen</span>
             </button>
-            <button class="mobile-nav-item center-action" data-order-only-ui="true" onclick="openManualOrderModal()" title="Create Manual Order">
+            <button class="mobile-nav-item center-action" data-order-only-ui="true" onclick="openManualOrderModal()"
+                title="Create Manual Order">
                 <div class="center-action-btn" style="background: linear-gradient(135deg, #10b981, #059669);">
                     <i class="fa-solid fa-plus"></i>
                 </div>
                 <span>+ Order</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavDispatches" data-order-only-ui="true" onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Out for Delivery\']'); if(p) p.click(); }, 60);">
+            <button class="mobile-nav-item" id="mobNavDispatches" data-order-only-ui="true"
+                onclick="switchAdminTab('orders'); setTimeout(() => { const p = document.querySelector('[data-filter=\'Out for Delivery\']'); if(p) p.click(); }, 60);">
                 <i class="fa-solid fa-motorcycle"></i>
                 <span>Dispatch</span>
             </button>
@@ -922,21 +957,25 @@
                 <span>VIP Cards</span>
                 <span class="mobile-nav-badge" id="mobBadgeCards" style="display: none;">0</span>
             </button>
-            <button class="mobile-nav-item center-action" data-non-order-ui="true" onclick="openAddProductModal()" title="Add Product">
+            <button class="mobile-nav-item center-action" data-non-order-ui="true" onclick="openAddProductModal()"
+                title="Add Product">
                 <div class="center-action-btn">
                     <i class="fa-solid fa-plus"></i>
                 </div>
                 <span>Add Cake</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavProducts" data-non-order-ui="true" onclick="switchAdminTab('products')">
+            <button class="mobile-nav-item" id="mobNavProducts" data-non-order-ui="true"
+                onclick="switchAdminTab('products')">
                 <i class="fa-solid fa-cake-candles"></i>
                 <span>Menu</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavCoupons" data-non-order-ui="true" onclick="switchAdminTab('coupons')">
+            <button class="mobile-nav-item" id="mobNavCoupons" data-non-order-ui="true"
+                onclick="switchAdminTab('coupons')">
                 <i class="fa-solid fa-tags"></i>
                 <span>Coupons</span>
             </button>
-            <button class="mobile-nav-item" id="mobNavAds" data-non-order-ui="true" onclick="switchAdminTab('advertisements')">
+            <button class="mobile-nav-item" id="mobNavAds" data-non-order-ui="true"
+                onclick="switchAdminTab('advertisements')">
                 <i class="fa-solid fa-rectangle-ad"></i>
                 <span>Ads</span>
             </button>
@@ -1469,30 +1508,42 @@
                         <div id="adminWeightPricingFields">
                             <div class="form-row-3">
                                 <div class="form-group">
-                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <label
+                                        style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                         <span>0.5 KG Price (₹)</span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
-                                            <input type="checkbox" id="prodInputEnableWeight_half_kg" checked onchange="window.toggleAdminSingleWeight('half_kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                        <span
+                                            style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_half_kg" checked
+                                                onchange="window.toggleAdminSingleWeight('half_kg', this.checked)"
+                                                style="accent-color:#16a34a;cursor:pointer;">
                                             <span id="weightToggleLbl_half_kg" style="color:#16a34a;">ON</span>
                                         </span>
                                     </label>
                                     <input type="number" id="prodInputPrice05" placeholder="Base Price">
                                 </div>
                                 <div class="form-group">
-                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <label
+                                        style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                         <span>1.0 KG Price (₹)</span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
-                                            <input type="checkbox" id="prodInputEnableWeight_1kg" checked onchange="window.toggleAdminSingleWeight('1kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                        <span
+                                            style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_1kg" checked
+                                                onchange="window.toggleAdminSingleWeight('1kg', this.checked)"
+                                                style="accent-color:#16a34a;cursor:pointer;">
                                             <span id="weightToggleLbl_1kg" style="color:#16a34a;">ON</span>
                                         </span>
                                     </label>
                                     <input type="number" id="prodInputPrice10" placeholder="+₹400">
                                 </div>
                                 <div class="form-group">
-                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <label
+                                        style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                         <span>1.5 KG Price (₹)</span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
-                                            <input type="checkbox" id="prodInputEnableWeight_1_5kg" checked onchange="window.toggleAdminSingleWeight('1_5kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                        <span
+                                            style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_1_5kg" checked
+                                                onchange="window.toggleAdminSingleWeight('1_5kg', this.checked)"
+                                                style="accent-color:#16a34a;cursor:pointer;">
                                             <span id="weightToggleLbl_1_5kg" style="color:#16a34a;">ON</span>
                                         </span>
                                     </label>
@@ -1501,20 +1552,28 @@
                             </div>
                             <div class="form-row-2">
                                 <div class="form-group">
-                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <label
+                                        style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                         <span>2.0 KG Price (₹)</span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
-                                            <input type="checkbox" id="prodInputEnableWeight_2kg" checked onchange="window.toggleAdminSingleWeight('2kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                        <span
+                                            style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_2kg" checked
+                                                onchange="window.toggleAdminSingleWeight('2kg', this.checked)"
+                                                style="accent-color:#16a34a;cursor:pointer;">
                                             <span id="weightToggleLbl_2kg" style="color:#16a34a;">ON</span>
                                         </span>
                                     </label>
                                     <input type="number" id="prodInputPrice20" placeholder="+₹1200">
                                 </div>
                                 <div class="form-group">
-                                    <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <label
+                                        style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                         <span>3.0 KG Price (₹)</span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
-                                            <input type="checkbox" id="prodInputEnableWeight_3kg" checked onchange="window.toggleAdminSingleWeight('3kg', this.checked)" style="accent-color:#16a34a;cursor:pointer;">
+                                        <span
+                                            style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                                            <input type="checkbox" id="prodInputEnableWeight_3kg" checked
+                                                onchange="window.toggleAdminSingleWeight('3kg', this.checked)"
+                                                style="accent-color:#16a34a;cursor:pointer;">
                                             <span id="weightToggleLbl_3kg" style="color:#16a34a;">ON</span>
                                         </span>
                                     </label>
@@ -2459,7 +2518,8 @@
             </button>
 
             <div class="auth-footer-hint">
-                <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Chocoloom Authorized Personnel Only
+                <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Chocoloom Authorized Personnel
+                Only
             </div>
         </div>
     </div>
@@ -2469,7 +2529,8 @@
         <div class="admin-modal-card" style="max-width: 580px;">
             <div class="modal-header">
                 <div>
-                    <h3 style="margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                    <h3
+                        style="margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-shield-halved" style="color: #7c5cfc;"></i> Logged-in Devices
                     </h3>
                     <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">
@@ -2480,11 +2541,13 @@
             </div>
             <div class="modal-body" style="padding: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <div style="font-size: 13px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                    <div
+                        style="font-size: 13px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px;">
                         <span class="status-dot" style="background: #10b981;"></span>
                         <span id="devicesListCountHeading">1 Device Currently Active</span>
                     </div>
-                    <button type="button" class="header-btn" onclick="lockAllOtherDevices()" style="color: #ef4444; border-color: #fecaca; font-size: 12px; padding: 6px 12px;">
+                    <button type="button" class="header-btn" onclick="lockAllOtherDevices()"
+                        style="color: #ef4444; border-color: #fecaca; font-size: 12px; padding: 6px 12px;">
                         <i class="fa-solid fa-power-off"></i> Lock Other Devices
                     </button>
                 </div>
@@ -2961,20 +3024,24 @@
                                         style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px;"></i>
                                     <input type="text" id="couponInputCode" placeholder="e.g. SUMMER30 or VIP1TIME"
                                         style="padding-left: 36px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; width: 100%;"
-                                        required oninput="this.value = this.value.toUpperCase().replace(/\s+/g, ''); updateCouponModalPreview();">
+                                        required
+                                        oninput="this.value = this.value.toUpperCase().replace(/\s+/g, ''); updateCouponModalPreview();">
                                 </div>
-                                <button type="button" onclick="generateRandomPromoCode()" title="Generate a random one-time promo code"
+                                <button type="button" onclick="generateRandomPromoCode()"
+                                    title="Generate a random one-time promo code"
                                     style="padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;">
                                     🎲 Generate
                                 </button>
                             </div>
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Code that customers type in checkout (auto-uppercased)</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Code that
+                                customers type in checkout (auto-uppercased)</span>
                         </div>
                         <div class="form-group">
                             <label><span style="color: #ef4444;">*</span> Offer Headline / Title</label>
-                            <input type="text" id="couponInputTitle" placeholder="e.g. Flat 30% OFF up to ₹200"
-                                required oninput="updateCouponModalPreview()">
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Prominent summary shown on the coupon card</span>
+                            <input type="text" id="couponInputTitle" placeholder="e.g. Flat 30% OFF up to ₹200" required
+                                oninput="updateCouponModalPreview()">
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Prominent summary
+                                shown on the coupon card</span>
                         </div>
                     </div>
 
@@ -2982,7 +3049,8 @@
                     <div class="form-row-3" style="margin-top: 4px;">
                         <div class="form-group">
                             <label>Discount Type</label>
-                            <select id="couponInputType" onchange="handleCouponTypeChange(); updateCouponModalPreview();">
+                            <select id="couponInputType"
+                                onchange="handleCouponTypeChange(); updateCouponModalPreview();">
                                 <option value="percent">Percentage Discount (% OFF)</option>
                                 <option value="flat">Flat Discount (₹ OFF)</option>
                                 <option value="freeship">Free Delivery (Save ₹35)</option>
@@ -2995,15 +3063,18 @@
                             <div style="position: relative;">
                                 <input type="number" id="couponInputPercent" min="1" max="100" value="25"
                                     placeholder="e.g. 25" oninput="updateCouponModalPreview()">
-                                <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">%</span>
+                                <span
+                                    style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">%</span>
                             </div>
                         </div>
                         <div class="form-group" id="groupCouponMaxDiscount">
                             <label>Max Discount Cap (₹)</label>
                             <div style="position: relative;">
-                                <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
                                 <input type="number" id="couponInputMaxDiscount" min="1" value="200"
-                                    placeholder="e.g. 200" style="padding-left: 26px;" oninput="updateCouponModalPreview()">
+                                    placeholder="e.g. 200" style="padding-left: 26px;"
+                                    oninput="updateCouponModalPreview()">
                             </div>
                         </div>
                     </div>
@@ -3013,14 +3084,16 @@
                         <div class="form-group">
                             <label>Flat Discount Amount (₹)</label>
                             <div style="position: relative;">
-                                <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
-                                <input type="number" id="couponInputFlatOff" min="1" value="100"
-                                    placeholder="e.g. 100" style="padding-left: 26px;" oninput="updateCouponModalPreview()">
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
+                                <input type="number" id="couponInputFlatOff" min="1" value="100" placeholder="e.g. 100"
+                                    style="padding-left: 26px;" oninput="updateCouponModalPreview()">
                             </div>
                         </div>
                         <div class="form-group">
                             <label style="color: var(--text-muted);">Free Shipping Note</label>
-                            <div style="font-size: 12px; color: var(--text-muted); padding: 10px; background: rgba(59, 130, 246, 0.08); border-radius: var(--radius-sm); border: 1px solid rgba(59, 130, 246, 0.2);">
+                            <div
+                                style="font-size: 12px; color: var(--text-muted); padding: 10px; background: rgba(59, 130, 246, 0.08); border-radius: var(--radius-sm); border: 1px solid rgba(59, 130, 246, 0.2);">
                                 🚚 Deducts full delivery charge (₹35) from cart bill
                             </div>
                         </div>
@@ -3030,18 +3103,22 @@
                     <div class="form-row-2" id="groupCouponCustom" style="display: none; margin-top: 4px;">
                         <div class="form-group">
                             <label>Custom Reward / Free Item</label>
-                            <input type="text" id="couponInputCustomPerk" placeholder="e.g. Free Choco Lava Cupcake or Free Birthday Candle"
+                            <input type="text" id="couponInputCustomPerk"
+                                placeholder="e.g. Free Choco Lava Cupcake or Free Birthday Candle"
                                 oninput="updateCouponModalPreview()">
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Shown to customer when promo code is applied</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Shown to customer
+                                when promo code is applied</span>
                         </div>
                         <div class="form-group">
                             <label>Optional Extra Discount (₹)</label>
                             <div style="position: relative;">
-                                <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
-                                <input type="number" id="couponInputCustomAmount" min="0" value="0"
-                                    placeholder="0" style="padding-left: 26px;" oninput="updateCouponModalPreview()">
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
+                                <input type="number" id="couponInputCustomAmount" min="0" value="0" placeholder="0"
+                                    style="padding-left: 26px;" oninput="updateCouponModalPreview()">
                             </div>
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Leave 0 for perk/gift only, or add extra ₹ OFF</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Leave 0 for
+                                perk/gift only, or add extra ₹ OFF</span>
                         </div>
                     </div>
 
@@ -3050,16 +3127,19 @@
                         <div class="form-group">
                             <label>Minimum Cart Total (₹)</label>
                             <div style="position: relative;">
-                                <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
-                                <input type="number" id="couponInputMinOrder" min="0" value="149"
-                                    placeholder="e.g. 149" style="padding-left: 26px;" oninput="updateCouponModalPreview()">
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">₹</span>
+                                <input type="number" id="couponInputMinOrder" min="0" value="149" placeholder="e.g. 149"
+                                    style="padding-left: 26px;" oninput="updateCouponModalPreview()">
                             </div>
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Min item subtotal required to apply this coupon</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Min item subtotal
+                                required to apply this coupon</span>
                         </div>
                         <div class="form-group">
                             <label>Valid Till / Expiry Date (Optional)</label>
                             <input type="date" id="couponInputExpiry" oninput="updateCouponModalPreview()">
-                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Leave blank for permanent coupon with no expiration</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Leave blank for
+                                permanent coupon with no expiration</span>
                         </div>
                     </div>
 
@@ -3072,7 +3152,8 @@
                         </div>
                         <div class="form-group">
                             <label>Tag Color Preset</label>
-                            <select id="couponInputTagPreset" onchange="applyCouponTagPreset(this.value); updateCouponModalPreview();">
+                            <select id="couponInputTagPreset"
+                                onchange="applyCouponTagPreset(this.value); updateCouponModalPreview();">
                                 <option value="green">Emerald Green (Savings / Deal)</option>
                                 <option value="red">Fiery Red (Hot Deal 🔥)</option>
                                 <option value="purple">Royal Purple (Students 🎓)</option>
@@ -3097,72 +3178,97 @@
 
                     <!-- Special Conditions & Active Switch -->
                     <div class="form-row-2" style="margin-top: 8px;">
-                        <div style="background: rgba(124, 92, 252, 0.08); border: 1px solid rgba(124, 92, 252, 0.2); border-radius: 12px; padding: 12px 14px;">
-                            <label class="checkbox-label" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
+                        <div
+                            style="background: rgba(124, 92, 252, 0.08); border: 1px solid rgba(124, 92, 252, 0.2); border-radius: 12px; padding: 12px 14px;">
+                            <label class="checkbox-label"
+                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
                                 <div>
-                                    <strong style="font-size: 13px; color: #a78bfa; display: flex; align-items: center; gap: 6px;">
+                                    <strong
+                                        style="font-size: 13px; color: #a78bfa; display: flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-graduation-cap"></i> Students Only
                                     </strong>
-                                    <span style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
+                                    <span
+                                        style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
                                         Requires student verification badge
                                     </span>
                                 </div>
-                                <input type="checkbox" id="couponInputIsStudent" onchange="updateCouponModalPreview()" style="width: 18px; height: 18px; cursor: pointer;">
+                                <input type="checkbox" id="couponInputIsStudent" onchange="updateCouponModalPreview()"
+                                    style="width: 18px; height: 18px; cursor: pointer;">
                             </label>
                         </div>
 
-                        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px; padding: 12px 14px;">
-                            <label class="checkbox-label" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
+                        <div
+                            style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px; padding: 12px 14px;">
+                            <label class="checkbox-label"
+                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
                                 <div>
-                                    <strong style="font-size: 13px; color: #34d399; display: flex; align-items: center; gap: 6px;">
+                                    <strong
+                                        style="font-size: 13px; color: #34d399; display: flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-circle-check"></i> Published & Active
                                     </strong>
-                                    <span style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
+                                    <span
+                                        style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
                                         Available in customer cart immediately
                                     </span>
                                 </div>
-                                <input type="checkbox" id="couponInputIsActive" checked onchange="updateCouponModalPreview()" style="width: 18px; height: 18px; cursor: pointer;">
+                                <input type="checkbox" id="couponInputIsActive" checked
+                                    onchange="updateCouponModalPreview()"
+                                    style="width: 18px; height: 18px; cursor: pointer;">
                             </label>
                         </div>
 
-                        <div style="background: rgba(100, 116, 139, 0.08); border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 12px; padding: 12px 14px;">
-                            <label class="checkbox-label" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
+                        <div
+                            style="background: rgba(100, 116, 139, 0.08); border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 12px; padding: 12px 14px;">
+                            <label class="checkbox-label"
+                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
                                 <div>
-                                    <strong style="font-size: 13px; color: #475569; display: flex; align-items: center; gap: 6px;">
+                                    <strong
+                                        style="font-size: 13px; color: #475569; display: flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-eye-slash"></i> Hide from Cart List
                                     </strong>
-                                    <span style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
+                                    <span
+                                        style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
                                         Hidden from cart offers, works if typed
                                     </span>
                                 </div>
-                                <input type="checkbox" id="couponInputIsHidden" onchange="updateCouponModalPreview()" style="width: 18px; height: 18px; cursor: pointer;">
+                                <input type="checkbox" id="couponInputIsHidden" onchange="updateCouponModalPreview()"
+                                    style="width: 18px; height: 18px; cursor: pointer;">
                             </label>
                         </div>
 
-                        <div style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.25); border-radius: 12px; padding: 12px 14px;">
-                            <label class="checkbox-label" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
+                        <div
+                            style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.25); border-radius: 12px; padding: 12px 14px;">
+                            <label class="checkbox-label"
+                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0;">
                                 <div>
-                                    <strong style="font-size: 13px; color: #6d28d9; display: flex; align-items: center; gap: 6px;">
+                                    <strong
+                                        style="font-size: 13px; color: #6d28d9; display: flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-lock"></i> One-Time Use Only
                                     </strong>
-                                    <span style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
+                                    <span
+                                        style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px;">
                                         Each customer can redeem once
                                     </span>
                                 </div>
-                                <input type="checkbox" id="couponInputOneTime" onchange="updateCouponModalPreview()" style="width: 18px; height: 18px; cursor: pointer;">
+                                <input type="checkbox" id="couponInputOneTime" onchange="updateCouponModalPreview()"
+                                    style="width: 18px; height: 18px; cursor: pointer;">
                             </label>
                         </div>
                     </div>
 
                     <!-- Live Customer Cart Preview Sandbox -->
                     <div class="modal-preview-section" style="margin-top: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <span style="font-size: 12px; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span
+                                style="font-size: 12px; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px;">
                                 <i class="fa-solid fa-eye" style="color: #10b981;"></i> Customer Cart Live Preview
                             </span>
-                            <span style="font-size: 11px; color: var(--text-muted);">How customers see this offer in their cart</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">How customers see this offer in
+                                their cart</span>
                         </div>
-                        <div id="couponModalLivePreview" class="coupon-preview-container" style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px;">
+                        <div id="couponModalLivePreview" class="coupon-preview-container"
+                            style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px;">
                             <!-- Populated in real-time by updateCouponModalPreview() -->
                         </div>
                     </div>
@@ -3212,13 +3318,15 @@
                 </div>
                 <div>
                     <span class="incoming-badge">NEW LIVE ORDER</span>
-                    <h3 id="incomingOrderTitle" style="margin: 2px 0 0; font-size: 20px; font-weight: 900; color: #ffffff;">Order #CL-...</h3>
+                    <h3 id="incomingOrderTitle"
+                        style="margin: 2px 0 0; font-size: 20px; font-weight: 900; color: #ffffff;">Order #CL-...</h3>
                 </div>
                 <button type="button" class="incoming-mute-btn" onclick="stopOrderSiren()" title="Silence Siren">
                     <i class="fa-solid fa-volume-xmark"></i> Mute
                 </button>
             </div>
-            <div class="modal-body" id="incomingOrderBody" style="padding: 18px 20px; max-height: 55vh; overflow-y: auto;">
+            <div class="modal-body" id="incomingOrderBody"
+                style="padding: 18px 20px; max-height: 55vh; overflow-y: auto;">
                 <!-- Populated dynamically by admin.js -->
             </div>
             <div class="incoming-order-actions">
