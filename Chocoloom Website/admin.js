@@ -5441,7 +5441,35 @@ async function syncProductToSupabase(prod) {
                     }
                 } else {
                     lastError = await patchRes.text();
-                    console.error(`❌ [Supabase REST PATCH Error] ${patchRes.status}:`, lastError);
+                    console.warn(`⚠️ [Supabase REST PATCH Retry Core] ${patchRes.status}:`, lastError);
+                    const corePayload = {
+                        name: payload.name,
+                        price: payload.price,
+                        discount_price: payload.discount_price,
+                        price_half_kg: payload.price_half_kg,
+                        price_1kg: payload.price_1kg,
+                        price_1_5kg: payload.price_1_5kg,
+                        price_2kg: payload.price_2kg,
+                        price_3kg: payload.price_3kg,
+                        cooling_price_half_kg: payload.cooling_price_half_kg,
+                        category: payload.category,
+                        description: payload.description,
+                        image_url: payload.image_url,
+                        is_available: payload.is_available,
+                        updated_at: payload.updated_at
+                    };
+                    const retryRes = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?id=eq.${targetId}`, {
+                        method: 'PATCH',
+                        headers: restHeaders,
+                        body: JSON.stringify(corePayload)
+                    });
+                    if (retryRes.ok) {
+                        const retryData = await retryRes.json();
+                        if (Array.isArray(retryData) && retryData.length > 0) {
+                            prod.sql_id = targetId;
+                            updated = true;
+                        }
+                    }
                 }
             } catch (fetchErr) {
                 lastError = fetchErr.message;
@@ -6006,6 +6034,21 @@ async function syncProductMetaToCloud(prod) {
     try {
         const meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
         const entry = {
+            price: Number(prod.price || 0),
+            originalPrice: Number(prod.originalPrice || prod.original_price || prod.price || 0),
+            price_half_kg: Number(prod.price_half_kg || prod.price || 0),
+            price_1kg: Number(prod.price_1kg || (Number(prod.price || 0) + 400)),
+            price_1_5kg: Number(prod.price_1_5kg || (Number(prod.price || 0) + 800)),
+            price_2kg: Number(prod.price_2kg || (Number(prod.price || 0) + 1200)),
+            price_3kg: Number(prod.price_3kg || (Number(prod.price || 0) + 2000)),
+            cooling_price_half_kg: Number(prod.cooling_price_half_kg || 50),
+            name: String(prod.name || '').trim(),
+            category: String(prod.category || ''),
+            description: String(prod.description || ''),
+            image_url: String(prod.image_url || prod.image || ''),
+            is_available: prod.is_available !== false,
+            flavour: prod.flavour || '',
+            flavour_prices: (prod.flavour_prices && typeof prod.flavour_prices === 'object') ? prod.flavour_prices : {},
             enabled_weights: Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null,
             isDirectAdd: Boolean(prod.isDirectAdd),
             isVeg: prod.isVeg !== false,

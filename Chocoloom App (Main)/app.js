@@ -1896,9 +1896,10 @@ async function fetchLiveProductsFromSupabase(forceRefresh = false) {
         }
     }
 
-    // Direct REST API fallback
+    // Direct REST API fallback (bypass browser HTTP cache)
     try {
-        const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?select=*`, {
+        const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?select=*&_t=${Date.now()}`, {
+            cache: 'no-store',
             headers: {
                 'apikey': SUPABASE_CONFIG.anonKey,
                 'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
@@ -2013,49 +2014,24 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
 
             if (liveItem.is_available !== undefined) {
                 const itemIsAvail = (liveItem.is_available !== false && liveItem.is_available !== 'false' && liveItem.is_available !== 0 && liveItem.is_available !== '0');
-                let effectiveIsAvail = itemIsAvail;
-                if (over && over.is_available !== undefined) {
-                    effectiveIsAvail = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
-                }
-                if (match.is_available !== effectiveIsAvail) {
-                    match.is_available = effectiveIsAvail;
+                if (match.is_available !== itemIsAvail) {
+                    match.is_available = itemIsAvail;
                     anyPriceUpdated = true;
                 }
             }
-            if (over && over.name) {
-                if (match.name !== over.name) {
-                    match.name = over.name;
-                    anyPriceUpdated = true;
-                }
-            } else if (liveItem.name && match.name !== liveItem.name) {
+            if (liveItem.name && match.name !== liveItem.name) {
                 match.name = liveItem.name;
                 anyPriceUpdated = true;
             }
-            if (over && over.category) {
-                if (match.category !== over.category) {
-                    match.category = over.category;
-                    anyPriceUpdated = true;
-                }
-            } else if (liveItem.category && match.category !== liveItem.category) {
+            if (liveItem.category && match.category !== liveItem.category) {
                 match.category = liveItem.category;
                 anyPriceUpdated = true;
             }
-            if (over && (over.image || over.image_url)) {
-                const oImg = over.image_url || over.image;
-                if (match.image !== oImg) {
-                    match.image = oImg;
-                    anyPriceUpdated = true;
-                }
-            } else if (liveItem.image_url && match.image !== liveItem.image_url) {
+            if (liveItem.image_url && match.image !== liveItem.image_url) {
                 match.image = liveItem.image_url;
                 anyPriceUpdated = true;
             }
-            if (over && over.description !== undefined) {
-                if (match.description !== over.description) {
-                    match.description = over.description;
-                    anyPriceUpdated = true;
-                }
-            } else if (liveItem.description && match.description !== liveItem.description) {
+            if (liveItem.description !== undefined && match.description !== liveItem.description) {
                 match.description = liveItem.description;
                 anyPriceUpdated = true;
             }
@@ -2221,13 +2197,11 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
                 dbCache[normalizeKey(lp.name)] = pObj;
             }
         });
-        if (anyPriceUpdated || !localStorage.getItem('chocoloom_db_catalog_cache')) {
-            try {
-                localStorage.setItem('chocoloom_db_catalog_cache', JSON.stringify(dbCache));
-                const curO = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
-                localStorage.setItem('chocoloom_price_overrides', JSON.stringify({ ...dbCache, ...curO }));
-            } catch (e) { }
-        }
+        try {
+            localStorage.setItem('chocoloom_db_catalog_cache', JSON.stringify(dbCache));
+            const curO = JSON.parse(localStorage.getItem('chocoloom_price_overrides') || '{}');
+            localStorage.setItem('chocoloom_price_overrides', JSON.stringify({ ...curO, ...dbCache }));
+        } catch (e) { }
     } catch (e) { }
 
     // Sync any items currently in AppState.cart
@@ -2472,20 +2446,20 @@ async function initSupabaseSync() {
     }
 }
 
-// Background Passive Polling: Check Cloud database fallback (Realtime WebSocket handles instant push)
-// Optimized to 10 minutes to minimize Supabase Egress (Realtime WebSocket handles live push)
+// Background Passive Polling: Refresh live catalog & store_settings every 45s when tab is visible
 if (typeof window !== 'undefined') {
     setInterval(async () => {
         try {
             if (document.visibilityState === 'visible') {
-                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v3');
-                const isExpired = !rawCached || (Date.now() - (JSON.parse(rawCached)?.timestamp || 0) > 600000);
-                if (isExpired && typeof window.loadCatalogFromSupabase === 'function') {
+                if (typeof window.loadCatalogFromSupabase === 'function') {
                     await window.loadCatalogFromSupabase(false, true);
+                }
+                if (typeof window.syncLiveCouponsFromCloud === 'function') {
+                    await window.syncLiveCouponsFromCloud(true);
                 }
             }
         } catch (e) { }
-    }, 600000);
+    }, 45000);
 
     // Auto-refresh live catalog & settings when returning to tab
     document.addEventListener('visibilitychange', () => {
@@ -9438,6 +9412,21 @@ window.applyLiveProductMeta = function (meta) {
             menu.forEach(item => {
                 const entry = meta[item.sql_id] || meta[item.id] || (item.name ? meta[item.name.toLowerCase().trim()] : null);
                 if (entry) {
+                    if (entry.price !== undefined) item.price = Number(entry.price);
+                    if (entry.originalPrice !== undefined) item.originalPrice = Number(entry.originalPrice);
+                    if (entry.price_half_kg !== undefined) item.price_half_kg = Number(entry.price_half_kg);
+                    if (entry.price_1kg !== undefined) item.price_1kg = Number(entry.price_1kg);
+                    if (entry.price_1_5kg !== undefined) item.price_1_5kg = Number(entry.price_1_5kg);
+                    if (entry.price_2kg !== undefined) item.price_2kg = Number(entry.price_2kg);
+                    if (entry.price_3kg !== undefined) item.price_3kg = Number(entry.price_3kg);
+                    if (entry.cooling_price_half_kg !== undefined) item.cooling_price_half_kg = Number(entry.cooling_price_half_kg);
+                    if (entry.name) item.name = entry.name;
+                    if (entry.category) item.category = entry.category;
+                    if (entry.description !== undefined) item.description = entry.description;
+                    if (entry.image_url) { item.image = entry.image_url; item.image_url = entry.image_url; }
+                    if (entry.is_available !== undefined) item.is_available = Boolean(entry.is_available);
+                    if (entry.flavour !== undefined) item.flavour = entry.flavour;
+                    if (entry.flavour_prices && typeof entry.flavour_prices === 'object') item.flavour_prices = entry.flavour_prices;
                     if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) {
                         item.enabled_weights = entry.enabled_weights;
                     }
