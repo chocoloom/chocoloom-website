@@ -50,6 +50,7 @@ const rootFiles = [
     'landing.html',
     'spin-dhamaka.html',
     'new-year-deals.html',
+    'reference-photo.html',
     'app.js',
     'data.js',
     'react-components.js',

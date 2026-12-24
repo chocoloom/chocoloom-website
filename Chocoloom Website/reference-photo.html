@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Order by Reference Photo - Chocoloom</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .topbar-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(79, 70, 229, 0.1);
+            color: #4f46e5;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hero-card img {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .hero-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 3px;
+        }
+
+        .hero-sub {
+            font-size: 12.5px;
+            color: #475569;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .form-label i {
+            color: #4f46e5;
+            margin-right: 4px;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 24px 16px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: #4f46e5;
+            background: #f5f3ff;
+        }
+
+        .preview-wrap {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
+            max-height: 260px;
+        }
+
+        .preview-wrap img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .remove-photo-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text-input,
+        .select-input,
+        .textarea-input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #0f172a;
+            outline: none;
+        }
+
+        .text-input:focus,
+        .select-input:focus,
+        .textarea-input:focus {
+            border-color: #4f46e5;
+        }
+
+        .segment-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .segment-btn {
+            flex: 1 1 auto;
+            min-width: 72px;
+            padding: 10px 10px;
+            border-radius: 11px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .segment-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .disclaimer {
+            color: #dc2626;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .date-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .bottom-inner {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .whatsapp-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="back-btn" onclick="goBack()" aria-label="Back">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="topbar-title">Order by Reference Photo</div>
+        </div>
+        <span class="topbar-badge"><i class="fa-solid fa-camera-retro"></i> Custom Cake</span>
+    </header>
+
+    <main class="container">
+        <div class="hero-card">
+            <img src="assets/categories/bento_ref_cake.webp" alt="Order by Reference Photo">
+            <div>
+                <div class="hero-title">Upload Your Dream Cake</div>
+                <div class="hero-sub">Share a Pinterest, Instagram, or sketch photo and we will craft it fresh for you.</div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <!-- 1. Cake Reference Photo -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-cloud-arrow-up"></i> Cake Reference Photo</span>
+                    <span style="font-size: 11px; color: #64748b; font-weight: 500;">JPG, PNG, WebP</span>
+                </label>
+                <div class="upload-box" id="photoUploadDropzone" onclick="document.getElementById('photoCakeFileInput').click();">
+                    <i class="fa-solid fa-images" style="font-size: 30px; color: #4f46e5; margin-bottom: 8px;"></i>
+                    <div style="font-size: 13px; font-weight: 700; color: #1e293b;">Click to upload photo</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 3px;">Pinterest screenshot, Instagram post or sketch</div>
+                    <input type="file" id="photoCakeFileInput" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+                </div>
+                <div class="preview-wrap" id="photoCakePreviewWrap" style="display:none;">
+                    <img id="photoCakePreviewImg" src="" alt="Cake Reference Preview">
+                    <button type="button" class="remove-photo-btn" onclick="removePhotoPreview()" title="Remove photo">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Image URL -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-link"></i> Image URL</span>
+                    <span style="font-size: 11px; color: #64748b; font-weight: 500;">Optional</span>
+                </label>
+                <input type="url" class="text-input" id="photoCakeUrlInput" placeholder="Or paste Pinterest / Instagram image link..." onchange="handleUrlChange(this.value)">
+            </div>
+
+            <!-- 3. Cake Weight / Servings -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-weight-scale"></i> Cake Weight / Servings</span>
+                </label>
+                <div class="segment-row" id="photoWeightSegments">
+                    <button type="button" class="segment-btn" onclick="setWeight('0.5 kg', this)">0.5 kg</button>
+                    <button type="button" class="segment-btn active" onclick="setWeight('1.0 kg', this)">1.0 kg</button>
+                    <button type="button" class="segment-btn" onclick="setWeight('1.5 kg', this)">1.5 kg</button>
+                    <button type="button" class="segment-btn" onclick="setWeight('2.0 kg', this)">2.0 kg</button>
+                    <button type="button" class="segment-btn" onclick="setWeight('3.0 kg+', this)">3.0 kg+</button>
+                </div>
+                <div class="disclaimer">
+                    <span>⚠️</span>
+                    <span>Selected weight is subject to design feasibility. Final weight and price will be confirmed via WhatsApp.</span>
+                </div>
+            </div>
+
+            <!-- 4. Normal / Cooling category -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-layer-group"></i> Cake Category</span>
+                </label>
+                <div class="segment-row">
+                    <button type="button" class="segment-btn active" onclick="setCategory('normal', this)">🎂 Normal Cakes</button>
+                    <button type="button" class="segment-btn" onclick="setCategory('cooling', this)">❄️ Cooling Cakes</button>
+                </div>
+            </div>
+
+            <!-- 5. Cake Flavour -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-wand-magic-sparkles"></i> Cake Flavour</span>
+                    <span id="photoFlavourCategoryBadge" style="font-size: 11px; color: #4f46e5; font-weight: 700;">Normal Cakes (5 Flavours)</span>
+                </label>
+                <select class="select-input" id="photoCakeFlavorSelect" onchange="state.flavor = this.value;"></select>
+            </div>
+
+            <!-- 6. Egg / Eggless -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span><i class="fa-solid fa-egg"></i> Cake Type (Egg / Eggless)</span>
+                    <span id="photoEgglessBadge" style="font-size: 11px; font-weight: 700; color: #64748b;">Regular base price</span>
+                </label>
+                <div class="segment-row">
+                    <button type="button" class="segment-btn active" onclick="setEggOption(false, this)">🥚 With Egg</button>
+                    <button type="button" class="segment-btn" onclick="setEggOption(true, this)">🌱 100% Pure Eggless</button>
+                </div>
+                <div id="photoEgglessNote" style="font-size: 11.5px; color: #64748b; font-weight: 600;">
+                    🥚 Standard recipe with egg. Regular base price.
+                </div>
+            </div>
+
+            <!-- 7. Message / Name on Cake -->
+            <div class="form-group">
+                <label class="form-label"><span><i class="fa-solid fa-pen-nib"></i> Message / Name on Cake</span></label>
+                <input type="text" class="text-input" id="photoCakeMessageInput" placeholder="e.g. Happy 21st Birthday Diya! ✨" oninput="state.message = this.value;">
+            </div>
+
+            <!-- 8. Required Date & Time -->
+            <div class="form-group">
+                <label class="form-label"><span><i class="fa-regular fa-calendar-check"></i> Required Date & Time</span></label>
+                <div class="date-row">
+                    <input type="date" class="text-input" id="photoCakeDateInput" onchange="state.date = this.value;">
+                    <input type="time" class="text-input" id="photoCakeTimeInput" onchange="state.time = this.value;">
+                </div>
+            </div>
+
+            <!-- 9. Special Design Notes -->
+            <div class="form-group">
+                <label class="form-label"><span><i class="fa-regular fa-message"></i> Special Design Notes</span></label>
+                <textarea class="textarea-input" id="photoCakeNotesInput" rows="2" placeholder="Mention color palette, dietary requests or specific topper requirements..." oninput="state.notes = this.value;"></textarea>
+            </div>
+        </div>
+    </main>
+
+    <div class="bottom-bar">
+        <div class="bottom-inner">
+            <button type="button" class="whatsapp-btn" onclick="sendToWhatsApp()">
+                <i class="fa-brands fa-whatsapp" style="font-size: 19px;"></i>
+                <span>Order on WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const NORMAL_FLAVOURS = ['Vanilla', 'Butterscotch', 'Strawberry', 'Pineapple', 'Chocolate'];
+        const COOLING_FLAVOURS = [
+            'Vanilla', 'Butterscotch', 'Strawberry', 'Pineapple', 'Blueberry',
+            'Black Currant', 'Chocolate', 'Black Forest', 'Milk Badam', 'Honey Almond',
+            'Red Velvet', 'White Forest', 'Caramel', 'Milky Butterscotch', 'Nutty Bubble'
+        ];
+
+        const state = {
+            photoUrl: '',
+            weight: '1.0 kg',
+            category: 'normal',
+            flavor: 'Vanilla',
+            isEggless: false,
+            message: '',
+            date: '',
+            time: '',
+            notes: ''
+        };
+
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = 'order.html';
+            }
+        }
+
+        function renderFlavours() {
+            const list = state.category === 'cooling' ? COOLING_FLAVOURS : NORMAL_FLAVOURS;
+            const select = document.getElementById('photoCakeFlavorSelect');
+            const badge = document.getElementById('photoFlavourCategoryBadge');
+            if (badge) {
+                badge.textContent = state.category === 'cooling' ? 'Cooling Cakes (15 Flavours)' : 'Normal Cakes (5 Flavours)';
+                badge.style.color = state.category === 'cooling' ? '#0284c7' : '#4f46e5';
+            }
+            if (!list.includes(state.flavor)) state.flavor = list[0];
+            select.innerHTML = list.map(f => `<option value="${f}" ${f === state.flavor ? 'selected' : ''}>${f}</option>`).join('');
+            select.value = state.flavor;
+        }
+
+        function updateEgglessDisplay() {
+            const badge = document.getElementById('photoEgglessBadge');
+            const note = document.getElementById('photoEgglessNote');
+            if (!state.isEggless) {
+                badge.textContent = 'Regular base price';
+                badge.style.color = '#64748b';
+                note.innerHTML = '🥚 Standard recipe with egg. Regular base price.';
+                note.style.color = '#64748b';
+                return;
+            }
+            let amt = '+₹118';
+            let desc = '🌱 Eggless surcharge: <strong>+₹118</strong> (+₹59 per 0.5 kg)';
+            if (state.weight === '0.5 kg') { amt = '+₹59'; desc = '🌱 Eggless surcharge: <strong>+₹59</strong> (+₹59 per 0.5 kg)'; }
+            else if (state.weight === '1.5 kg') { amt = '+₹177'; desc = '🌱 Eggless surcharge: <strong>+₹177</strong> (+₹59 per 0.5 kg)'; }
+            else if (state.weight === '2.0 kg') { amt = '+₹236'; desc = '🌱 Eggless surcharge: <strong>+₹236</strong> (+₹59 per 0.5 kg)'; }
+            else if (state.weight === '3.0 kg+') { amt = 'Confirm on WhatsApp'; desc = '🌱 Eggless surcharge: <strong>+₹59 per 0.5 kg</strong> (confirmed via WhatsApp)'; }
+            badge.textContent = amt;
+            badge.style.color = '#16a34a';
+            note.innerHTML = desc;
+            note.style.color = '#15803d';
+        }
+
+        function setActive(btn) {
+            btn.parentNode.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function setWeight(w, btn) {
+            state.weight = w;
+            setActive(btn);
+            updateEgglessDisplay();
+        }
+
+        function setCategory(cat, btn) {
+            state.category = cat;
+            setActive(btn);
+            renderFlavours();
+        }
+
+        function setEggOption(val, btn) {
+            state.isEggless = Boolean(val);
+            setActive(btn);
+            updateEgglessDisplay();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                state.photoUrl = e.target.result;
+                document.getElementById('photoCakePreviewImg').src = state.photoUrl;
+                document.getElementById('photoCakePreviewWrap').style.display = 'block';
+                document.getElementById('photoUploadDropzone').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUrlChange(val) {
+            const clean = (val || '').trim();
+            state.photoUrl = clean;
+            if (clean) {
+                document.getElementById('photoCakePreviewImg').src = clean;
+                document.getElementById('photoCakePreviewWrap').style.display = 'block';
+                document.getElementById('photoUploadDropzone').style.display = 'none';
+            }
+        }
+
+        function removePhotoPreview() {
+            state.photoUrl = '';
+            document.getElementById('photoCakeFileInput').value = '';
+            document.getElementById('photoCakeUrlInput').value = '';
+            document.getElementById('photoCakePreviewWrap').style.display = 'none';
+            document.getElementById('photoUploadDropzone').style.display = 'block';
+        }
+
+        function sendToWhatsApp() {
+            const dateInput = document.getElementById('photoCakeDateInput');
+            const dateVal = dateInput.value;
+            if (!dateVal) {
+                alert('Please select your required delivery date.');
+                dateInput.focus();
+                return;
+            }
+            const timeVal = document.getElementById('photoCakeTimeInput').value;
+            const photoUrl = document.getElementById('photoCakeUrlInput').value.trim();
+            const cakeMessage = document.getElementById('photoCakeMessageInput').value.trim();
+            const designNotes = document.getElementById('photoCakeNotesInput').value.trim();
+
+            let surchargeText = 'None (Regular Base Price)';
+            if (state.isEggless) {
+                if (state.weight === '0.5 kg') surchargeText = '+₹59 (+₹59 per 0.5 kg)';
+                else if (state.weight === '1.0 kg') surchargeText = '+₹118 (+₹59 per 0.5 kg)';
+                else if (state.weight === '1.5 kg') surchargeText = '+₹177 (+₹59 per 0.5 kg)';
+                else if (state.weight === '2.0 kg') surchargeText = '+₹236 (+₹59 per 0.5 kg)';
+                else if (state.weight === '3.0 kg+') surchargeText = 'To be calculated based on actual confirmed weight (+₹59 per 0.5 kg)';
+                else surchargeText = '+₹59 per 0.5 kg';
+            }
+
+            const categoryLabel = state.category === 'cooling' ? 'Cooling Cakes' : 'Normal Cakes';
+            const eggLabel = state.isEggless ? '100% Pure Eggless' : 'With Egg';
+
+            let photoText = 'Customer will attach photo directly in this chat';
+            if (photoUrl && /^https?:\/\//i.test(photoUrl)) photoText = photoUrl;
+            else if (state.photoUrl && state.photoUrl.startsWith('data:image')) photoText = '[Reference photo uploaded — will share directly in chat]';
+
+            const text =
+                `*🎂 CHOCOLOOM – REFERENCE PHOTO CAKE ENQUIRY*\n\n` +
+                `• *Cake Category:* ${categoryLabel}\n` +
+                `• *Selected Flavour:* ${state.flavor || 'Vanilla'}\n` +
+                `• *Preferred Weight:* ${state.weight || '1.0 kg'}\n` +
+                `• *Cake Type:* ${eggLabel}\n` +
+                `• *Eggless Surcharge:* ${surchargeText}\n` +
+                `• *Message / Name on Cake:* ${cakeMessage || 'None'}\n` +
+                `• *Required Date:* ${dateVal}\n` +
+                `• *Required Time:* ${timeVal || 'Anytime'}\n` +
+                `• *Reference Photo / Link:* ${photoText}\n` +
+                `• *Special Design Notes:* ${designNotes || 'None'}\n\n` +
+                `⚠️ *Reminder:* Selected weight is subject to design feasibility. Final weight and price will be confirmed via WhatsApp.\n\n` +
+                `_Please review my cake design and confirm feasibility & pricing!_ ✨`;
+
+            const targetUrl = `https://wa.me/919849783788?text=${encodeURIComponent(text)}`;
+            const win = window.open(targetUrl, '_blank');
+            if (!win || win.closed || typeof win.closed === 'undefined') {
+                window.location.href = targetUrl;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('photoCakeDateInput');
+            if (dateInput) {
+                try { dateInput.min = new Date().toISOString().split('T')[0]; } catch (e) { }
+            }
+            renderFlavours();
+            updateEgglessDisplay();
+        });
+    </script>
+</body>
+
+</html>
