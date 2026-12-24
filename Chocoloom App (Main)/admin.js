@@ -2661,7 +2661,7 @@ window.loadAllProducts = async function () {
                 category: r.category || 'Specialty Cakes',
                 image: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
                 image_url: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
-                isVeg: true,
+                isVeg: (r.is_veg !== undefined ? (r.is_veg !== false && r.is_veg !== 'false') : true),
                 is_available: r.is_available !== false,
                 stock: Number(r.stock || 100),
                 has_weight: r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : true,
@@ -2684,7 +2684,7 @@ window.loadAllProducts = async function () {
                 });
             } catch (e) { }
 
-            // Apply any local price/stock overrides
+            // Apply any local price/stock/customization overrides
             try {
                 const overrides = JSON.parse(localStorage.getItem("chocoloom_price_overrides") || "{}");
                 mappedProds.forEach(p => {
@@ -2696,10 +2696,28 @@ window.loadAllProducts = async function () {
                         if (over.is_available !== undefined) p.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
                         if (over.name) p.name = over.name;
                         if (over.category) p.category = over.category;
+                        if (over.description !== undefined) p.description = over.description;
                         if (over.image) { p.image = over.image; p.image_url = over.image; }
+                        if (over.price_half_kg !== undefined) p.price_half_kg = Number(over.price_half_kg);
+                        if (over.price_1kg !== undefined) p.price_1kg = Number(over.price_1kg);
+                        if (over.price_1_5kg !== undefined) p.price_1_5kg = Number(over.price_1_5kg);
+                        if (over.price_2kg !== undefined) p.price_2kg = Number(over.price_2kg);
+                        if (over.price_3kg !== undefined) p.price_3kg = Number(over.price_3kg);
+                        if (over.cooling_price_half_kg !== undefined) p.cooling_price_half_kg = Number(over.cooling_price_half_kg);
+                        if (over.has_weight !== undefined) p.has_weight = Boolean(over.has_weight);
+                        if (Array.isArray(over.enabled_weights)) p.enabled_weights = over.enabled_weights;
+                        if (over.has_cooling !== undefined) p.has_cooling = Boolean(over.has_cooling);
+                        if (over.has_flavours !== undefined) p.has_flavours = Boolean(over.has_flavours);
+                        if (over.isVeg !== undefined) p.isVeg = Boolean(over.isVeg);
+                        if (over.isUniSpecial !== undefined) p.isUniSpecial = Boolean(over.isUniSpecial);
+                        if (over.isDirectAdd !== undefined) p.isDirectAdd = Boolean(over.isDirectAdd);
+                        if (over.flavour !== undefined) p.flavour = over.flavour;
+                        if (over.flavour_prices !== undefined) p.flavour_prices = over.flavour_prices;
                     }
                 });
             } catch (e) { }
+
+            await loadAndMergeAdminProductMeta(mappedProds);
 
             // Filter out deleted items
             try {
@@ -2771,7 +2789,7 @@ window.loadAllProducts = async function () {
                     category: r.category || 'Specialty Cakes',
                     image: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
                     image_url: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
-                    isVeg: true,
+                    isVeg: (r.is_veg !== undefined ? (r.is_veg !== false && r.is_veg !== 'false') : true),
                     is_available: r.is_available !== false,
                     stock: Number(r.stock || 100),
                     has_weight: r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : true,
@@ -2803,10 +2821,28 @@ window.loadAllProducts = async function () {
                             if (over.is_available !== undefined) p.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
                             if (over.name) p.name = over.name;
                             if (over.category) p.category = over.category;
+                            if (over.description !== undefined) p.description = over.description;
                             if (over.image) { p.image = over.image; p.image_url = over.image; }
+                            if (over.price_half_kg !== undefined) p.price_half_kg = Number(over.price_half_kg);
+                            if (over.price_1kg !== undefined) p.price_1kg = Number(over.price_1kg);
+                            if (over.price_1_5kg !== undefined) p.price_1_5kg = Number(over.price_1_5kg);
+                            if (over.price_2kg !== undefined) p.price_2kg = Number(over.price_2kg);
+                            if (over.price_3kg !== undefined) p.price_3kg = Number(over.price_3kg);
+                            if (over.cooling_price_half_kg !== undefined) p.cooling_price_half_kg = Number(over.cooling_price_half_kg);
+                            if (over.has_weight !== undefined) p.has_weight = Boolean(over.has_weight);
+                            if (Array.isArray(over.enabled_weights)) p.enabled_weights = over.enabled_weights;
+                            if (over.has_cooling !== undefined) p.has_cooling = Boolean(over.has_cooling);
+                            if (over.has_flavours !== undefined) p.has_flavours = Boolean(over.has_flavours);
+                            if (over.isVeg !== undefined) p.isVeg = Boolean(over.isVeg);
+                            if (over.isUniSpecial !== undefined) p.isUniSpecial = Boolean(over.isUniSpecial);
+                            if (over.isDirectAdd !== undefined) p.isDirectAdd = Boolean(over.isDirectAdd);
+                            if (over.flavour !== undefined) p.flavour = over.flavour;
+                            if (over.flavour_prices !== undefined) p.flavour_prices = over.flavour_prices;
                         }
                     });
                 } catch (e) { }
+
+                await loadAndMergeAdminProductMeta(mappedNeon);
 
                 // Filter deleted items
                 try {
@@ -2936,6 +2972,12 @@ window.loadAllProducts = async function () {
                         if (liveItem.category) match.category = liveItem.category;
                         if (liveItem.description) match.description = liveItem.description;
                         if (liveItem.image_url) match.image = liveItem.image_url;
+                        if (liveItem.has_weight !== undefined) match.has_weight = (liveItem.has_weight === true || liveItem.has_weight === 'true');
+                        if (liveItem.has_cooling !== undefined) match.has_cooling = (liveItem.has_cooling === true || liveItem.has_cooling === 'true');
+                        if (liveItem.has_flavours !== undefined) match.has_flavours = (liveItem.has_flavours === true || liveItem.has_flavours === 'true');
+                        if (liveItem.is_veg !== undefined) match.isVeg = (liveItem.is_veg !== false && liveItem.is_veg !== 'false');
+                        if (liveItem.flavour !== undefined) match.flavour = liveItem.flavour;
+                        if (liveItem.flavour_prices && typeof liveItem.flavour_prices === 'object') match.flavour_prices = liveItem.flavour_prices;
                     } else if (liveItem.is_available !== false) {
                         baseList.push({
                             id: "choco_sql_" + liveItem.id,
@@ -2983,6 +3025,12 @@ window.loadAllProducts = async function () {
                         if (liveItem.category) match.category = liveItem.category;
                         if (liveItem.description) match.description = liveItem.description;
                         if (liveItem.image_url) match.image = liveItem.image_url;
+                        if (liveItem.has_weight !== undefined) match.has_weight = (liveItem.has_weight === true || liveItem.has_weight === 'true');
+                        if (liveItem.has_cooling !== undefined) match.has_cooling = (liveItem.has_cooling === true || liveItem.has_cooling === 'true');
+                        if (liveItem.has_flavours !== undefined) match.has_flavours = (liveItem.has_flavours === true || liveItem.has_flavours === 'true');
+                        if (liveItem.is_veg !== undefined) match.isVeg = (liveItem.is_veg !== false && liveItem.is_veg !== 'false');
+                        if (liveItem.flavour !== undefined) match.flavour = liveItem.flavour;
+                        if (liveItem.flavour_prices && typeof liveItem.flavour_prices === 'object') match.flavour_prices = liveItem.flavour_prices;
                     } else if (liveItem.is_available !== false) {
                         baseList.push({
                             id: "choco_neon_" + liveItem.id,
@@ -3003,6 +3051,8 @@ window.loadAllProducts = async function () {
     } catch (e) {
         console.warn("Neon products fetch exception:", e);
     }
+
+    await loadAndMergeAdminProductMeta(baseList);
 
     AdminState.products = baseList;
 
@@ -4190,6 +4240,20 @@ window.openAddProductModal = function () {
 window.openEditProductModal = function (productId) {
     const prod = AdminState.products.find(p => p.id === productId || p.sql_id === productId || String(p.id) === String(productId) || String(p.sql_id) === String(productId));
     if (!prod) return;
+
+    try {
+        const meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+        const entry = meta[prod.sql_id] || meta[prod.id] || (prod.name ? meta[prod.name.toLowerCase().trim()] : null);
+        if (entry) {
+            if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) prod.enabled_weights = entry.enabled_weights;
+            if (entry.isDirectAdd !== undefined) prod.isDirectAdd = Boolean(entry.isDirectAdd);
+            if (entry.isVeg !== undefined) prod.isVeg = Boolean(entry.isVeg);
+            if (entry.isUniSpecial !== undefined) prod.isUniSpecial = Boolean(entry.isUniSpecial);
+            if (entry.has_weight !== undefined) prod.has_weight = Boolean(entry.has_weight);
+            if (entry.has_cooling !== undefined) prod.has_cooling = Boolean(entry.has_cooling);
+            if (entry.has_flavours !== undefined) prod.has_flavours = Boolean(entry.has_flavours);
+        }
+    } catch (e) { }
 
     const modal = document.getElementById("productModal");
     const title = document.getElementById("productModalTitle");
@@ -5889,6 +5953,53 @@ function broadcastProductUpdate(action, prod) {
     } catch (e) { }
 }
 
+// Load persisted product_meta_json from Neon/Supabase store_settings and merge into Admin products
+async function loadAndMergeAdminProductMeta(productsList) {
+    if (!Array.isArray(productsList) || productsList.length === 0) return;
+    let meta = {};
+    try {
+        meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+    } catch (e) { meta = {}; }
+
+    let cloudMeta = null;
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'product_meta_json' LIMIT 1;`;
+            if (Array.isArray(rows) && rows[0]?.value) {
+                cloudMeta = JSON.parse(rows[0].value);
+            }
+        }
+    } catch (e) { }
+
+    if (!cloudMeta && supabaseClient) {
+        try {
+            const { data, error } = await supabaseClient.from('store_settings').select('value').eq('key', 'product_meta_json').limit(1);
+            if (!error && Array.isArray(data) && data[0]?.value) {
+                cloudMeta = JSON.parse(data[0].value);
+            }
+        } catch (e) { }
+    }
+
+    if (cloudMeta && typeof cloudMeta === 'object') {
+        meta = { ...meta, ...cloudMeta };
+        try { localStorage.setItem('chocoloom_product_meta', JSON.stringify(meta)); } catch (e) { }
+    }
+
+    productsList.forEach(p => {
+        const entry = meta[p.sql_id] || meta[p.id] || (p.name ? meta[p.name.toLowerCase().trim()] : null);
+        if (entry && typeof entry === 'object') {
+            if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) p.enabled_weights = entry.enabled_weights;
+            if (entry.isDirectAdd !== undefined) p.isDirectAdd = Boolean(entry.isDirectAdd);
+            if (entry.isVeg !== undefined) p.isVeg = Boolean(entry.isVeg);
+            if (entry.isUniSpecial !== undefined) p.isUniSpecial = Boolean(entry.isUniSpecial);
+            if (entry.has_weight !== undefined) p.has_weight = Boolean(entry.has_weight);
+            if (entry.has_cooling !== undefined) p.has_cooling = Boolean(entry.has_cooling);
+            if (entry.has_flavours !== undefined) p.has_flavours = Boolean(entry.has_flavours);
+        }
+    });
+}
+
 // Persist extra product metadata (enabled_weights, isDirectAdd) to Neon & Supabase store_settings
 async function syncProductMetaToCloud(prod) {
     if (!prod) return;
@@ -5898,6 +6009,7 @@ async function syncProductMetaToCloud(prod) {
             enabled_weights: Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null,
             isDirectAdd: Boolean(prod.isDirectAdd),
             isVeg: prod.isVeg !== false,
+            isUniSpecial: Boolean(prod.isUniSpecial),
             has_weight: prod.has_weight !== false,
             has_cooling: prod.has_cooling !== false,
             has_flavours: Boolean(prod.has_flavours),
