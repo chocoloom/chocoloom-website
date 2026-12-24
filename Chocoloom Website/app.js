@@ -9484,10 +9484,13 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
             try {
                 if (row.key === 'store_status') {
                     const cur = localStorage.getItem('chocoloom_store_status');
+                    if (row.updated_at) {
+                        try { localStorage.setItem('chocoloom_store_status_ts', String(new Date(row.updated_at).getTime())); } catch (e) { }
+                    }
                     if (cur !== row.value) {
                         localStorage.setItem('chocoloom_store_status', row.value);
-                        if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
                     }
+                    if (typeof updateStoreOperatingStatusUI === 'function') updateStoreOperatingStatusUI();
                 } else if (row.key === 'coupons_json') {
                     const parsed = JSON.parse(row.value);
                     if (Array.isArray(parsed) && typeof window.applyLiveCouponsUpdate === 'function') {
@@ -9521,7 +9524,7 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
     try {
         const sql = typeof getNeonClient === 'function' ? getNeonClient() : null;
         if (sql) {
-            const rows = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json');`;
+            const rows = await sql`SELECT key, value, updated_at FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json');`;
             if (Array.isArray(rows) && rows.length > 0) {
                 neonApplied = applyStoreSettingsRows(rows);
                 if (neonApplied) return true;
@@ -11457,19 +11460,16 @@ window.getStoreOperatingStatus = function () {
         return { isOpen: false, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Store Closed', statusTitle: 'Store Closed' };
     }
 
-    // 2. Check admin store status toggle (if admin manually opened or closed the store)
     const adminStatus = localStorage.getItem('chocoloom_store_status');
-    if (adminStatus === 'open') {
-        return { isOpen: true, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Accepting Orders', statusTitle: 'Accepting Orders' };
-    }
-    if (adminStatus === 'closed') {
-        return { isOpen: false, openTime: '9:00 AM', closeTime: '8:30 PM', isOverridden: true, prebookingOnly: false, statusText: 'Store Closed', statusTitle: 'Store Closed' };
-    }
+    const statusTs = Number(localStorage.getItem('chocoloom_store_status_ts') || 0);
 
     try {
         const now = new Date();
         const formatter = new Intl.DateTimeFormat('en-US', {
             timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
             hour: 'numeric',
             minute: 'numeric',
             hour12: false
@@ -11479,12 +11479,36 @@ window.getStoreOperatingStatus = function () {
         if (hour === 24) hour = 0;
         const minute = parseInt(parts.find(p => p.type === 'minute').value, 10);
         const currentTotalMinutes = hour * 60 + minute;
+        const todayIst = `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
 
-        // Opens at 9:00 AM (540 mins), Closes at 8:30 PM (1230 mins) IST
+        // Opens automatically at 9:00 AM (540 mins), Closes at 8:30 PM (1230 mins) IST
         const openMinutes = 9 * 60; // 540
         const closeMinutes = 20 * 60 + 30; // 1230
+        const withinScheduledHours = currentTotalMinutes >= openMinutes && currentTotalMinutes < closeMinutes;
 
-        const isOpen = currentTotalMinutes >= openMinutes && currentTotalMinutes < closeMinutes;
+        let isOpen = withinScheduledHours;
+        let isOverridden = false;
+
+        if (withinScheduledHours) {
+            // Morning/daytime (9:00 AM – 8:30 PM IST): automatically OPEN unless explicitly closed TODAY after 9:00 AM IST
+            if (adminStatus === 'closed' && statusTs > 0) {
+                const uParts = formatter.formatToParts(new Date(statusTs));
+                let uh = parseInt(uParts.find(p => p.type === 'hour').value, 10);
+                if (uh === 24) uh = 0;
+                const um = parseInt(uParts.find(p => p.type === 'minute').value, 10);
+                const uDateIst = `${uParts.find(p => p.type === 'year').value}-${uParts.find(p => p.type === 'month').value}-${uParts.find(p => p.type === 'day').value}`;
+                if (uDateIst === todayIst && (uh * 60 + um) >= openMinutes) {
+                    isOpen = false;
+                    isOverridden = true;
+                }
+            }
+        } else {
+            // Night/off-hours (8:30 PM – 9:00 AM IST): OPEN if admin manually turned store ON within last 12 hours
+            if (adminStatus === 'open' && (!statusTs || (Date.now() - statusTs < 12 * 3600 * 1000))) {
+                isOpen = true;
+                isOverridden = true;
+            }
+        }
 
         return {
             isOpen: isOpen,
@@ -11492,7 +11516,7 @@ window.getStoreOperatingStatus = function () {
             closeTime: '8:30 PM',
             hour: hour,
             minute: minute,
-            isOverridden: false,
+            isOverridden: isOverridden,
             prebookingOnly: false,
             statusText: isOpen ? 'Accepting Orders' : 'Store Closed',
             statusTitle: isOpen ? 'Accepting Orders' : 'Store Closed'
@@ -13396,7 +13420,10 @@ if (typeof window !== "undefined" && "BroadcastChannel" in window) {
 
             if (data.type === "STORE_STATUS_UPDATE") {
                 const statusVal = data.store_status || data.status || (data.storeOpen === false ? 'closed' : 'open');
-                try { localStorage.setItem('chocoloom_store_status', statusVal); } catch (e) { }
+                try {
+                    localStorage.setItem('chocoloom_store_status', statusVal);
+                    localStorage.setItem('chocoloom_store_status_ts', String(data.updatedAt || data.timestamp || Date.now()));
+                } catch (e) { }
                 if (typeof updateStoreOperatingStatusUI === "function") updateStoreOperatingStatusUI();
             }
             if (data.type === "COUPONS_UPDATED" && Array.isArray(data.coupons)) {

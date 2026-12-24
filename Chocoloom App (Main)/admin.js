@@ -2317,6 +2317,7 @@ function initEventListeners() {
             const status = AdminState.storeOpen ? 'open' : 'closed';
             try {
                 localStorage.setItem('chocoloom_store_status', status);
+                localStorage.setItem('chocoloom_store_status_ts', String(Date.now()));
             } catch (e) { }
             updateStoreStatusUI();
             loadAllCardOrders();
@@ -2399,6 +2400,7 @@ function broadcastStoreStatus(isOpen) {
         storeOpen: isOpen,
         store_status: status,
         status: status,
+        updatedAt: Date.now(),
         timestamp: Date.now()
     };
 
@@ -2510,20 +2512,54 @@ async function syncStoreStatusToCloud(isOpen) {
     } catch (wpErr) { }
 }
 
-// Fetch store status from Supabase on init
+// Fetch store status from Neon/Supabase on init (auto-opens at 9:00 AM IST if closed previous night)
 async function fetchStoreStatusFromCloud() {
-    if (supabaseClient) {
+    let val = null;
+    let updatedAtMs = 0;
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'store_status' LIMIT 1;`;
+            if (Array.isArray(rows) && rows[0]?.value) {
+                val = rows[0].value;
+                updatedAtMs = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
+            }
+        }
+    } catch (e) { }
+    if (!val && supabaseClient) {
         try {
-            const { data } = await supabaseClient.from('store_settings').select('value').eq('key', 'store_status').maybeSingle();
+            const { data } = await supabaseClient.from('store_settings').select('value, updated_at').eq('key', 'store_status').maybeSingle();
             if (data && data.value) {
-                const wasOpen = AdminState.storeOpen;
-                AdminState.storeOpen = (data.value !== 'closed');
-                localStorage.setItem('chocoloom_store_status', data.value);
-                if (wasOpen !== AdminState.storeOpen) {
-                    updateStoreStatusUI();
+                val = data.value;
+                updatedAtMs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+            }
+        } catch (e) { }
+    }
+    if (val) {
+        try {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(now);
+            let h = parseInt(parts.find(p => p.type === 'hour').value, 10); if (h === 24) h = 0;
+            const m = parseInt(parts.find(p => p.type === 'minute').value, 10);
+            const mins = h * 60 + m;
+            const todayIst = `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+            if (val === 'closed' && mins >= 540 && mins < 1230 && updatedAtMs > 0) {
+                const uParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date(updatedAtMs));
+                let uh = parseInt(uParts.find(p => p.type === 'hour').value, 10); if (uh === 24) uh = 0;
+                const um = parseInt(uParts.find(p => p.type === 'minute').value, 10);
+                const uDateIst = `${uParts.find(p => p.type === 'year').value}-${uParts.find(p => p.type === 'month').value}-${uParts.find(p => p.type === 'day').value}`;
+                if (uDateIst !== todayIst || (uh * 60 + um) < 540) {
+                    val = 'open';
                 }
             }
         } catch (e) { }
+        const wasOpen = AdminState.storeOpen;
+        AdminState.storeOpen = (val !== 'closed');
+        localStorage.setItem('chocoloom_store_status', val);
+        if (updatedAtMs > 0) localStorage.setItem('chocoloom_store_status_ts', String(updatedAtMs));
+        if (wasOpen !== AdminState.storeOpen) {
+            updateStoreStatusUI();
+        }
     }
 }
 
