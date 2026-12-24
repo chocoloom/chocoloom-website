@@ -2242,6 +2242,9 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
         renderProductsGrid();
         if (typeof renderQuoteQuickCards === 'function') renderQuoteQuickCards();
         updateCartUI();
+        if (window.IS_PRODUCT_PAGE && typeof initProductDetailPage === 'function') {
+            initProductDetailPage();
+        }
         if (showToastNotification) {
             showToast(`⚡ Live Database Sync: Catalog updated`, 'fa-solid fa-cloud-bolt', '#10b981');
         }

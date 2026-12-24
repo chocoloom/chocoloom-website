@@ -4283,10 +4283,10 @@ window.openEditProductModal = function (productId) {
     }
 
     let hasFlavours = true;
-    if (isBento) {
-        hasFlavours = true;
-    } else if (prod.has_flavours !== undefined) {
+    if (prod.has_flavours !== undefined) {
         hasFlavours = Boolean(prod.has_flavours);
+    } else if (isBento) {
+        hasFlavours = true;
     } else if (prod.isDirectAdd || isCatNonCake) {
         hasFlavours = false;
     }
