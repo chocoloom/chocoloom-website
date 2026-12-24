@@ -9449,6 +9449,9 @@ window.applyLiveProductMeta = function (meta) {
         }
         if (typeof window.invalidateProductsCache === 'function') window.invalidateProductsCache();
         if (typeof renderProductsGrid === 'function') renderProductsGrid();
+        if (window.IS_PRODUCT_PAGE && typeof initProductDetailPage === 'function') {
+            initProductDetailPage();
+        }
         if (typeof currentCustomization !== 'undefined' && currentCustomization && currentCustomization.dish) {
             const updated = (menu || []).find(p => p.id === currentCustomization.dish.id || (p.sql_id && p.sql_id === currentCustomization.dish.sql_id) || p.name === currentCustomization.dish.name);
             if (updated) {

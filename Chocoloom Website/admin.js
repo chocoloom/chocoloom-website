@@ -4428,7 +4428,6 @@ window.handleProductFormSubmit = async function (e) {
         if (isBento) {
             hasWeight = false;
             hasCooling = false;
-            hasFlavours = true;
         }
         const enabledWeights = hasWeight ? window.getAdminEnabledWeights() : [];
         if (hasWeight && enabledWeights.length === 0) {
