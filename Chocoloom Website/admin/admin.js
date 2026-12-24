@@ -2136,13 +2136,16 @@ window.openPrintModal = function (orderNumber) {
 
     const items = Array.isArray(order.items) ? order.items : [];
     const dateFormatted = new Date(order.created_at).toLocaleString();
+    const couponDisc = Number(order.coupon_discount || 0);
+    const tipAmt = Number(order.tip_amount || 0);
 
     printableContainer.innerHTML = `
         <div style="text-align: center; margin-bottom: 12px; border-bottom: 1px dashed #000; padding-bottom: 8px;">
+            <img id="printReceiptLogoImg" src="assets/logo.png" alt="Chocoloom Logo" style="width: 56px; height: 56px; object-fit: contain; display: block; margin: 0 auto 6px; border-radius: 10px;">
             <h2 style="font-size: 18px; margin: 0; font-weight: 900; letter-spacing: 1px;">CHOCOLOOM</h2>
-            <div style="font-size: 10px;">Artisanal Cakes & Sweet Delights</div>
-            <div style="font-size: 10px;">GSTIN: 29AAAAA0000A1Z5 • FSSAI: 11223344000123</div>
-            <div style="font-size: 11px; font-weight: 800; margin-top: 4px;">*** KITCHEN & BILL RECEIPT ***</div>
+            <div style="font-size: 10px;">Artisanal Cakes &amp; Sweet Delights</div>
+            <div style="font-size: 10px;">GSTIN: 29AAAAA0000A1Z5 &bull; FSSAI: 11223344000123</div>
+            <div style="font-size: 11px; font-weight: 800; margin-top: 4px;">*** KITCHEN &amp; BILL RECEIPT ***</div>
         </div>
 
         <div style="font-size: 11px; margin-bottom: 8px; line-height: 1.4;">
@@ -2167,6 +2170,7 @@ window.openPrintModal = function (orderNumber) {
                     </div>
                     <div style="font-size: 10px; padding-left: 10px;">
                         Weight: ${it.selected_weight || '0.5 KG'} | ${it.is_cooling ? '❄️ COOLING CAKE' : 'NORMAL'}
+                        ${it.selected_flavour || it.flavour ? ` | Flavour: ${escapeHtml(it.selected_flavour || it.flavour)}` : ''}
                         ${it.custom_message ? `<br>✍️ TEXT: "${escapeHtml(it.custom_message)}"` : ''}
                     </div>
                 </div>
@@ -2175,8 +2179,10 @@ window.openPrintModal = function (orderNumber) {
 
         <div style="font-size: 11px; line-height: 1.4; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹${order.item_total}</span></div>
+            ${couponDisc > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Discount${order.applied_coupon ? ` (${escapeHtml(order.applied_coupon)})` : ''}:</span><span>-₹${couponDisc}</span></div>` : ''}
             <div style="display: flex; justify-content: space-between;"><span>Delivery Fee:</span><span>₹${order.delivery_fee}</span></div>
             <div style="display: flex; justify-content: space-between;"><span>Taxes/Packaging:</span><span>₹${(order.platform_fee || 0) + (order.gst_and_charges || 0)}</span></div>
+            ${tipAmt > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Rider Tip:</span><span>₹${tipAmt}</span></div>` : ''}
             <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 13px; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px;">
                 <span>TOTAL PAYABLE:</span>
                 <span>₹${order.final_total}</span>
@@ -2186,11 +2192,24 @@ window.openPrintModal = function (orderNumber) {
 
         <div style="text-align: center; border-top: 1px dashed #000; padding-top: 8px; font-size: 10px;">
             Thank you for ordering with Chocoloom!<br>
-            Freshly baked with love & master craft.
+            Freshly baked with love &amp; master craft.
         </div>
     `;
 
-    window.print();
+    const logoImg = document.getElementById('printReceiptLogoImg');
+    if (logoImg && !logoImg.complete) {
+        let printed = false;
+        const triggerPrint = () => {
+            if (printed) return;
+            printed = true;
+            window.print();
+        };
+        logoImg.onload = triggerPrint;
+        logoImg.onerror = triggerPrint;
+        setTimeout(triggerPrint, 350);
+    } else {
+        window.print();
+    }
 };
 
 // ==================== EVENT LISTENERS & INITIALIZATION ====================
