@@ -1472,7 +1472,7 @@ async function fetchLiveProductsFromNeon() {
 
         // 1. Sync store operating status & live coupons from Neon
         try {
-            const storeData = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json');`;
+            const storeData = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json');`;
             if (Array.isArray(storeData)) {
                 for (const row of storeData) {
                     if (row.key === 'store_status' && row.value) {
@@ -1489,6 +1489,13 @@ async function fetchLiveProductsFromNeon() {
                                 window.applyLiveCouponsUpdate(parsedCoupons);
                             }
                         } catch (ce) { }
+                    } else if (row.key === 'category_visibility_json' && row.value) {
+                        try {
+                            const parsedCatVis = JSON.parse(row.value);
+                            if (parsedCatVis && typeof window.applyLiveCategoryVisibility === 'function') {
+                                window.applyLiveCategoryVisibility(parsedCatVis);
+                            }
+                        } catch (ve) { }
                     }
                 }
             }
@@ -2152,6 +2159,16 @@ function subscribeToSupabaseRealtime() {
                     console.log('⚡ Supabase Realtime Broadcast COUPONS_UPDATED:', payload);
                     if (payload && Array.isArray(payload.coupons) && typeof window.applyLiveCouponsUpdate === 'function') {
                         window.applyLiveCouponsUpdate(payload.coupons);
+                    }
+                }
+            )
+            .on(
+                'broadcast',
+                { event: 'CATEGORY_VISIBILITY_UPDATED' },
+                ({ payload }) => {
+                    console.log('⚡ Supabase Realtime Broadcast CATEGORY_VISIBILITY_UPDATED:', payload);
+                    if (payload && payload.config && typeof window.applyLiveCategoryVisibility === 'function') {
+                        window.applyLiveCategoryVisibility(payload.config);
                     }
                 }
             )
@@ -4784,11 +4801,51 @@ function renderBanners() {
 }
 window.renderBanners = renderBanners;
 
+window.getCategoryVisibilityConfig = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_category_visibility');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                return {
+                    showSection: parsed.showSection !== false,
+                    hiddenCategories: Array.isArray(parsed.hiddenCategories) ? parsed.hiddenCategories : []
+                };
+            }
+        }
+    } catch (e) { }
+    return { showSection: true, hiddenCategories: [] };
+};
+
+window.applyLiveCategoryVisibility = function (cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    const clean = {
+        showSection: cfg.showSection !== false,
+        hiddenCategories: Array.isArray(cfg.hiddenCategories) ? cfg.hiddenCategories : []
+    };
+    try { localStorage.setItem('chocoloom_category_visibility', JSON.stringify(clean)); } catch (e) { }
+    if (typeof renderCategories === 'function') renderCategories();
+    if (typeof renderProductsGrid === 'function') renderProductsGrid(false);
+};
+
 // Render "What's on your mind?" Categories
 function renderCategories() {
+    const vis = typeof window.getCategoryVisibilityConfig === 'function'
+        ? window.getCategoryVisibilityConfig()
+        : { showSection: true, hiddenCategories: [] };
+    const mindSection = document.querySelector('.mind-category-section');
+    if (mindSection) {
+        mindSection.style.display = vis.showSection === false ? 'none' : '';
+    }
     if (!DOM.categoryScrollContainer) return;
+    if (vis.showSection === false) return;
 
-    let categories = (SWIGGY_DATA.categories || []).filter(c => c.name !== 'Uni Chocoloom' && !c.name.toLowerCase().includes('uni chocoloom'));
+    const hiddenSet = new Set((vis.hiddenCategories || []).map(x => String(x).toLowerCase().trim()));
+    let categories = (SWIGGY_DATA.categories || []).filter(c =>
+        c.name !== 'Uni Chocoloom' &&
+        !c.name.toLowerCase().includes('uni chocoloom') &&
+        !hiddenSet.has(String(c.name || '').toLowerCase().trim())
+    );
     if (window.IS_UNI_CHOCOLOOM_PAGE) {
         const uniSpecialNames = ['Chocolates', 'Snacks & Munchies', 'Bento Cakes', 'Desserts', 'Combo Gifts'];
         categories = categories.filter(c => uniSpecialNames.includes(c.name));
@@ -6403,6 +6460,13 @@ window.resetFilters = function () {
 // Filter & Sort Products
 function getFilteredProducts() {
     let list = getAllProducts();
+    if (!window.IS_UNI_CHOCOLOOM_PAGE && typeof window.getCategoryVisibilityConfig === 'function') {
+        const vis = window.getCategoryVisibilityConfig();
+        const hiddenSet = new Set((vis.hiddenCategories || []).map(x => String(x).toLowerCase().trim()));
+        if (hiddenSet.size > 0) {
+            list = list.filter(p => !hiddenSet.has(String(p.category || '').toLowerCase().trim()));
+        }
+    }
 
     // If on Uni Chocoloom Store Page
     if (window.IS_UNI_CHOCOLOOM_PAGE) {

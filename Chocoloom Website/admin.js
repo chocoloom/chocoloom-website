@@ -2563,6 +2563,9 @@ window.switchAdminTab = function (tabName) {
     } else if (tabName === "products") {
         if (searchInput) searchInput.placeholder = "Search cakes, desserts, chocolates or category...";
         loadAllProducts();
+        if (typeof window.renderAdminCategoryVisibilityToggles === "function") {
+            window.renderAdminCategoryVisibilityToggles();
+        }
     } else if (tabName === "advertisements") {
         if (searchInput) searchInput.placeholder = "Search advertisements by title, tag, code...";
         loadAllBanners();
@@ -3273,6 +3276,140 @@ function createProductTableRowHTML(prod) {
 }
 
 // Toggle between Card View and Table View for products
+window.getAdminCategoryVisibility = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_category_visibility');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                return {
+                    showSection: parsed.showSection !== false,
+                    hiddenCategories: Array.isArray(parsed.hiddenCategories) ? parsed.hiddenCategories : []
+                };
+            }
+        }
+    } catch (e) { }
+    return { showSection: true, hiddenCategories: [] };
+};
+
+window.saveAdminCategoryVisibility = async function (cfg) {
+    const clean = {
+        showSection: cfg && cfg.showSection !== false,
+        hiddenCategories: Array.isArray(cfg?.hiddenCategories) ? cfg.hiddenCategories : []
+    };
+    const serialized = JSON.stringify(clean);
+    try { localStorage.setItem('chocoloom_category_visibility', serialized); } catch (e) { }
+
+    try {
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'CATEGORY_VISIBILITY_UPDATED',
+                payload: { config: clean, timestamp: Date.now() }
+            }).catch(() => { });
+        } else if (supabaseClient) {
+            const ch = supabaseClient.channel('live-products-sync');
+            ch.subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    ch.send({
+                        type: 'broadcast',
+                        event: 'CATEGORY_VISIBILITY_UPDATED',
+                        payload: { config: clean, timestamp: Date.now() }
+                    }).catch(() => { });
+                }
+            });
+        }
+    } catch (e) { }
+
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            await sql`
+                CREATE TABLE IF NOT EXISTS store_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            `;
+            await sql`
+                INSERT INTO store_settings (key, value, updated_at)
+                VALUES ('category_visibility_json', ${serialized}, NOW())
+                ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+            `;
+        }
+    } catch (e) { }
+};
+
+window.renderAdminCategoryVisibilityToggles = function () {
+    const cfg = window.getAdminCategoryVisibility();
+    const masterChk = document.getElementById('adminToggleCategorySection');
+    const masterLbl = document.getElementById('adminToggleCategorySectionLbl');
+    if (masterChk) masterChk.checked = cfg.showSection !== false;
+    if (masterLbl) {
+        masterLbl.textContent = cfg.showSection !== false ? 'ON' : 'OFF';
+        masterLbl.style.color = cfg.showSection !== false ? '#16a34a' : '#dc2626';
+    }
+
+    const listEl = document.getElementById('adminCategoryTogglesList');
+    if (!listEl) return;
+
+    const baseCats = (typeof SWIGGY_DATA !== 'undefined' && Array.isArray(SWIGGY_DATA.categories))
+        ? SWIGGY_DATA.categories.map(c => c.name).filter(Boolean)
+        : ['Christmas Specials', 'Chocolates', 'Anniversary Cakes', 'Bento Cakes', 'Cooling Cakes', 'Specialty Cakes', 'Half Birthday Cakes', 'Mango Cakes', 'Muffin Cakes', 'Truffle Cakes', 'Shakes', 'Desserts', 'Snacks & Munchies', 'Combo Gifts'];
+    const extraCats = Array.from(new Set((AdminState.products || []).map(p => p.category).filter(Boolean)));
+    const allCats = Array.from(new Set([...baseCats, ...extraCats])).filter(n => !n.toLowerCase().includes('uni chocoloom'));
+    const hiddenSet = new Set((cfg.hiddenCategories || []).map(x => String(x).toLowerCase()));
+
+    listEl.innerHTML = allCats.map(catName => {
+        const isOn = !hiddenSet.has(catName.toLowerCase());
+        const safeArg = catName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+            <button type="button" onclick="window.toggleAdminSingleCategory('${safeArg}')"
+                style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${isOn ? '#bbf7d0' : '#fecaca'};background:${isOn ? '#f0fdf4' : '#fef2f2'};color:${isOn ? '#15803d' : '#b91c1c'};">
+                <span>${escapeHtml(catName)}</span>
+                <span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:${isOn ? '#16a34a' : '#dc2626'};color:#fff;">${isOn ? 'ON' : 'OFF'}</span>
+            </button>
+        `;
+    }).join('');
+};
+
+window.toggleAdminCategorySection = function (enabled) {
+    const cfg = window.getAdminCategoryVisibility();
+    cfg.showSection = Boolean(enabled);
+    window.renderAdminCategoryVisibilityToggles();
+    const masterChk = document.getElementById('adminToggleCategorySection');
+    if (masterChk) masterChk.checked = cfg.showSection;
+    const masterLbl = document.getElementById('adminToggleCategorySectionLbl');
+    if (masterLbl) {
+        masterLbl.textContent = cfg.showSection ? 'ON' : 'OFF';
+        masterLbl.style.color = cfg.showSection ? '#16a34a' : '#dc2626';
+    }
+    window.saveAdminCategoryVisibility(cfg);
+    showToast(
+        cfg.showSection ? '✅ Category section is now ON on Order page' : '🙈 Category section is now OFF on Order page',
+        cfg.showSection ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash',
+        cfg.showSection ? '#10b981' : '#f59e0b'
+    );
+};
+
+window.toggleAdminSingleCategory = function (catName) {
+    if (!catName) return;
+    const cfg = window.getAdminCategoryVisibility();
+    const lower = catName.toLowerCase();
+    const list = Array.isArray(cfg.hiddenCategories) ? cfg.hiddenCategories : [];
+    const exists = list.some(x => String(x).toLowerCase() === lower);
+    cfg.hiddenCategories = exists
+        ? list.filter(x => String(x).toLowerCase() !== lower)
+        : [...list, catName];
+    window.saveAdminCategoryVisibility(cfg);
+    window.renderAdminCategoryVisibilityToggles();
+    showToast(
+        exists ? `✅ "${catName}" category turned ON` : `🙈 "${catName}" category turned OFF`,
+        exists ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash',
+        exists ? '#10b981' : '#f59e0b'
+    );
+};
+
 window.toggleProductView = function (mode) {
     AdminState.productsViewMode = mode;
     const cardsBtn = document.getElementById("viewProdCardsBtn");
