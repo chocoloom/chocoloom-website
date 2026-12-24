@@ -8731,6 +8731,137 @@ window.resetCouponsToDefault = function () {
     syncCouponsToServer(false).catch(() => { });
 };
 
+// ==================== STORE ORIGIN & PER-KM DELIVERY SETTINGS ====================
+window.getAdminDeliverySettings = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_delivery_settings');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+                return {
+                    storeName: String(p.storeName || 'Chocoloom Flagship Bakery, Bhimavaram'),
+                    storeLat: Number(p.storeLat) || 16.5449,
+                    storeLng: Number(p.storeLng) || 81.5212,
+                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20
+                };
+            }
+        }
+    } catch (e) { }
+    return {
+        storeName: 'Chocoloom Flagship Bakery, Bhimavaram',
+        storeLat: 16.5449,
+        storeLng: 81.5212,
+        ratePerKm: 20
+    };
+};
+
+window.openDeliverySettingsModal = async function () {
+    let cfg = window.getAdminDeliverySettings();
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'delivery_settings_json' LIMIT 1;`;
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].value) {
+                const parsed = JSON.parse(rows[0].value);
+                if (parsed && typeof parsed === 'object') {
+                    cfg = { ...cfg, ...parsed };
+                    localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                }
+            }
+        }
+    } catch (e) { }
+
+    const addrEl = document.getElementById('adminStoreAddress');
+    const latEl = document.getElementById('adminStoreLat');
+    const lngEl = document.getElementById('adminStoreLng');
+    const rateEl = document.getElementById('adminDeliveryRatePerKm');
+    const prevEl = document.getElementById('adminDeliveryRatePreview');
+
+    if (addrEl) addrEl.value = cfg.storeName;
+    if (latEl) latEl.value = cfg.storeLat;
+    if (lngEl) lngEl.value = cfg.storeLng;
+    if (rateEl) rateEl.value = cfg.ratePerKm;
+    if (prevEl) prevEl.textContent = `Example: 2.5 KM × ₹${cfg.ratePerKm} = ₹${Math.round(2.5 * cfg.ratePerKm)}`;
+
+    openAdminModal('deliverySettingsModal');
+};
+
+window.saveDeliverySettings = async function () {
+    const storeName = (document.getElementById('adminStoreAddress')?.value || '').trim() || 'Chocoloom Flagship Bakery, Bhimavaram';
+    const storeLat = Number(document.getElementById('adminStoreLat')?.value);
+    const storeLng = Number(document.getElementById('adminStoreLng')?.value);
+    const ratePerKm = Number(document.getElementById('adminDeliveryRatePerKm')?.value);
+
+    if (isNaN(storeLat) || isNaN(storeLng)) {
+        showToast('Please enter valid store latitude & longitude', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+    if (isNaN(ratePerKm) || ratePerKm < 0) {
+        showToast('Please enter a valid delivery rate per KM (₹)', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+
+    const cfg = {
+        storeName,
+        storeLat,
+        storeLng,
+        ratePerKm,
+        updatedAt: new Date().toISOString()
+    };
+    const serialized = JSON.stringify(cfg);
+    try { localStorage.setItem('chocoloom_delivery_settings', serialized); } catch (e) { }
+
+    try {
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'DELIVERY_SETTINGS_UPDATED',
+                payload: { settings: cfg, timestamp: Date.now() }
+            }).catch(() => { });
+        } else if (supabaseClient) {
+            const ch = supabaseClient.channel('live-products-sync');
+            ch.subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    ch.send({
+                        type: 'broadcast',
+                        event: 'DELIVERY_SETTINGS_UPDATED',
+                        payload: { settings: cfg, timestamp: Date.now() }
+                    }).catch(() => { });
+                }
+            });
+        }
+    } catch (e) { }
+
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            await sql`
+                CREATE TABLE IF NOT EXISTS store_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            `;
+            await sql`
+                INSERT INTO store_settings (key, value, updated_at)
+                VALUES ('delivery_settings_json', ${serialized}, NOW())
+                ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+            `;
+        }
+    } catch (e) { }
+
+    try {
+        if (supabaseClient) {
+            await supabaseClient
+                .from('store_settings')
+                .upsert({ key: 'delivery_settings_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        }
+    } catch (e) { }
+
+    closeAdminModal('deliverySettingsModal');
+    showToast(`🚚 Delivery rate saved: ₹${ratePerKm}/km from ${storeName}`, 'fa-solid fa-check', '#10b981');
+};
+
 // Sync Coupons to Server, Neon Cloud, Supabase Realtime & Broadcast Channel
 window.syncCouponsToServer = async function (notify = false) {
     try {

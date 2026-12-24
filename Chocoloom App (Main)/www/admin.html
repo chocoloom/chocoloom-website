@@ -97,6 +97,10 @@
                     <i class="fa-solid fa-plus-circle" style="color: #f59e0b;"></i>
                     <span>Add Advertisement</span>
                 </button>
+                <button class="nav-link" data-non-order-ui="true" onclick="openDeliverySettingsModal()">
+                    <i class="fa-solid fa-route" style="color: #c89b52;"></i>
+                    <span>Delivery Rate &amp; Origin</span>
+                </button>
                 <button class="nav-link" data-non-order-ui="true" onclick="openAddProductModal()">
                     <i class="fa-solid fa-square-plus" style="color: #4ade80;"></i>
                     <span>Add New Cake</span>
@@ -2472,6 +2476,47 @@
 
     <!-- Hidden Thermal Receipt & KOT Print Container (active during window.print()) -->
     <div id="printableReceiptContainer" style="display: none;"></div>
+
+    <!-- Store Origin & Per-KM Delivery Settings Modal -->
+    <div class="modal-backdrop" id="deliverySettingsModal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-route" style="color: #8b5e34;"></i> Delivery Rate &amp; Store Origin</h3>
+                <button class="modal-close-btn" onclick="closeAdminModal('deliverySettingsModal')">&times;</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="background: #faf7f2; border: 1px solid #e7dfd5; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #5c5148;">
+                    <strong>Dynamic Road-Distance Formula:</strong><br>
+                    <code>Delivery Charge = Road Distance (KM) &times; Rate per KM</code>
+                </div>
+                <div class="form-group">
+                    <label>Store Origin Name / Address</label>
+                    <input type="text" id="adminStoreAddress" placeholder="Chocoloom Flagship Bakery, Bhimavaram" value="Chocoloom Flagship Bakery, Bhimavaram">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Store Latitude</label>
+                        <input type="number" step="0.000001" id="adminStoreLat" value="16.5449" placeholder="16.5449">
+                    </div>
+                    <div class="form-group">
+                        <label>Store Longitude</label>
+                        <input type="number" step="0.000001" id="adminStoreLng" value="81.5212" placeholder="81.5212">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Charge Per Kilometre (₹ / KM)</label>
+                    <input type="number" step="1" min="0" id="adminDeliveryRatePerKm" value="20" placeholder="20" oninput="var r=Number(this.value||0); var p=document.getElementById('adminDeliveryRatePreview'); if(p) p.textContent='Example: 2.5 KM × ₹' + r + ' = ₹' + Math.round(2.5 * r);">
+                    <span id="adminDeliveryRatePreview" style="font-size: 11.5px; color: #8b5e34; font-weight: 700; margin-top: 4px; display: block;">Example: 2.5 KM &times; ₹20 = ₹50</span>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="header-btn" onclick="closeAdminModal('deliverySettingsModal')">Cancel</button>
+                <button type="button" class="header-btn primary" onclick="saveDeliverySettings()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Security PIN Lock Screen Overlay -->
     <div class="admin-auth-overlay" id="adminAuthOverlay">

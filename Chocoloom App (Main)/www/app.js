@@ -331,15 +331,172 @@ const AppState = {
     activeOrder: null,
     showAllCoupons: false,
     showDeliveryDetails: false,
-    showFooterPayMenu: false
+    showFooterPayMenu: false,
+    deliveryQuote: { status: 'unverified', distanceKm: null, fee: 0, ratePerKm: 20, addressKey: '' }
 };
 
+let _deliveryQuoteDebounceTimer = null;
 window.saveCustomerField = function (field, value) {
     if (!AppState.customerProfile) AppState.customerProfile = {};
     AppState.customerProfile[field] = value;
     try {
         localStorage.setItem('chocoloom_customer_profile', JSON.stringify(AppState.customerProfile));
     } catch (e) { }
+    if (field === 'street' || field === 'city' || field === 'pincode') {
+        if (_deliveryQuoteDebounceTimer) clearTimeout(_deliveryQuoteDebounceTimer);
+        _deliveryQuoteDebounceTimer = setTimeout(() => {
+            if (typeof window.refreshDeliveryQuote === 'function') {
+                window.refreshDeliveryQuote(true).catch(() => { });
+            }
+        }, 550);
+    }
+};
+
+window.getDeliverySettings = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_delivery_settings');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+                return {
+                    storeName: String(p.storeName || 'Chocoloom Flagship Bakery, Bhimavaram'),
+                    storeLat: Number(p.storeLat) || 16.5449,
+                    storeLng: Number(p.storeLng) || 81.5212,
+                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20
+                };
+            }
+        }
+    } catch (e) { }
+    return {
+        storeName: 'Chocoloom Flagship Bakery, Bhimavaram',
+        storeLat: 16.5449,
+        storeLng: 81.5212,
+        ratePerKm: 20
+    };
+};
+
+window.applyLiveDeliverySettings = function (settings) {
+    if (!settings || typeof settings !== 'object') return;
+    try {
+        const serialized = JSON.stringify(settings);
+        if (localStorage.getItem('chocoloom_delivery_settings') === serialized) return;
+        localStorage.setItem('chocoloom_delivery_settings', serialized);
+        if (typeof window.refreshDeliveryQuote === 'function') {
+            window.refreshDeliveryQuote(true).catch(() => { });
+        }
+    } catch (e) { }
+};
+
+window.getVerifiedDeliveryQuote = function () {
+    const settings = window.getDeliverySettings();
+    const q = AppState.deliveryQuote || { status: 'unverified', distanceKm: null, fee: 0, ratePerKm: settings.ratePerKm };
+    if (q.status === 'ready' && q.distanceKm !== null && !isNaN(Number(q.distanceKm))) {
+        const dist = Math.max(0, Math.round(Number(q.distanceKm) * 100) / 100);
+        const fee = Math.max(0, Math.round(dist * settings.ratePerKm));
+        return { ...q, distanceKm: dist, ratePerKm: settings.ratePerKm, fee };
+    }
+    return { ...q, ratePerKm: settings.ratePerKm, fee: 0 };
+};
+
+window.calculateRoadDeliveryDistance = async function (destLat, destLng) {
+    const settings = window.getDeliverySettings();
+    const sLat = settings.storeLat;
+    const sLng = settings.storeLng;
+    const dLat = Number(destLat);
+    const dLng = Number(destLng);
+    if (isNaN(dLat) || isNaN(dLng)) return null;
+
+    if (Math.abs(sLat - dLat) < 0.0005 && Math.abs(sLng - dLng) < 0.0005) {
+        return 0.1;
+    }
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${sLng},${sLat};${dLng},${dLat}?overview=false`;
+        const res = await fetch(url, { signal: ctrl ? ctrl.signal : undefined });
+        if (res && res.ok) {
+            const data = await res.json();
+            const meters = data?.routes?.[0]?.distance;
+            if (meters !== undefined && meters !== null && !isNaN(Number(meters))) {
+                return Math.max(0.1, Math.round((Number(meters) / 1000) * 100) / 100);
+            }
+        }
+    } catch (e) {
+        console.warn('OSRM road distance error:', e);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+    return null;
+};
+
+let _activeDeliveryQuotePromise = null;
+window.refreshDeliveryQuote = async function (force = false) {
+    if (_activeDeliveryQuotePromise && !force) return _activeDeliveryQuotePromise;
+
+    const run = async () => {
+        const settings = window.getDeliverySettings();
+        const streetEl = typeof document !== 'undefined' ? document.getElementById('checkoutCustStreet') : null;
+        const cityEl = typeof document !== 'undefined' ? document.getElementById('checkoutCustCity') : null;
+        const pinEl = typeof document !== 'undefined' ? document.getElementById('checkoutCustPincode') : null;
+
+        const street = (streetEl ? streetEl.value : (AppState.customerProfile?.street || '')).trim();
+        const city = (cityEl ? cityEl.value : (AppState.customerProfile?.city || AppState.selectedLocation?.city || 'Bhimavaram')).trim();
+        const pincode = (pinEl ? pinEl.value : (AppState.customerProfile?.pincode || '')).trim();
+        const fullAddr = [street, city, pincode].filter(Boolean).join(', ');
+        const locLat = AppState.customerProfile?.lat || AppState.selectedLocation?.lat || null;
+        const locLng = AppState.customerProfile?.lng || AppState.selectedLocation?.lng || null;
+        const addressKey = `${fullAddr}|${locLat || ''}|${locLng || ''}|${settings.storeLat}|${settings.storeLng}|${settings.ratePerKm}`;
+
+        if (!force && AppState.deliveryQuote?.status === 'ready' && AppState.deliveryQuote.addressKey === addressKey) {
+            return AppState.deliveryQuote;
+        }
+
+        AppState.deliveryQuote = { ...AppState.deliveryQuote, status: 'calculating', ratePerKm: settings.ratePerKm, addressKey };
+        if (typeof updateCartUI === 'function') updateCartUI();
+
+        let targetLat = locLat ? Number(locLat) : null;
+        let targetLng = locLng ? Number(locLng) : null;
+
+        if ((targetLat === null || targetLng === null || isNaN(targetLat) || isNaN(targetLng)) && fullAddr.length >= 4 && typeof resolveCustomerCoords === 'function') {
+            try {
+                const resolved = await resolveCustomerCoords(fullAddr);
+                if (resolved && resolved.exact !== false && resolved.lat && resolved.lng) {
+                    targetLat = Number(resolved.lat);
+                    targetLng = Number(resolved.lng);
+                }
+            } catch (e) { }
+        }
+
+        if (targetLat === null || targetLng === null || isNaN(targetLat) || isNaN(targetLng)) {
+            AppState.deliveryQuote = { status: 'error', distanceKm: null, fee: 0, ratePerKm: settings.ratePerKm, addressKey };
+            if (typeof updateCartUI === 'function') updateCartUI();
+            return AppState.deliveryQuote;
+        }
+
+        const roadKm = await window.calculateRoadDeliveryDistance(targetLat, targetLng);
+        if (roadKm === null || isNaN(roadKm)) {
+            AppState.deliveryQuote = { status: 'error', distanceKm: null, fee: 0, ratePerKm: settings.ratePerKm, addressKey };
+            if (typeof updateCartUI === 'function') updateCartUI();
+            return AppState.deliveryQuote;
+        }
+
+        const fee = Math.max(0, Math.round(roadKm * settings.ratePerKm));
+        AppState.deliveryQuote = {
+            status: 'ready',
+            distanceKm: roadKm,
+            fee,
+            ratePerKm: settings.ratePerKm,
+            lat: targetLat,
+            lng: targetLng,
+            addressKey
+        };
+        if (typeof updateCartUI === 'function') updateCartUI();
+        return AppState.deliveryQuote;
+    };
+
+    _activeDeliveryQuotePromise = run().finally(() => { _activeDeliveryQuotePromise = null; });
+    return _activeDeliveryQuotePromise;
 };
 
 window.isUserLoggedIn = function () {
@@ -700,6 +857,9 @@ window.buyChocowalletCard = function (details = {}) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof refreshPageWalletUI === 'function') refreshPageWalletUI();
 
@@ -721,6 +881,9 @@ window.resetChocowalletCardForDemo = function () {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof refreshPageWalletUI === 'function') refreshPageWalletUI();
@@ -1472,7 +1635,7 @@ async function fetchLiveProductsFromNeon() {
 
         // 1. Sync store operating status & live coupons from Neon
         try {
-            const storeData = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json');`;
+            const storeData = await sql`SELECT key, value FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json');`;
             if (Array.isArray(storeData)) {
                 for (const row of storeData) {
                     if (row.key === 'store_status' && row.value) {
@@ -1496,6 +1659,13 @@ async function fetchLiveProductsFromNeon() {
                                 window.applyLiveCategoryVisibility(parsedCatVis);
                             }
                         } catch (ve) { }
+                    } else if (row.key === 'delivery_settings_json' && row.value) {
+                        try {
+                            const parsedDel = JSON.parse(row.value);
+                            if (parsedDel && typeof window.applyLiveDeliverySettings === 'function') {
+                                window.applyLiveDeliverySettings(parsedDel);
+                            }
+                        } catch (de) { }
                     }
                 }
             }
@@ -1656,6 +1826,9 @@ function applyNeonProductsToCatalog(liveProducts, showToastNotification = false)
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
 
     console.log(`🍰 Successfully populated ${mappedMenu.length} products from Neon Postgres into Chocoloom Catalog!`);
@@ -2172,6 +2345,16 @@ function subscribeToSupabaseRealtime() {
                     }
                 }
             )
+            .on(
+                'broadcast',
+                { event: 'DELIVERY_SETTINGS_UPDATED' },
+                ({ payload }) => {
+                    console.log('⚡ Supabase Realtime Broadcast DELIVERY_SETTINGS_UPDATED:', payload);
+                    if (payload && payload.settings && typeof window.applyLiveDeliverySettings === 'function') {
+                        window.applyLiveDeliverySettings(payload.settings);
+                    }
+                }
+            )
             .subscribe((status) => {
                 if (status === 'SUBSCRIBED') {
                     console.log('✅ Supabase Realtime Connected to "live-products-sync"');
@@ -2393,13 +2576,35 @@ function createSupabaseOrderPayload() {
     const validCart = (Array.isArray(AppState.cart) ? AppState.cart : []).filter(item => item && item.dish);
     const currentRest = (validCart.length > 0 && validCart[0].restaurant) ? validCart[0].restaurant : { id: 'rest_chocoloom_flagship', name: 'Chocoloom Flagship Bakery' };
     const totalItems = validCart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
-    const itemTotal = validCart.reduce((sum, item) => sum + ((Number(item.dish?.price) || 0) * (Number(item.quantity) || 1)), 0);
-    const deliveryFee = 35;
+    const itemTotal = validCart.reduce((sum, item) => {
+        const p = parseFloat(String(item.dish?.price || 0).replace(/[^0-9.]/g, '')) || 0;
+        return sum + (p * (Number(item.quantity) || 1));
+    }, 0);
+    const quote = (typeof window.getVerifiedDeliveryQuote === 'function') ? window.getVerifiedDeliveryQuote() : { status: 'ready', distanceKm: 0, fee: 0, ratePerKm: 20 };
+    const deliveryFee = quote.status === 'ready' ? Math.max(0, Math.round(Number(quote.fee) || 0)) : 0;
     const platformFee = 6;
     const secureCharges = 15;
-    const discount = 0;
 
-    const finalPayable = Math.max(0, itemTotal + deliveryFee + platformFee + secureCharges + (Number(AppState.tipAmount) || 0));
+    let discount = 0;
+    const activeCode = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : null;
+    if (activeCode) {
+        const dynMatch =
+            (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.get === 'function' ? window.ALL_COUPONS_MAP.get(activeCode) : null) ||
+            (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeCode);
+        if (dynMatch && itemTotal >= (Number(dynMatch.minOrder) || 0)) {
+            if (dynMatch.discountType === 'freeship') {
+                discount = deliveryFee;
+            } else if (typeof dynMatch.calcDiscount === 'function') {
+                discount = dynMatch.calcDiscount(itemTotal);
+            } else if (dynMatch.discountType === 'percent') {
+                discount = Math.min(Number(dynMatch.maxDiscount) || Infinity, Math.round(itemTotal * (Number(dynMatch.discountPercent || 0) / 100)));
+            } else {
+                discount = Number(dynMatch.fixedOff || 0);
+            }
+        }
+    }
+
+    const finalPayable = Math.max(0, itemTotal - discount + deliveryFee + platformFee + secureCharges + (Number(AppState.tipAmount) || 0));
     const randNum = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `CL-${Date.now().toString().slice(-6)}-${randNum}`;
 
@@ -2499,8 +2704,10 @@ function createSupabaseOrderPayload() {
             city: custCity,
             pincode: custPincode,
             name: custCity,
-            lat: AppState.customerProfile?.lat || AppState.selectedLocation?.lat || null,
-            lng: AppState.customerProfile?.lng || AppState.selectedLocation?.lng || null,
+            lat: quote.lat || AppState.customerProfile?.lat || AppState.selectedLocation?.lat || null,
+            lng: quote.lng || AppState.customerProfile?.lng || AppState.selectedLocation?.lng || null,
+            distance_km: quote.distanceKm !== null ? Number(quote.distanceKm) : null,
+            rate_per_km: Number(quote.ratePerKm) || 20,
             isGPS: Boolean(AppState.selectedLocation?.isGPS),
             locId: AppState.selectedLocation?.id || null
         },
@@ -2517,11 +2724,12 @@ function createSupabaseOrderPayload() {
         item_total: itemTotal,
         subtotal: itemTotal,
         delivery_fee: deliveryFee,
+        delivery_distance_km: quote.distanceKm !== null ? Number(quote.distanceKm) : null,
         platform_fee: platformFee,
         gst_and_charges: secureCharges,
         tip_amount: AppState.tipAmount || 0,
         discount_amount: discount || 0,
-        coupon_code: null,
+        coupon_code: activeCode || null,
         final_total: finalPayable,
         total: finalPayable,
         payment_method: payMethod,
@@ -3732,6 +3940,9 @@ window.addStepCakeToCart = function () {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     closeStepCakeModal();
 
     if (typeof showToast === 'function') {
@@ -3882,6 +4093,9 @@ window.addWaveBoxToCart = function () {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     closeWaveBoxModal();
 
@@ -7148,6 +7362,9 @@ window.openCart = function () {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
 };
 
 window.closeCart = function () {
@@ -8424,8 +8641,9 @@ function updateCartUI() {
     const restDist = currentRest.distance || '1.2 km';
     const locName = AppState.selectedLocation?.name || 'Bhimavaram';
 
-    // Calculate Bill & Coupon Discount
-    const deliveryFee = 35;
+    // Calculate Bill & Coupon Discount (Dynamic Road-Distance Delivery)
+    const delQuote = (typeof window.getVerifiedDeliveryQuote === 'function') ? window.getVerifiedDeliveryQuote() : { status: 'unverified', distanceKm: null, fee: 0, ratePerKm: 20 };
+    const deliveryFee = delQuote.status === 'ready' ? Math.max(0, Math.round(Number(delQuote.fee) || 0)) : 0;
     const platformFee = 6;
     const secureCharges = 15;
 
@@ -8874,8 +9092,8 @@ function updateCartUI() {
                 </div>
             ` : '')}
             <div class="bill-row">
-                <span>Delivery Fee • ${escapeOrderHtml(currentRest?.distance || '1.2 km')}</span>
-                <span>₹${deliveryFee}</span>
+                <span>Delivery Fee${delQuote.status === 'ready' && delQuote.distanceKm !== null ? ` • ${Number(delQuote.distanceKm).toFixed(2)} km × ₹${delQuote.ratePerKm}/km` : ''}</span>
+                <span>${delQuote.status === 'ready' ? `₹${deliveryFee}` : (delQuote.status === 'calculating' ? '<span style="color:#64748b;font-size:11px;">Calculating...</span>' : '<span style="color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;" onclick="if(typeof window.refreshDeliveryQuote===\'function\')window.refreshDeliveryQuote(true);">Verify address</span>')}</span>
             </div>
             <div class="bill-row">
                 <span>Platform Fee</span>
@@ -9276,6 +9494,9 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     } catch (e) { }
 };
 
@@ -9603,6 +9824,9 @@ window.selectCartPayMethod = function (method) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
 };
 
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__cartPayMenuDocBound) {
@@ -9622,6 +9846,9 @@ window.toggleAllCouponsView = function () {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
 };
 
 window.toggleDiwaliOfferPreview = function (forceActive) {
@@ -9639,6 +9866,9 @@ window.toggleDiwaliOfferPreview = function (forceActive) {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     return forceActive;
 };
@@ -9774,6 +10004,9 @@ window.selectCollege = function (collegeIdOrObj, toastMsg) {
         }
     }
     resetGpsBtn();
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(true).catch(() => { });
+    }
 };
 
 // Select Custom College / Campus
@@ -10265,6 +10498,9 @@ async function detectLocationViaIP(isManual = false) {
         console.warn('IP Geolocation error:', e);
     }
     resetGpsBtn();
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(true).catch(() => { });
+    }
 }
 
 function setDetectedLocation(newLoc, toastMsg) {
@@ -10287,6 +10523,9 @@ function setDetectedLocation(newLoc, toastMsg) {
         showToast(toastMsg, 'fa-solid fa-location-crosshairs', newLoc.isOutOfZone ? '#f59e0b' : '#10b981');
     }
     resetGpsBtn();
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(true).catch(() => { });
+    }
 }
 
 function resetGpsBtn() {
@@ -10510,6 +10749,9 @@ window.selectLocation = function (locId) {
     if (DOM.locationModalBackdrop) DOM.locationModalBackdrop.classList.remove('open');
     showToast(`Delivery location set to ${loc.name}, ${loc.city}`);
     renderRestaurants();
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(true).catch(() => { });
+    }
 };
 
 function updateLocationDisplay() {
@@ -10955,6 +11197,9 @@ window.saveCustomMapLocation = function () {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     closeLocationMapPicker();
     if (DOM.locationModalBackdrop) DOM.locationModalBackdrop.classList.remove('open');
 
@@ -11190,6 +11435,9 @@ window.toggleStoreHoursForTesting = function (state) {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     return getStoreOperatingStatus();
 };
@@ -13178,6 +13426,21 @@ window.proceedToCheckout = async function () {
             return;
         }
 
+        // 0. Verify road-distance delivery quote before payment/order creation
+        if (typeof window.refreshDeliveryQuote === 'function') {
+            const curQuote = window.getVerifiedDeliveryQuote();
+            if (curQuote.status !== 'ready') {
+                await window.refreshDeliveryQuote(true);
+            }
+            const verifiedQuote = window.getVerifiedDeliveryQuote();
+            if (verifiedQuote.status !== 'ready' || verifiedQuote.distanceKm === null) {
+                showToast('Please verify your delivery address or enable GPS to calculate delivery charges.', 'fa-solid fa-location-dot', '#ef4444', 4000);
+                if (typeof window.toggleCartDeliveryDetails === 'function') window.toggleCartDeliveryDetails(true);
+                isOrderCheckoutActive = false;
+                return;
+            }
+        }
+
         const payBtn = document.getElementById('proceedToPayBtn');
         const selectedPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
 
@@ -14580,6 +14843,9 @@ window.applyTombolaCoupon = function () {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     const catalog = document.getElementById('productsCatalogSection');
     if (catalog) catalog.scrollIntoView({ behavior: 'smooth' });
 };
@@ -15451,6 +15717,9 @@ function updateAuthUI() {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     } catch (e) { }
 }
 
@@ -15931,6 +16200,9 @@ window.handlePasscodeLoginSubmit = async function (event) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
         }
     } else {
         // ==========================================
@@ -16385,6 +16657,9 @@ window.completePasscodeOnboarding = async function (event) {
         if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     }
 };
@@ -17339,6 +17614,9 @@ window.reorderOrder = function (orderNum) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
 
     if (typeof closeOrdersModal === 'function') closeOrdersModal();
     if (typeof syncDockState === 'function') syncDockState('delivery');
@@ -17641,6 +17919,9 @@ window.handleStudentVerificationSubmit = function (e) {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     if (typeof showToast === 'function') showToast(`🎓 Verified ${college} Student! 25% Discount Applied!`, 'fa-solid fa-graduation-cap', '#16a34a');
 };
@@ -18033,6 +18314,9 @@ window.orderFromActiveReel = function (event) {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     if (typeof renderProductsGrid === 'function') renderProductsGrid();
 
@@ -18484,6 +18768,9 @@ window.applyLuckyCoupon = function (code) {
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
     }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
+    }
     window.closeLuckyNumberDrawModal();
     if (typeof showToast === 'function') {
         showToast(`🎟️ Voucher ${code} applied! ₹100 saved on your order.`, 'fa-solid fa-circle-check', '#059669');
@@ -18621,6 +18908,9 @@ window.applyDiwaliCoupon = function (code) {
     if (typeof updateCartUI === 'function') updateCartUI();
     if (typeof window.syncLiveCouponsFromCloud === 'function') {
         window.syncLiveCouponsFromCloud(false).catch(() => { });
+    }
+    if (typeof window.refreshDeliveryQuote === 'function') {
+        window.refreshDeliveryQuote(false).catch(() => { });
     }
     window.closeDiwaliDrawModal();
     if (typeof showToast === 'function') {
