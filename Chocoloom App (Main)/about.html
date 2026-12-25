@@ -362,9 +362,90 @@
             font-weight: 700;
         }
 
+        .leadership-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .leader-card {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 6px 20px rgba(28, 22, 19, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leader-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1b1411, #c89b52);
+        }
+
+        .leader-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .leader-avatar {
+            width: 62px;
+            height: 62px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #1b1411 0%, #3a2a21 100%);
+            color: #e6be78;
+            font-family: 'Outfit', sans-serif;
+            font-size: 21px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid rgba(200, 155, 82, 0.45);
+            box-shadow: 0 6px 16px rgba(27, 20, 17, 0.14);
+        }
+
+        .leader-role {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: #8b5e34;
+            background: var(--gold-light);
+            border: 1px solid rgba(200, 155, 82, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .leader-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .leader-bio {
+            font-size: 14px;
+            color: var(--taupe);
+            line-height: 1.65;
+        }
+
         @media (max-width: 900px) {
             .hero-inner,
-            .story-grid {
+            .story-grid,
+            .leadership-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -471,14 +552,49 @@
     </section>
 
     <section class="section" style="padding-top: 0;">
+        <div class="section-head">
+            <h2>Meet Our Leadership</h2>
+            <p>The visionaries behind Chocoloom's recipes, craftsmanship, and warm celebration experiences in Bhimavaram.</p>
+        </div>
+
+        <div class="leadership-grid">
+            <div class="leader-card">
+                <div class="leader-top">
+                    <div class="leader-avatar">BM</div>
+                    <div>
+                        <span class="leader-role"><i class="fa-solid fa-crown"></i> Founder</span>
+                        <h3 class="leader-name">Baggu Mohith Kumar</h3>
+                    </div>
+                </div>
+                <p class="leader-bio">
+                    Founder of Chocoloom Bakery &amp; Chocolaterie, driving the brand's vision of combining artisan baking with fast, seamless digital ordering. Focused on delivering freshly baked celebration cakes, innovative cooling flavours, and memorable customer experiences across Bhimavaram.
+                </p>
+            </div>
+
+            <div class="leader-card">
+                <div class="leader-top">
+                    <div class="leader-avatar">GK</div>
+                    <div>
+                        <span class="leader-role"><i class="fa-solid fa-sparkles"></i> Co-Founder</span>
+                        <h3 class="leader-name">Gandreti Kaylani</h3>
+                    </div>
+                </div>
+                <p class="leader-bio">
+                    Co-Founder of Chocoloom, shaping culinary quality, creative cake design, and thoughtful curation across every order — from custom designer tiered cakes and Belgian chocolate boxes to hands-on community baking workshops.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
         <div class="story-grid">
             <div class="story-box">
-                <h3>Our Story</h3>
+                <h3>About Us &amp; Our Story</h3>
                 <p>
-                    Born in Bhimavaram, Chocoloom started with a simple promise: celebrations deserve cakes that taste as extraordinary as they look. Instead of pre-frozen sponges, our pastry kitchen prepares orders fresh so every slice arrives soft, aromatic, and memorable.
+                    Born in Bhimavaram, Chocoloom started with a simple promise: every celebration deserves cakes and chocolates that taste as extraordinary as they look. Instead of pre-frozen sponges, our pastry kitchen crafts each order fresh using rich cocoa, real dairy cream, and carefully balanced flavours.
                 </p>
                 <p>
-                    Whether you are ordering a quick bento surprise, planning an anniversary centerpiece, or reserving a slot in our weekend baking workshop, we bring warmth and craftsmanship to every box.
+                    From 100% pure eggless options and signature chilled cooling cakes to custom-designed birthday tiers, mini bento treats, Uni Chocoloom student specials, and weekend baking workshops, we bring warmth, precision, and joy to every box we deliver.
                 </p>
             </div>
 
@@ -501,3 +617,4 @@
 </body>
 
 </html>
+
