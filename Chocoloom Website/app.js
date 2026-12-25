@@ -9518,6 +9518,48 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
         return appliedCoupons;
     };
 
+    // 0. Check Supabase dedicated `coupons` table first
+    let supaTableApplied = false;
+    try {
+        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+        if (client) {
+            const { data: couponRows, error: couponErr } = await client
+                .from('coupons')
+                .select('*');
+            if (!couponErr && Array.isArray(couponRows) && couponRows.length > 0) {
+                const mapped = couponRows.filter(r => r && r.code).map(r => ({
+                    id: 'coupon_' + String(r.code).trim().toLowerCase().replace(/[^a-z0-9]/g, '_'),
+                    code: String(r.code).trim().toUpperCase(),
+                    title: r.title || `${r.code} Discount`,
+                    discountType: r.discount_type || 'percent',
+                    discountPercent: Number(r.discount_percent) || 0,
+                    maxDiscount: Number(r.max_discount) || 0,
+                    fixedOff: Number(r.fixed_off) || 0,
+                    minOrder: Number(r.min_order) || 0,
+                    description: r.description || '',
+                    tag: r.tag || 'PROMO DEAL ✨',
+                    tagColor: r.tag_color || '#15803d',
+                    tagBg: r.tag_bg || '#dcfce7',
+                    icon: r.icon || 'fa-solid fa-tag',
+                    isActive: r.is_active !== false,
+                    isHidden: Boolean(r.is_hidden),
+                    oneTimeUse: Boolean(r.one_time_use),
+                    firstOrderOnly: Boolean(r.first_order_only || String(r.code).trim().toUpperCase() === 'CHOCO50'),
+                    isStudent: Boolean(r.is_student),
+                    customPerk: r.custom_perk || '',
+                    applicableCategories: Array.isArray(r.applicable_categories) ? r.applicable_categories : [],
+                    validTill: r.valid_till || '',
+                    usageLimit: Number(r.usage_limit) || 0,
+                    usedCount: Number(r.used_count) || 0
+                }));
+                if (mapped.length > 0 && typeof window.applyLiveCouponsUpdate === 'function') {
+                    window.applyLiveCouponsUpdate(mapped);
+                    supaTableApplied = true;
+                }
+            }
+        }
+    } catch (e) { }
+
     // 1. Primary Cloud Sources: Supabase store_settings & Neon Postgres store_settings
     let supaApplied = false;
     let supaCouponUpdatedMs = 0;
@@ -9531,7 +9573,8 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
             if (!error && Array.isArray(data) && data.length > 0) {
                 const cRow = data.find(r => r && r.key === 'coupons_json');
                 if (cRow?.updated_at) supaCouponUpdatedMs = new Date(cRow.updated_at).getTime() || 0;
-                supaApplied = applyStoreSettingsRows(data);
+                const supaRows = supaTableApplied ? data.filter(r => r && r.key !== 'coupons_json') : data;
+                supaApplied = applyStoreSettingsRows(supaRows);
             }
         }
     } catch (e) { }
@@ -9544,7 +9587,7 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
             if (Array.isArray(rows) && rows.length > 0) {
                 const cRow = rows.find(r => r && r.key === 'coupons_json');
                 const neonCouponUpdatedMs = cRow?.updated_at ? (new Date(cRow.updated_at).getTime() || 0) : 0;
-                const filteredRows = (supaApplied && supaCouponUpdatedMs > neonCouponUpdatedMs)
+                const filteredRows = (supaTableApplied || (supaApplied && supaCouponUpdatedMs > neonCouponUpdatedMs))
                     ? rows.filter(r => r && r.key !== 'coupons_json')
                     : rows;
                 neonApplied = applyStoreSettingsRows(filteredRows);

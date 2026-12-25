@@ -8315,45 +8315,123 @@ const DEFAULT_COUPONS = [
     }
 ];
 
-// Load all coupons from Cloud (Neon store_settings), LocalStorage, catalog_overrides.json or Defaults
+function mapCouponToSupabaseRow(c) {
+    const code = String(c?.code || '').trim().toUpperCase();
+    return {
+        code: code,
+        title: c.title || `${code} Discount`,
+        tag: c.tag || 'PROMO DEAL ✨',
+        tag_color: c.tagColor || '#15803d',
+        tag_bg: c.tagBg || '#dcfce7',
+        icon: c.icon || 'fa-solid fa-tag',
+        discount_type: c.discountType || 'percent',
+        discount_percent: Number(c.discountPercent) || 0,
+        max_discount: Number(c.maxDiscount) || 0,
+        fixed_off: Number(c.fixedOff) || 0,
+        min_order: Number(c.minOrder) || 0,
+        is_active: c.isActive !== false,
+        is_hidden: Boolean(c.isHidden),
+        one_time_use: Boolean(c.oneTimeUse),
+        first_order_only: Boolean(c.firstOrderOnly || code === 'CHOCO50'),
+        is_student: Boolean(c.isStudent),
+        custom_perk: c.customPerk || '',
+        applicable_categories: Array.isArray(c.applicableCategories) ? c.applicableCategories : [],
+        valid_till: c.validTill || '',
+        usage_limit: Number(c.usageLimit) || 0,
+        used_count: Number(c.usedCount) || 0,
+        description: c.description || c.desc || '',
+        updated_at: new Date().toISOString()
+    };
+}
+
+function mapSupabaseRowToCoupon(r) {
+    const code = String(r?.code || '').trim().toUpperCase();
+    return {
+        id: 'coupon_' + code.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+        code: code,
+        title: r.title || `${code} Discount`,
+        discountType: r.discount_type || 'percent',
+        discountPercent: Number(r.discount_percent) || 0,
+        maxDiscount: Number(r.max_discount) || 0,
+        fixedOff: Number(r.fixed_off) || 0,
+        minOrder: Number(r.min_order) || 0,
+        description: r.description || '',
+        tag: r.tag || 'PROMO DEAL ✨',
+        tagColor: r.tag_color || '#15803d',
+        tagBg: r.tag_bg || '#dcfce7',
+        icon: r.icon || 'fa-solid fa-tag',
+        isActive: r.is_active !== false,
+        isHidden: Boolean(r.is_hidden),
+        oneTimeUse: Boolean(r.one_time_use),
+        firstOrderOnly: Boolean(r.first_order_only || code === 'CHOCO50'),
+        isStudent: Boolean(r.is_student),
+        customPerk: r.custom_perk || '',
+        applicableCategories: Array.isArray(r.applicable_categories) ? r.applicable_categories : [],
+        validTill: r.valid_till || '',
+        usageLimit: Number(r.usage_limit) || 0,
+        usedCount: Number(r.used_count) || 0
+    };
+}
+
+// Load all coupons from Cloud (Supabase coupons table, store_settings, Neon, LocalStorage, or Defaults)
 window.loadAllCoupons = async function (silent = false) {
     let couponsList = [];
+    let hasDedicatedTableRows = false;
 
-    // 0. Primary Cloud Sources: Supabase store_settings & Neon Postgres store_settings ('coupons_json')
-    let cloudUpdatedAtMs = 0;
+    // 0a. Primary Cloud Source: Supabase dedicated `coupons` table
     try {
         const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
         if (supa) {
-            const { data: supaRow, error: supaErr } = await supa
-                .from('store_settings')
-                .select('value, updated_at')
-                .eq('key', 'coupons_json')
-                .maybeSingle();
-            if (!supaErr && supaRow?.value) {
-                const parsedSupa = JSON.parse(supaRow.value);
-                if (Array.isArray(parsedSupa)) {
-                    couponsList = parsedSupa;
-                    cloudUpdatedAtMs = supaRow.updated_at ? new Date(supaRow.updated_at).getTime() : 0;
+            const { data: tableRows, error: tableErr } = await supa
+                .from('coupons')
+                .select('*');
+            if (!tableErr && Array.isArray(tableRows) && tableRows.length > 0) {
+                couponsList = tableRows.filter(r => r && r.code).map(mapSupabaseRowToCoupon);
+                hasDedicatedTableRows = couponsList.length > 0;
+                if (hasDedicatedTableRows) {
                     localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
                 }
             }
         }
     } catch (e) { }
 
-    try {
-        const sql = getNeonClient();
-        if (sql) {
-            const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
-            if (rows && rows[0]?.value) {
-                const neonUpdatedAtMs = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
-                const parsedCloud = JSON.parse(rows[0].value);
-                if (Array.isArray(parsedCloud) && (!couponsList.length || neonUpdatedAtMs > cloudUpdatedAtMs)) {
-                    couponsList = parsedCloud;
-                    localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+    // 0b. Fallback Cloud Sources: Supabase store_settings & Neon Postgres store_settings ('coupons_json')
+    let cloudUpdatedAtMs = 0;
+    if (!couponsList.length) {
+        try {
+            const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
+            if (supa) {
+                const { data: supaRow, error: supaErr } = await supa
+                    .from('store_settings')
+                    .select('value, updated_at')
+                    .eq('key', 'coupons_json')
+                    .maybeSingle();
+                if (!supaErr && supaRow?.value) {
+                    const parsedSupa = JSON.parse(supaRow.value);
+                    if (Array.isArray(parsedSupa)) {
+                        couponsList = parsedSupa;
+                        cloudUpdatedAtMs = supaRow.updated_at ? new Date(supaRow.updated_at).getTime() : 0;
+                        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+                    }
                 }
             }
-        }
-    } catch (e) { }
+        } catch (e) { }
+
+        try {
+            const sql = getNeonClient();
+            if (sql) {
+                const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
+                if (rows && rows[0]?.value) {
+                    const neonUpdatedAtMs = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
+                    const parsedCloud = JSON.parse(rows[0].value);
+                    if (Array.isArray(parsedCloud) && (!couponsList.length || neonUpdatedAtMs > cloudUpdatedAtMs)) {
+                        couponsList = parsedCloud;
+                        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+                    }
+                }
+            }
+        } catch (e) { }
+    }
 
     // 1. LocalStorage
     if (!couponsList.length) {
@@ -8409,8 +8487,15 @@ window.loadAllCoupons = async function (silent = false) {
             tagBg: c.tagBg || '#dcfce7',
             icon: c.icon || 'fa-solid fa-tag',
             isActive: c.isActive !== false,
+            isHidden: Boolean(c.isHidden),
+            oneTimeUse: Boolean(c.oneTimeUse),
+            firstOrderOnly: Boolean(c.firstOrderOnly || (c.code || '').trim().toUpperCase() === 'CHOCO50'),
             isStudent: Boolean(c.isStudent),
-            validTill: c.validTill || ''
+            customPerk: c.customPerk || '',
+            applicableCategories: Array.isArray(c.applicableCategories) ? c.applicableCategories : (Array.isArray(c.categories) ? c.categories : []),
+            validTill: c.validTill || '',
+            usageLimit: Number(c.usageLimit) || 0,
+            usedCount: Number(c.usedCount) || 0
         };
     });
 
@@ -8418,6 +8503,13 @@ window.loadAllCoupons = async function (silent = false) {
 
     try {
         localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(AdminState.coupons));
+        if (!hasDedicatedTableRows && AdminState.coupons.length > 0) {
+            const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
+            if (supa) {
+                const rows = AdminState.coupons.filter(c => c && c.code).map(mapCouponToSupabaseRow);
+                supa.from('coupons').upsert(rows, { onConflict: 'code' }).then(() => { }).catch(() => { });
+            }
+        }
     } catch (e) { }
 
     updateCouponsKPIs();
@@ -9276,10 +9368,27 @@ window.syncCouponsToServer = async function (notify = false) {
             console.warn('Neon coupon sync note:', neonErr);
         }
 
-        // 2b. Persist to Supabase store_settings (primary cloud mirror for live app & website)
+        // 2b. Persist to Supabase `coupons` table + `store_settings`
         try {
             const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
             if (supa) {
+                const rows = (AdminState.coupons || []).filter(c => c && c.code).map(mapCouponToSupabaseRow);
+                if (rows.length > 0) {
+                    const { error: tblErr } = await supa
+                        .from('coupons')
+                        .upsert(rows, { onConflict: 'code' });
+                    if (tblErr) {
+                        console.warn('Supabase coupons table upsert warning:', tblErr.message || tblErr);
+                    }
+                    const activeCodes = new Set(rows.map(r => r.code));
+                    const { data: existingRows } = await supa.from('coupons').select('code');
+                    if (Array.isArray(existingRows)) {
+                        const toDelete = existingRows.map(r => r.code).filter(code => code && !activeCodes.has(code));
+                        if (toDelete.length > 0) {
+                            await supa.from('coupons').delete().in('code', toDelete);
+                        }
+                    }
+                }
                 const { error: supaUpsertErr } = await supa
                     .from('store_settings')
                     .upsert({ key: 'coupons_json', value: serializedCoupons, updated_at: new Date().toISOString() }, { onConflict: 'key' });

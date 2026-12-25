@@ -508,29 +508,40 @@
                     </div>
 
                     <!-- Category Section & Per-Category ON/OFF Visibility Controls -->
-                    <div id="adminCategoryVisibilityCard" style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(28, 22, 19, 0.03);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div id="adminCategoryVisibilityCard"
+                        style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(28, 22, 19, 0.03);">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="width: 34px; height: 34px; border-radius: 10px; background: #f6efe6; color: #8b5e34; display: inline-flex; align-items: center; justify-content: center; font-size: 15px;">
+                                <span
+                                    style="width: 34px; height: 34px; border-radius: 10px; background: #f6efe6; color: #8b5e34; display: inline-flex; align-items: center; justify-content: center; font-size: 15px;">
                                     <i class="fa-solid fa-layer-group"></i>
                                 </span>
                                 <div>
-                                    <div style="font-size: 13.5px; font-weight: 800; color: var(--text-primary);">Order Page Category Section</div>
-                                    <div style="font-size: 11.5px; color: var(--text-secondary);">Turn ON/OFF the "What's on your mind?" section or individual categories on the Order page</div>
+                                    <div style="font-size: 13.5px; font-weight: 800; color: var(--text-primary);">Order
+                                        Page Category Section</div>
+                                    <div style="font-size: 11.5px; color: var(--text-secondary);">Turn ON/OFF the
+                                        "What's on your mind?" section or individual categories on the Order page</div>
                                 </div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: #faf7f2; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;">
+                                <label
+                                    style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: #faf7f2; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;">
                                     <span>Category Section:</span>
-                                    <input type="checkbox" id="adminToggleCategorySection" checked onchange="window.toggleAdminCategorySection(this.checked)" style="accent-color: #16a34a; width: 16px; height: 16px; cursor: pointer;">
+                                    <input type="checkbox" id="adminToggleCategorySection" checked
+                                        onchange="window.toggleAdminCategorySection(this.checked)"
+                                        style="accent-color: #16a34a; width: 16px; height: 16px; cursor: pointer;">
                                     <span id="adminToggleCategorySectionLbl" style="color: #16a34a;">ON</span>
                                 </label>
-                                <button type="button" class="header-btn" onclick="var b=document.getElementById('adminCategoryTogglesWrap'); if(b){b.style.display=b.style.display==='none'?'block':'none';}" style="height: 32px; font-size: 12px;">
+                                <button type="button" class="header-btn"
+                                    onclick="var b=document.getElementById('adminCategoryTogglesWrap'); if(b){b.style.display=b.style.display==='none'?'block':'none';}"
+                                    style="height: 32px; font-size: 12px;">
                                     <i class="fa-solid fa-sliders"></i> Categories ON/OFF
                                 </button>
                             </div>
                         </div>
-                        <div id="adminCategoryTogglesWrap" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color);">
+                        <div id="adminCategoryTogglesWrap"
+                            style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color);">
                             <div id="adminCategoryTogglesList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
                         </div>
                     </div>
@@ -2485,13 +2496,15 @@
                 <button class="modal-close-btn" onclick="closeAdminModal('deliverySettingsModal')">&times;</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
-                <div style="background: #faf7f2; border: 1px solid #e7dfd5; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #5c5148;">
+                <div
+                    style="background: #faf7f2; border: 1px solid #e7dfd5; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #5c5148;">
                     <strong>Dynamic Road-Distance Formula:</strong><br>
                     <code>Delivery Charge = Road Distance (KM) &times; Rate per KM</code>
                 </div>
                 <div class="form-group">
                     <label>Store Origin Name / Address</label>
-                    <input type="text" id="adminStoreAddress" placeholder="Chocoloom Flagship Bakery, Bhimavaram" value="Chocoloom Flagship Bakery, Bhimavaram">
+                    <input type="text" id="adminStoreAddress" placeholder="Chocoloom Flagship Bakery, Bhimavaram"
+                        value="Chocoloom Flagship Bakery, Bhimavaram">
                 </div>
                 <div class="form-row-2">
                     <div class="form-group">
@@ -2505,8 +2518,11 @@
                 </div>
                 <div class="form-group">
                     <label>Delivery Charge Per Kilometre (₹ / KM)</label>
-                    <input type="number" step="1" min="0" id="adminDeliveryRatePerKm" value="20" placeholder="20" oninput="var r=Number(this.value||0); var p=document.getElementById('adminDeliveryRatePreview'); if(p) p.textContent='Example: 2.5 KM × ₹' + r + ' = ₹' + Math.round(2.5 * r);">
-                    <span id="adminDeliveryRatePreview" style="font-size: 11.5px; color: #8b5e34; font-weight: 700; margin-top: 4px; display: block;">Example: 2.5 KM &times; ₹20 = ₹50</span>
+                    <input type="number" step="1" min="0" id="adminDeliveryRatePerKm" value="20" placeholder="20"
+                        oninput="var r=Number(this.value||0); var p=document.getElementById('adminDeliveryRatePreview'); if(p) p.textContent='Example: 2.5 KM × ₹' + r + ' = ₹' + Math.round(2.5 * r);">
+                    <span id="adminDeliveryRatePreview"
+                        style="font-size: 11.5px; color: #8b5e34; font-weight: 700; margin-top: 4px; display: block;">Example:
+                        2.5 KM &times; ₹20 = ₹50</span>
                 </div>
                 <div class="form-row-2">
                     <div class="form-group">
@@ -2520,7 +2536,8 @@
                 </div>
             </div>
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="header-btn" onclick="closeAdminModal('deliverySettingsModal')">Cancel</button>
+                <button type="button" class="header-btn"
+                    onclick="closeAdminModal('deliverySettingsModal')">Cancel</button>
                 <button type="button" class="header-btn primary" onclick="saveDeliverySettings()">
                     <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish
                 </button>
@@ -3344,7 +3361,7 @@
     </div>
 
     <!-- Core Admin Controller -->
-    <script src="admin.js?v=20261225m"></script>
+    <script src="admin.js?v=20261225n"></script>
     <script src="pwa.js?v=1.1" defer></script>
 
     <!-- Physical VIP Card Embossing Preview & Courier Shipping Label Modal -->
