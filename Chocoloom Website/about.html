@@ -261,22 +261,30 @@
         .pillar-card {
             background: #ffffff;
             border: 1px solid var(--stone);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 4px 14px rgba(28, 22, 19, 0.04);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(28, 22, 19, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(28, 22, 19, 0.07);
+            border-color: rgba(200, 155, 82, 0.55);
         }
 
         .pillar-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
             background: var(--gold-light);
+            border: 1px solid rgba(200, 155, 82, 0.28);
             color: #8b5e34;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 18px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .pillar-card h3 {
@@ -369,61 +377,62 @@
         }
 
         .leader-card {
-            background: #ffffff;
+            background: linear-gradient(180deg, #fffdfb 0%, #ffffff 42%);
             border: 1px solid var(--stone);
             border-radius: 22px;
             padding: 28px;
-            box-shadow: 0 6px 20px rgba(28, 22, 19, 0.05);
+            box-shadow: 0 8px 24px rgba(28, 22, 19, 0.045);
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
             position: relative;
-            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
-        .leader-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #1b1411, #c89b52);
+        .leader-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(28, 22, 19, 0.08);
+            border-color: rgba(200, 155, 82, 0.65);
         }
 
         .leader-top {
             display: flex;
             align-items: center;
             gap: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1eae1;
         }
 
         .leader-avatar {
             width: 62px;
             height: 62px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #1b1411 0%, #3a2a21 100%);
+            border-radius: 18px;
+            background: linear-gradient(135deg, #1b1411 0%, #3d2a20 100%);
             color: #e6be78;
             font-family: 'Outfit', sans-serif;
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 900;
+            letter-spacing: 0.6px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            border: 2px solid rgba(200, 155, 82, 0.45);
-            box-shadow: 0 6px 16px rgba(27, 20, 17, 0.14);
+            border: 2px solid rgba(200, 155, 82, 0.55);
+            box-shadow: 0 8px 18px rgba(27, 20, 17, 0.14);
         }
 
         .leader-role {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.9px;
             text-transform: uppercase;
             color: #8b5e34;
             background: var(--gold-light);
-            border: 1px solid rgba(200, 155, 82, 0.35);
-            padding: 4px 10px;
+            border: 1px solid rgba(200, 155, 82, 0.38);
+            padding: 4px 11px;
             border-radius: 999px;
             margin-bottom: 6px;
         }
@@ -440,6 +449,23 @@
             font-size: 14px;
             color: var(--taupe);
             line-height: 1.65;
+            flex: 1;
+        }
+
+        .leader-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .leader-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #5c5148;
+            background: #f8f4ee;
+            border: 1px solid #ebe2d6;
+            padding: 5px 11px;
+            border-radius: 999px;
         }
 
         @media (max-width: 900px) {
@@ -569,19 +595,27 @@
                 <p class="leader-bio">
                     Founder of Chocoloom Bakery &amp; Chocolaterie, driving the brand's vision of combining artisan baking with fast, seamless digital ordering. Focused on delivering freshly baked celebration cakes, innovative cooling flavours, and memorable customer experiences across Bhimavaram.
                 </p>
+                <div class="leader-tags">
+                    <span class="leader-tag"><i class="fa-solid fa-compass"></i> Vision &amp; Strategy</span>
+                    <span class="leader-tag"><i class="fa-solid fa-bolt"></i> Digital Experience</span>
+                </div>
             </div>
 
             <div class="leader-card">
                 <div class="leader-top">
                     <div class="leader-avatar">GK</div>
                     <div>
-                        <span class="leader-role"><i class="fa-solid fa-sparkles"></i> Co-Founder</span>
+                        <span class="leader-role"><i class="fa-solid fa-gem"></i> Co-Founder</span>
                         <h3 class="leader-name">Gandreti Kaylani</h3>
                     </div>
                 </div>
                 <p class="leader-bio">
                     Co-Founder of Chocoloom, shaping culinary quality, creative cake design, and thoughtful curation across every order — from custom designer tiered cakes and Belgian chocolate boxes to hands-on community baking workshops.
                 </p>
+                <div class="leader-tags">
+                    <span class="leader-tag"><i class="fa-solid fa-cake-candles"></i> Culinary Craft</span>
+                    <span class="leader-tag"><i class="fa-solid fa-palette"></i> Design &amp; Curation</span>
+                </div>
             </div>
         </div>
     </section>
