@@ -12197,7 +12197,7 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
     const map = OC_REAL_MAP_STATE.map;
     if (!L || !map) return;
 
-    OC_REAL_MAP_STATE.routeCoords = [[kitchen.lat, kitchen.lng], [dest.lat, dest.lng]];
+    OC_REAL_MAP_STATE.routeCoords = [[dest.lat, dest.lng]];
     OC_REAL_MAP_STATE.destCoords = dest;
     OC_REAL_MAP_STATE.activeStageIdx = activeIdx;
     OC_REAL_MAP_STATE.activeCancelled = isCancelled;
@@ -12210,32 +12210,6 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
         }
     });
 
-    const midLat = (kitchen.lat + dest.lat) / 2 + 0.0012;
-    const midLng = (kitchen.lng + dest.lng) / 2 - 0.0010;
-    const pathPoints = [
-        [kitchen.lat, kitchen.lng],
-        [midLat, midLng],
-        [dest.lat, dest.lng]
-    ];
-
-    if (!isCancelled) {
-        OC_REAL_MAP_STATE.routeLine = L.polyline(pathPoints, {
-            color: '#2563eb',
-            weight: 4.5,
-            opacity: 0.9,
-            lineCap: 'round',
-            lineJoin: 'round'
-        }).addTo(map);
-    }
-
-    const storeIcon = L.divIcon({
-        className: 'oc-leaflet-pin-wrap',
-        html: '<div class="blinkit-store-pin"><i class="fa-solid fa-store"></i></div>',
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
-    });
-    OC_REAL_MAP_STATE.kitchenMarker = L.marker([kitchen.lat, kitchen.lng], { icon: storeIcon, zIndexOffset: 450, interactive: false }).addTo(map);
-
     const homeIcon = L.divIcon({
         className: 'oc-leaflet-pin-wrap',
         html: '<div class="blinkit-home-pin"><i class="fa-solid fa-house"></i></div>',
@@ -12243,26 +12217,7 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
         iconAnchor: [17, 17]
     });
     OC_REAL_MAP_STATE.destMarker = L.marker([dest.lat, dest.lng], { icon: homeIcon, zIndexOffset: 500, interactive: false }).addTo(map);
-
-    if (!isCancelled) {
-        const frac = getRealMapStageFraction(activeIdx, isCancelled);
-        const rLat = kitchen.lat + (dest.lat - kitchen.lat) * frac + (frac > 0.1 && frac < 0.9 ? 0.0006 : 0);
-        const rLng = kitchen.lng + (dest.lng - kitchen.lng) * frac - (frac > 0.1 && frac < 0.9 ? 0.0005 : 0);
-        const riderIcon = L.divIcon({
-            className: 'oc-leaflet-pin-wrap',
-            html: '<div class="blinkit-rider-pin"><i class="fa-solid fa-motorcycle"></i></div>',
-            iconSize: [36, 36],
-            iconAnchor: [18, 18]
-        });
-        OC_REAL_MAP_STATE.bagMarker = L.marker([rLat, rLng], { icon: riderIcon, zIndexOffset: 600, interactive: false }).addTo(map);
-    }
-
-    try {
-        const bounds = L.latLngBounds([[kitchen.lat, kitchen.lng], [dest.lat, dest.lng]]);
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15, animate: false });
-    } catch (e) {
-        map.setView([dest.lat, dest.lng], 15, { animate: false });
-    }
+    map.setView([dest.lat, dest.lng], 16, { animate: false });
 
     const stageEl = document.getElementById('ocMapStage');
     const mapDiv = document.getElementById('ocRealMap');
@@ -12736,30 +12691,6 @@ function ensureOrderSuccessModalElement() {
                         </div>
                     </div>
 
-                    <!-- Delivery Instructions Card -->
-                    <div class="blinkit-card blinkit-row-card">
-                        <div class="blinkit-row-head" onclick="window.toggleDeliveryInstructionsDrawer()">
-                            <span class="blinkit-row-icon"><i class="fa-solid fa-microphone"></i></span>
-                            <div>
-                                <div class="blinkit-row-title">Add delivery instructions</div>
-                                <div class="blinkit-row-sub" id="blinkitInstrSub">Help your delivery partner reach you faster</div>
-                            </div>
-                            <i class="fa-solid fa-chevron-down blinkit-row-chevron" id="blinkitInstrChevron"></i>
-                        </div>
-                        <div class="blinkit-instructions-body" id="blinkitInstrBody">
-                            <div class="blinkit-chip-row">
-                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Leave at door')">Leave at door</button>
-                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Don\\'t ring the bell')">Don't ring bell</button>
-                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Call on arrival')">Call on arrival</button>
-                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Meet at main gate')">Meet at gate</button>
-                            </div>
-                            <div class="blinkit-instr-input-row">
-                                <input type="text" id="blinkitInstructionsInput" placeholder="E.g. Ring bell once, call at gate...">
-                                <button type="button" onclick="window.saveDeliveryInstructions()">Save</button>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Your Delivery Details Card -->
                     <div class="blinkit-card blinkit-row-card">
                         <div class="blinkit-row-head" style="cursor:default;">
@@ -12775,17 +12706,6 @@ function ensureOrderSuccessModalElement() {
                             <div style="flex:1;min-width:0;">
                                 <div class="blinkit-detail-label">Delivery at Home</div>
                                 <div class="blinkit-detail-val" id="blinkitDetailAddress">Loading address...</div>
-                                <button type="button" class="blinkit-green-link" onclick="window.openChangeOrderAddressBox()">
-                                    Change address <i class="fa-solid fa-caret-right"></i>
-                                </button>
-                                <div class="blinkit-inline-edit" id="blinkitChangeAddressBox">
-                                    <input type="text" id="blinkitChangeAddressInput" placeholder="Enter updated delivery address">
-                                    <button type="button" onclick="window.saveChangedOrderAddress()">Update</button>
-                                </div>
-                                <div class="blinkit-notice-banner" id="blinkitAddressNotice">
-                                    <span>Now update your address effortlessly if you've ordered at an incorrect location</span>
-                                    <button type="button" class="blinkit-notice-ok" onclick="window.dismissAddressUpdateNotice()">OK</button>
-                                </div>
                             </div>
                         </div>
 
