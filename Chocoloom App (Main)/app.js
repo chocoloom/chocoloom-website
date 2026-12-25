@@ -9656,12 +9656,15 @@ try { window.loadDynamicCoupons(); } catch (e) { }
 
 window.renderAllAvailableCouponsHTML = function (itemTotal) {
     const list = (window.AVAILABLE_COUPONS || []).filter(c => c && !c.isHidden && (typeof window.isCouponValid !== 'function' || window.isCouponValid(c)));
+    const activeNorm = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : '';
     return list.map(c => {
-        const isApplied = (AppState.activeCoupon === c.code ||
-            (c.code === 'DIWALI40' && AppState.activeCoupon === 'DIWALI') ||
-            (c.code === 'CHOCO50' && (AppState.activeCoupon === 'CHOCOLOOM50' || AppState.activeCoupon === 'TOMBOLA50' || AppState.activeCoupon === 'TOMBOLA')) ||
-            (c.code === 'UNICHOCO' && AppState.activeCoupon === 'STUDENT25') ||
-            (c.code === 'FREESHIP' && AppState.activeCoupon === 'FREEDEL'));
+        const codeNorm = String(c.code || '').trim().toUpperCase();
+        const isApplied = Boolean(activeNorm) && (activeNorm === codeNorm ||
+            (codeNorm === 'DIWALI40' && activeNorm === 'DIWALI') ||
+            (codeNorm === 'CHOCO50' && (activeNorm === 'CHOCOLOOM50' || activeNorm === 'TOMBOLA50' || activeNorm === 'TOMBOLA')) ||
+            (codeNorm === 'UNICHOCO' && activeNorm === 'STUDENT25') ||
+            (codeNorm === 'FREESHIP' && activeNorm === 'FREEDEL'));
+        const hasAnotherApplied = Boolean(activeNorm) && !isApplied;
 
         const discountVal = typeof c.calcDiscount === 'function' ? c.calcDiscount(itemTotal) : 0;
         const meetsMin = itemTotal >= (c.minOrder || 0);
@@ -9714,14 +9717,18 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
                 </div>
                 <div style="flex-shrink: 0;">
                     ${isApplied ? `
-                        <button type="button" class="cart-offer-apply-btn applied">
+                        <button type="button" onclick="removeCoupon()" class="cart-offer-apply-btn applied" title="Click to remove coupon">
                             <i class="fa-solid fa-check"></i> APPLIED
+                        </button>
+                    ` : (hasAnotherApplied ? `
+                        <button type="button" disabled class="cart-offer-apply-btn" style="opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4);" title="Remove ${escapeOrderHtml(AppState.activeCoupon)} first to select another coupon">
+                            LOCKED
                         </button>
                     ` : `
                         <button type="button" onclick="window.applySpecificCoupon('${c.code}')" class="cart-offer-apply-btn" style="${c.isDiwali ? 'background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);' : ''}">
                             APPLY
                         </button>
-                    `}
+                    `)}
                 </div>
             </div>
         `;
@@ -9731,6 +9738,12 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
 window.applySpecificCoupon = function (code) {
     if (!code) return false;
     const clean = String(code).trim().toUpperCase();
+    if (AppState.activeCoupon && String(AppState.activeCoupon).trim().toUpperCase() !== clean) {
+        if (typeof showToast === 'function') {
+            showToast(`Only 1 coupon can be selected at a time. Remove ${AppState.activeCoupon} first!`, 'fa-solid fa-tag', '#f59e0b');
+        }
+        return false;
+    }
     const cartItems = Array.isArray(AppState.cart) ? AppState.cart : [];
     const itemTotal = cartItems.reduce((sum, it) => {
         const p = parseFloat(String(it.dish?.price || 0).replace(/[^0-9.]/g, '')) || 0;
