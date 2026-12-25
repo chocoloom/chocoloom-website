@@ -9659,11 +9659,7 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
     const activeNorm = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : '';
     return list.map(c => {
         const codeNorm = String(c.code || '').trim().toUpperCase();
-        const isApplied = Boolean(activeNorm) && (activeNorm === codeNorm ||
-            (codeNorm === 'DIWALI40' && activeNorm === 'DIWALI') ||
-            (codeNorm === 'CHOCO50' && (activeNorm === 'CHOCOLOOM50' || activeNorm === 'TOMBOLA50' || activeNorm === 'TOMBOLA')) ||
-            (codeNorm === 'UNICHOCO' && activeNorm === 'STUDENT25') ||
-            (codeNorm === 'FREESHIP' && activeNorm === 'FREEDEL'));
+        const isApplied = Boolean(activeNorm) && activeNorm === codeNorm;
         const hasAnotherApplied = Boolean(activeNorm) && !isApplied;
 
         const discountVal = typeof c.calcDiscount === 'function' ? c.calcDiscount(itemTotal) : 0;
