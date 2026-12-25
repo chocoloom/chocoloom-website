@@ -12197,7 +12197,7 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
     const map = OC_REAL_MAP_STATE.map;
     if (!L || !map) return;
 
-    OC_REAL_MAP_STATE.routeCoords = [[dest.lat, dest.lng]];
+    OC_REAL_MAP_STATE.routeCoords = [[kitchen.lat, kitchen.lng], [dest.lat, dest.lng]];
     OC_REAL_MAP_STATE.destCoords = dest;
     OC_REAL_MAP_STATE.activeStageIdx = activeIdx;
     OC_REAL_MAP_STATE.activeCancelled = isCancelled;
@@ -12210,14 +12210,59 @@ function applyRealMapVisuals(kitchen, dest, routeCoords, activeIdx, isCancelled)
         }
     });
 
+    const midLat = (kitchen.lat + dest.lat) / 2 + 0.0012;
+    const midLng = (kitchen.lng + dest.lng) / 2 - 0.0010;
+    const pathPoints = [
+        [kitchen.lat, kitchen.lng],
+        [midLat, midLng],
+        [dest.lat, dest.lng]
+    ];
+
+    if (!isCancelled) {
+        OC_REAL_MAP_STATE.routeLine = L.polyline(pathPoints, {
+            color: '#2563eb',
+            weight: 4.5,
+            opacity: 0.9,
+            lineCap: 'round',
+            lineJoin: 'round'
+        }).addTo(map);
+    }
+
+    const storeIcon = L.divIcon({
+        className: 'oc-leaflet-pin-wrap',
+        html: '<div class="blinkit-store-pin"><i class="fa-solid fa-store"></i></div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+    });
+    OC_REAL_MAP_STATE.kitchenMarker = L.marker([kitchen.lat, kitchen.lng], { icon: storeIcon, zIndexOffset: 450, interactive: false }).addTo(map);
+
     const homeIcon = L.divIcon({
         className: 'oc-leaflet-pin-wrap',
-        html: createHomeMarkerHtml(),
-        iconSize: [48, 48],
-        iconAnchor: [24, 24]
+        html: '<div class="blinkit-home-pin"><i class="fa-solid fa-house"></i></div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
     });
     OC_REAL_MAP_STATE.destMarker = L.marker([dest.lat, dest.lng], { icon: homeIcon, zIndexOffset: 500, interactive: false }).addTo(map);
-    map.setView([dest.lat, dest.lng], 16, { animate: false });
+
+    if (!isCancelled) {
+        const frac = getRealMapStageFraction(activeIdx, isCancelled);
+        const rLat = kitchen.lat + (dest.lat - kitchen.lat) * frac + (frac > 0.1 && frac < 0.9 ? 0.0006 : 0);
+        const rLng = kitchen.lng + (dest.lng - kitchen.lng) * frac - (frac > 0.1 && frac < 0.9 ? 0.0005 : 0);
+        const riderIcon = L.divIcon({
+            className: 'oc-leaflet-pin-wrap',
+            html: '<div class="blinkit-rider-pin"><i class="fa-solid fa-motorcycle"></i></div>',
+            iconSize: [36, 36],
+            iconAnchor: [18, 18]
+        });
+        OC_REAL_MAP_STATE.bagMarker = L.marker([rLat, rLng], { icon: riderIcon, zIndexOffset: 600, interactive: false }).addTo(map);
+    }
+
+    try {
+        const bounds = L.latLngBounds([[kitchen.lat, kitchen.lng], [dest.lat, dest.lng]]);
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15, animate: false });
+    } catch (e) {
+        map.setView([dest.lat, dest.lng], 15, { animate: false });
+    }
 
     const stageEl = document.getElementById('ocMapStage');
     const mapDiv = document.getElementById('ocRealMap');
@@ -12377,6 +12422,59 @@ function updateOrderSuccessProgress(statusRaw, createdOrder = null) {
     }
 
     const custFirst = (createdOrder?.customer_name || AppState.currentUser?.name || AppState.customerProfile?.name || '').trim().split(' ')[0];
+    const headerSubEl = document.getElementById('trackHeaderSub');
+    const headerEtaEl = document.getElementById('trackHeaderEta');
+    const partnerTitleEl = document.getElementById('blinkitPartnerTitle');
+    const partnerSubEl = document.getElementById('blinkitPartnerSub');
+    const distKm = Number(createdOrder?.delivery_distance_km);
+    const travelMins = Number.isFinite(distKm) && distKm > 0 ? Math.max(8, Math.round(distKm * 4 + 4)) : 12;
+
+    if (headerSubEl && headerEtaEl) {
+        if (isCancelled) {
+            headerSubEl.textContent = 'Order cancelled';
+            headerEtaEl.textContent = 'Refund initiated';
+            headerEtaEl.style.color = '#dc2626';
+        } else if (activeIdx === 4) {
+            headerSubEl.textContent = 'Order delivered';
+            headerEtaEl.textContent = 'Delivered at doorstep';
+            headerEtaEl.style.color = '#1a7f2b';
+        } else if (activeIdx === 3) {
+            headerSubEl.textContent = 'Order is on the way';
+            headerEtaEl.textContent = `Arriving in ${travelMins} minutes`;
+            headerEtaEl.style.color = '#1a7f2b';
+        } else if (activeIdx === 2) {
+            headerSubEl.textContent = 'Packing your order';
+            headerEtaEl.textContent = `Arriving in ${travelMins + 10} minutes`;
+            headerEtaEl.style.color = '#1a7f2b';
+        } else if (createdOrder && createdOrder.is_prebooking) {
+            const slotStr = createdOrder.prebook_slot || 'Morning 9 AM';
+            headerSubEl.textContent = 'Pre-booking confirmed';
+            headerEtaEl.textContent = `Scheduled: ${slotStr}`;
+            headerEtaEl.style.color = '#1a7f2b';
+        } else {
+            headerSubEl.textContent = 'Preparing your order';
+            headerEtaEl.textContent = `Arriving in ${travelMins + 20} minutes`;
+            headerEtaEl.style.color = '#1a7f2b';
+        }
+    }
+
+    if (partnerTitleEl) {
+        const partnerName = createdOrder?.delivery_partner_name || 'Chocoloom Rider';
+        if (isCancelled) {
+            partnerTitleEl.textContent = 'Delivery cancelled';
+            if (partnerSubEl) partnerSubEl.textContent = 'No rider assigned';
+        } else if (activeIdx === 4) {
+            partnerTitleEl.textContent = `Delivered by ${partnerName}`;
+            if (partnerSubEl) partnerSubEl.textContent = 'Thank you for ordering with Chocoloom!';
+        } else if (activeIdx === 3) {
+            partnerTitleEl.textContent = `I'm ${partnerName}, your delivery partner`;
+            if (partnerSubEl) partnerSubEl.textContent = 'On the way to your location';
+        } else {
+            partnerTitleEl.textContent = `${partnerName} will deliver your order`;
+            if (partnerSubEl) partnerSubEl.textContent = 'Freshly baking & packing at Chocoloom Kitchen';
+        }
+    }
+
     if (titleEl && subEl) {
         if (isCancelled) {
             titleEl.textContent = 'This order has been cancelled';
@@ -12403,7 +12501,7 @@ function updateOrderSuccessProgress(statusRaw, createdOrder = null) {
         }
     }
 
-    if (etaBadge) {
+    if (etaBadge && !document.getElementById('blinkitTrackPage')) {
         if (isCancelled) {
             etaBadge.textContent = 'Order Cancelled • Details';
         } else if (activeIdx === 4) {
@@ -12422,11 +12520,15 @@ window.updateOrderSuccessProgress = updateOrderSuccessProgress;
 window.toggleOrderDetailsDrawer = function (forceOpen = null) {
     const drawer = document.getElementById('ocReceiptDrawer');
     const chevron = document.getElementById('ocDetailsChevron');
+    const etaBadge = document.getElementById('orderSuccessEtaBadge');
     if (!drawer) return;
     const nextOpen = (forceOpen === null) ? !drawer.classList.contains('is-open') : Boolean(forceOpen);
     drawer.classList.toggle('is-open', nextOpen);
     if (chevron) {
         chevron.style.transform = nextOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    if (etaBadge && document.getElementById('blinkitTrackPage')) {
+        etaBadge.textContent = nextOpen ? 'Hide order summary' : 'View order summary';
     }
 };
 
@@ -12548,125 +12650,214 @@ function ensureOrderSuccessModalElement() {
         }
     };
 
-    const hasMapDom = Boolean(
-        modal.querySelector('.order-placed-celebration .oc-map-stage') &&
-        document.getElementById('ocMapActivePin') &&
-        document.getElementById('ocReceiptDrawer')
-    );
-    const hasCompatibleMockedDom = Boolean(
+    const hasBlinkitDom = Boolean(
+        modal.querySelector('.blinkit-track-page') &&
         document.getElementById('ocMapStage') &&
-        document.getElementById('ocMapActivePin') &&
-        document.getElementById('orderSuccessEtaBadge') &&
-        !modal.querySelector('.tracking-card[style]')
+        document.getElementById('ocReceiptDrawer') &&
+        document.getElementById('blinkitSummaryItemsList')
     );
 
-    if (!hasMapDom && !hasCompatibleMockedDom) {
+    if (!hasBlinkitDom) {
         modal.innerHTML = `
-            <div class="tracking-card order-placed-celebration">
-                <div class="oc-map-stage" id="ocMapStage">
-                    <button class="oc-close-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Close">
-                        <i class="fa-solid fa-xmark"></i>
+            <div class="tracking-card order-placed-celebration blinkit-track-page" id="blinkitTrackPage">
+                <!-- Sticky Top Bar -->
+                <div class="blinkit-track-header" id="blinkitTrackHeader">
+                    <button type="button" class="blinkit-back-btn" id="closeTrackingModalBtn" onclick="closeOrderSuccessModal()" aria-label="Back">
+                        <i class="fa-solid fa-chevron-left"></i>
                     </button>
-                    <div class="oc-real-map" id="ocRealMap" aria-hidden="true"></div>
-                    <svg class="oc-map-svg" viewBox="0 0 380 285" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                        <rect width="380" height="285" fill="#F4F3EC"/>
-                        <g transform="rotate(-32 190 142)">
-                            <rect x="-40" y="-10" width="96" height="44" rx="4" fill="#ECEADF"/>
-                            <rect x="-40" y="54" width="66" height="106" rx="4" fill="#E6E4D9"/>
-                            <rect x="44" y="64" width="46" height="34" rx="4" fill="#ECEADF"/>
-                            <rect x="44" y="108" width="46" height="44" rx="4" fill="#ECEADF"/>
-                            <path d="M56 172 H92 V264 H150 V284 H56 Z" fill="#E6E4D9"/>
-                            <path d="M108 -10 H122 V290 H108 Z" fill="#E8E6DC"/>
-                            <path d="M138 -30 H245 V38 H228 V-14 H154 V38 H138 Z" fill="#E6E4D9"/>
-                            <path d="M262 -10 H360 V68 H262 Z" fill="#ECEADF"/>
-                            <rect x="278" y="4" width="64" height="48" rx="4" fill="#F4F3EC"/>
-                            <g fill="#E1DFD4">
-                                <rect x="134" y="60" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="72" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="84" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="96" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="108" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="120" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="132" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="144" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="156" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="168" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="180" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="192" width="38" height="4.5" rx="2"/>
-                                <rect x="134" y="204" width="38" height="4.5" rx="2"/>
-                            </g>
-                            <circle cx="290" cy="148" r="24" fill="#E3E1D6"/>
-                            <circle cx="290" cy="148" r="14" fill="#F4F3EC"/>
-                            <g fill="#E7E5DA">
-                                <ellipse cx="290" cy="106" rx="9" ry="12"/>
-                                <ellipse cx="328" cy="126" rx="11" ry="9" transform="rotate(30 328 126)"/>
-                                <ellipse cx="328" cy="170" rx="11" ry="9" transform="rotate(-30 328 170)"/>
-                                <ellipse cx="290" cy="190" rx="9" ry="12"/>
-                                <ellipse cx="252" cy="170" rx="11" ry="9" transform="rotate(30 252 170)"/>
-                                <ellipse cx="252" cy="126" rx="11" ry="9" transform="rotate(-30 252 126)"/>
-                            </g>
-                        </g>
-                        <g opacity="0.92">
-                            <circle cx="62" cy="24" r="16" fill="rgba(130, 128, 118, 0.14)"/>
-                            <circle cx="62" cy="24" r="9.5" fill="rgba(130, 128, 118, 0.22)"/>
-                            <circle cx="62" cy="24" r="5" fill="#FFFFFF"/>
-                            <circle cx="62" cy="24" r="3" fill="#181817"/>
-                        </g>
-                        <path class="oc-map-route-glow" d="M 86 76 Q 116 58 134 86 L 266 232"/>
-                        <path class="oc-map-route-line" d="M 86 76 Q 116 58 134 86 L 266 232"/>
-                        <g>
-                            <circle cx="266" cy="232" r="20" fill="rgba(128, 126, 116, 0.16)"/>
-                            <circle cx="266" cy="232" r="12" fill="rgba(128, 126, 116, 0.28)"/>
-                            <circle cx="266" cy="232" r="6.5" fill="#FFFFFF"/>
-                            <circle cx="266" cy="232" r="4" fill="#141413"/>
-                        </g>
-                        <g class="oc-map-active-pin" id="ocMapActivePin" style="transform: translate(0px, 0px);">
-                            <circle class="oc-map-pin-halo" cx="86" cy="76" r="27" fill="rgba(94, 224, 138, 0.24)"/>
-                            <circle cx="86" cy="76" r="19.5" fill="rgba(94, 224, 138, 0.44)"/>
-                            <circle cx="86" cy="76" r="13.5" fill="#FFFFFF" stroke="rgba(16, 185, 129, 0.2)" stroke-width="1"/>
-                            <g transform="translate(79, 69)" fill="#1F1F1C">
-                                <rect x="1.5" y="4" width="6.5" height="8" rx="1.2"/>
-                                <path d="M3 4V3a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="#1F1F1C" stroke-width="1.2" stroke-linecap="round"/>
-                                <path d="M9.2 5.2h3.3l-.7 6.8h-2z"/>
-                                <path d="M11 5.2l.8-2.4" stroke="#1F1F1C" stroke-width="1.1" stroke-linecap="round"/>
-                            </g>
-                        </g>
-                    </svg>
-                    <div class="oc-map-fade-bottom"></div>
-                </div>
-                <div class="oc-minimal-sheet">
-                    <div class="oc-heading-row">
-                        <svg class="oc-heading-bag-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M5 7.5A1.5 1.5 0 0 1 6.5 6h5A1.5 1.5 0 0 1 13 7.5v10A1.5 1.5 0 0 1 11.5 19h-5A1.5 1.5 0 0 1 5 17.5v-10Z"/>
-                            <path d="M7.2 6V5a1.8 1.8 0 0 1 3.6 0v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                            <path d="M14.8 9h4.6l-.9 10h-2.8L14.8 9Z"/>
-                            <path d="M17.3 9l1-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                        <h3 class="track-status-title oc-minimal-title" id="trackStatusTitle">Baking your order! Delivery in 35–45 mins</h3>
+                    <div class="blinkit-header-center">
+                        <div class="blinkit-header-sub" id="trackHeaderSub">Packing your order</div>
+                        <div class="blinkit-header-eta" id="trackHeaderEta">Arriving in 25 minutes</div>
                     </div>
-                    <p class="track-subtext oc-minimal-sub" id="trackSubtext">Freshly crafted upon order! We'll pack your treats carefully and deliver them right to your doorstep.</p>
-                    <div class="oc-meta-strip">
-                        <span class="oc-order-chip" id="trackOrderNumBadge">Order #CL-...</span>
-                        <button type="button" class="oc-details-toggle" id="ocDetailsToggleBtn" onclick="window.toggleOrderDetailsDrawer()">
-                            <span id="orderSuccessEtaBadge">View details</span>
-                            <i class="fa-solid fa-chevron-down" id="ocDetailsChevron" style="font-size: 10px; transform: rotate(180deg);"></i>
+                    <div class="blinkit-header-spacer"></div>
+                </div>
+
+                <div class="blinkit-track-body">
+                    <!-- Live Route Map Card -->
+                    <div class="blinkit-card blinkit-map-card">
+                        <div class="oc-map-stage" id="ocMapStage">
+                            <div class="oc-real-map" id="ocRealMap" aria-hidden="true"></div>
+                            <button type="button" class="blinkit-map-expand-btn" onclick="window.toggleBlinkitMapExpand()" aria-label="Expand map">
+                                <i class="fa-solid fa-up-right-and-down-left-from-center" id="blinkitMapExpandIcon"></i>
+                            </button>
+                            <button type="button" class="blinkit-share-loc-btn" onclick="window.shareOrderCurrentLocation()">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                                <span>Share current location</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Partner & Tip Card -->
+                    <div class="blinkit-card blinkit-partner-card">
+                        <div class="blinkit-partner-top">
+                            <div class="blinkit-partner-avatar">🛵</div>
+                            <div class="blinkit-partner-info">
+                                <div class="blinkit-partner-title" id="blinkitPartnerTitle">Chocoloom Rider will deliver your order</div>
+                                <div class="blinkit-partner-sub" id="blinkitPartnerSub">Freshly baking &amp; packing at Chocoloom Kitchen</div>
+                            </div>
+                            <div class="blinkit-partner-actions">
+                                <button type="button" class="blinkit-circle-action" onclick="window.openOrderHelpChat()" title="Message">
+                                    <i class="fa-regular fa-comment-dots"></i>
+                                </button>
+                                <a href="tel:+919849783788" class="blinkit-circle-action" title="Call Store / Partner">
+                                    <i class="fa-solid fa-phone"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="blinkit-tip-box" id="blinkitTipSection">
+                            <div class="blinkit-tip-hero">
+                                <div>
+                                    <div class="blinkit-tip-title">A little kindness can make their day</div>
+                                    <div class="blinkit-tip-sub">Add a tip for your delivery partner</div>
+                                </div>
+                                <div class="blinkit-tip-art" aria-hidden="true">🎁</div>
+                            </div>
+                            <div class="blinkit-tip-pills">
+                                <button type="button" class="blinkit-tip-btn" data-tip="20" onclick="window.selectPostOrderTip(20)">₹20</button>
+                                <button type="button" class="blinkit-tip-btn" data-tip="30" onclick="window.selectPostOrderTip(30)">₹30</button>
+                                <button type="button" class="blinkit-tip-btn" data-tip="50" onclick="window.selectPostOrderTip(50)">₹50</button>
+                                <button type="button" class="blinkit-tip-btn" data-tip="custom" onclick="window.toggleCustomTipInput()">Custom</button>
+                            </div>
+                            <div class="blinkit-custom-tip-row" id="blinkitCustomTipRow">
+                                <input type="number" id="blinkitCustomTipInput" min="5" max="1000" placeholder="Enter tip amount (₹)">
+                                <button type="button" onclick="window.applyCustomPostOrderTip()">Add</button>
+                            </div>
+                            <div class="blinkit-tip-status" id="blinkitTipStatus"></div>
+                        </div>
+
+                        <div class="blinkit-store-distance-row" onclick="window.showDeliverySafetyInfo()">
+                            <span class="blinkit-safety-shield"><i class="fa-solid fa-shield-halved"></i></span>
+                            <div class="blinkit-distance-text">
+                                <div id="blinkitStoreDistanceText">Your Chocoloom store is nearby.</div>
+                                <div style="color:#6b7280;font-size:11.5px;">Learn about delivery partner safety</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right" style="color:#9ca3af;font-size:12px;"></i>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Instructions Card -->
+                    <div class="blinkit-card blinkit-row-card">
+                        <div class="blinkit-row-head" onclick="window.toggleDeliveryInstructionsDrawer()">
+                            <span class="blinkit-row-icon"><i class="fa-solid fa-microphone"></i></span>
+                            <div>
+                                <div class="blinkit-row-title">Add delivery instructions</div>
+                                <div class="blinkit-row-sub" id="blinkitInstrSub">Help your delivery partner reach you faster</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down blinkit-row-chevron" id="blinkitInstrChevron"></i>
+                        </div>
+                        <div class="blinkit-instructions-body" id="blinkitInstrBody">
+                            <div class="blinkit-chip-row">
+                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Leave at door')">Leave at door</button>
+                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Don\\'t ring the bell')">Don't ring bell</button>
+                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Call on arrival')">Call on arrival</button>
+                                <button type="button" class="blinkit-instr-chip" onclick="window.setDeliveryInstructionChip('Meet at main gate')">Meet at gate</button>
+                            </div>
+                            <div class="blinkit-instr-input-row">
+                                <input type="text" id="blinkitInstructionsInput" placeholder="E.g. Ring bell once, call at gate...">
+                                <button type="button" onclick="window.saveDeliveryInstructions()">Save</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Your Delivery Details Card -->
+                    <div class="blinkit-card blinkit-row-card">
+                        <div class="blinkit-row-head" style="cursor:default;">
+                            <span class="blinkit-row-icon"><i class="fa-solid fa-motorcycle"></i></span>
+                            <div>
+                                <div class="blinkit-row-title">Your delivery details</div>
+                                <div class="blinkit-row-sub">Details of your current order</div>
+                            </div>
+                        </div>
+
+                        <div class="blinkit-detail-item">
+                            <span class="blinkit-detail-mini-icon"><i class="fa-solid fa-location-dot"></i></span>
+                            <div style="flex:1;min-width:0;">
+                                <div class="blinkit-detail-label">Delivery at Home</div>
+                                <div class="blinkit-detail-val" id="blinkitDetailAddress">Loading address...</div>
+                                <button type="button" class="blinkit-green-link" onclick="window.openChangeOrderAddressBox()">
+                                    Change address <i class="fa-solid fa-caret-right"></i>
+                                </button>
+                                <div class="blinkit-inline-edit" id="blinkitChangeAddressBox">
+                                    <input type="text" id="blinkitChangeAddressInput" placeholder="Enter updated delivery address">
+                                    <button type="button" onclick="window.saveChangedOrderAddress()">Update</button>
+                                </div>
+                                <div class="blinkit-notice-banner" id="blinkitAddressNotice">
+                                    <span>Now update your address effortlessly if you've ordered at an incorrect location</span>
+                                    <button type="button" class="blinkit-notice-ok" onclick="window.dismissAddressUpdateNotice()">OK</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="blinkit-detail-item">
+                            <span class="blinkit-detail-mini-icon"><i class="fa-solid fa-phone"></i></span>
+                            <div style="flex:1;min-width:0;">
+                                <div class="blinkit-detail-label" id="blinkitDetailContact">Customer</div>
+                                <button type="button" class="blinkit-green-link" onclick="window.openAlternateContactBox()">
+                                    Add alternate contact <i class="fa-solid fa-caret-right"></i>
+                                </button>
+                                <div class="blinkit-inline-edit" id="blinkitAltContactBox">
+                                    <input type="tel" id="blinkitAltContactInput" maxlength="15" placeholder="Alternate 10-digit mobile number">
+                                    <button type="button" onclick="window.saveAlternateContact()">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Need Help Card -->
+                    <div class="blinkit-card blinkit-row-card">
+                        <div class="blinkit-row-head" onclick="window.openOrderHelpChat()">
+                            <span class="blinkit-row-icon"><i class="fa-regular fa-comment-dots"></i></span>
+                            <div>
+                                <div class="blinkit-row-title">Need help?</div>
+                                <div class="blinkit-row-sub">Chat with us about any issue related to your order</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right blinkit-row-chevron"></i>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary Card -->
+                    <div class="blinkit-card blinkit-row-card">
+                        <div class="blinkit-row-head" style="cursor:default;">
+                            <span class="blinkit-row-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+                            <div>
+                                <div class="blinkit-row-title">Order summary</div>
+                                <div class="blinkit-order-id-row">
+                                    <span>Order id - <strong id="blinkitSummaryOrderId">#CL-...</strong></span>
+                                    <button type="button" class="blinkit-copy-btn" onclick="window.copyTrackingOrderId()" title="Copy Order ID">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="blinkit-summary-items" id="blinkitSummaryItemsList"></div>
+
+                        <div class="oc-receipt-drawer" id="ocReceiptDrawer" style="margin-top:10px;">
+                            <div class="oc-receipt-card" id="orderSuccessDetailsCard"></div>
+                        </div>
+
+                        <button type="button" class="blinkit-view-summary-btn" id="ocDetailsToggleBtn" onclick="window.toggleOrderDetailsDrawer()">
+                            <span id="orderSuccessEtaBadge">View order summary</span>
                         </button>
                     </div>
-                    <div class="oc-receipt-drawer is-open" id="ocReceiptDrawer">
-                        <div class="oc-receipt-card" id="orderSuccessDetailsCard"></div>
-                    </div>
-                    <button type="button" class="oc-pill-close-btn" onclick="closeOrderSuccessModal()">
-                        <span class="oc-pill-check-dot"><i class="fa-solid fa-check"></i></span>
-                        <span>Close</span>
-                    </button>
                 </div>
             </div>
         `;
         if (typeof DOM === 'object' && DOM) {
             DOM.trackingModalBackdrop = modal;
-            DOM.trackStatusTitle = document.getElementById('trackStatusTitle');
-            DOM.trackSubtext = document.getElementById('trackSubtext');
+            DOM.trackStatusTitle = document.getElementById('trackHeaderEta');
+            DOM.trackSubtext = document.getElementById('trackHeaderSub');
         }
+    }
+
+    const trackPage = document.getElementById('blinkitTrackPage');
+    if (trackPage && !trackPage.dataset.scrollBound) {
+        trackPage.dataset.scrollBound = '1';
+        trackPage.addEventListener('scroll', () => {
+            const hdr = document.getElementById('blinkitTrackHeader');
+            if (hdr) hdr.classList.toggle('is-scrolled', trackPage.scrollTop > 160);
+        }, { passive: true });
     }
 
     const stageEl = document.getElementById('ocMapStage');
@@ -12698,6 +12889,226 @@ function ensureOrderSuccessModalElement() {
     return modal;
 }
 
+// Blinkit-style Post-Order Interactive Helpers
+window.toggleBlinkitMapExpand = function () {
+    const page = document.getElementById('blinkitTrackPage');
+    const icon = document.getElementById('blinkitMapExpandIcon');
+    if (!page) return;
+    const expanded = page.classList.toggle('is-map-expanded');
+    if (icon) {
+        icon.className = expanded
+            ? 'fa-solid fa-down-left-and-up-right-to-center'
+            : 'fa-solid fa-up-right-and-down-left-from-center';
+    }
+    setTimeout(() => {
+        try {
+            if (OC_REAL_MAP_STATE.map) OC_REAL_MAP_STATE.map.invalidateSize(true);
+        } catch (e) { }
+    }, 270);
+};
+
+window.shareOrderCurrentLocation = function () {
+    const dest = OC_REAL_MAP_STATE.destCoords;
+    const fallbackUrl = dest
+        ? `https://www.google.com/maps?q=${dest.lat},${dest.lng}`
+        : `https://www.google.com/maps?q=${OC_KITCHEN_COORDS.lat},${OC_KITCHEN_COORDS.lng}`;
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const { latitude, longitude } = pos.coords;
+                const url = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                if (AppState.activeOrder) {
+                    AppState.activeOrder.delivery_location = { lat: latitude, lng: longitude, isGPS: true };
+                    syncOrderRealMap(AppState.activeOrder, OC_REAL_MAP_STATE.activeStageIdx || 1, false);
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).catch(() => { });
+                }
+                if (typeof showToast === 'function') {
+                    showToast('Live GPS location updated & link copied!', 'fa-solid fa-location-crosshairs', '#16a34a');
+                }
+            },
+            () => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(fallbackUrl).catch(() => { });
+                }
+                if (typeof showToast === 'function') {
+                    showToast('Delivery location link copied!', 'fa-solid fa-location-dot', '#16a34a');
+                }
+            },
+            { timeout: 5000 }
+        );
+    } else if (typeof showToast === 'function') {
+        showToast('Delivery location shared!', 'fa-solid fa-location-dot', '#16a34a');
+    }
+};
+
+function updatePostOrderTipUI(amount) {
+    const num = Math.max(0, Number(amount) || 0);
+    document.querySelectorAll('#blinkitTipSection .blinkit-tip-btn').forEach(btn => {
+        const val = btn.getAttribute('data-tip');
+        btn.classList.toggle('is-active', val !== 'custom' && Number(val) === num && num > 0);
+    });
+    const statusEl = document.getElementById('blinkitTipStatus');
+    if (statusEl) {
+        if (num > 0) {
+            statusEl.textContent = `✓ ₹${num} tip added for your delivery partner. Thank you!`;
+            statusEl.classList.add('is-visible');
+        } else {
+            statusEl.textContent = '';
+            statusEl.classList.remove('is-visible');
+        }
+    }
+}
+
+window.selectPostOrderTip = function (amount) {
+    const customRow = document.getElementById('blinkitCustomTipRow');
+    if (customRow) customRow.classList.remove('is-open');
+    const cur = Number(AppState.activeOrder?.tip_amount || 0);
+    const next = (cur === Number(amount)) ? 0 : Number(amount);
+    if (AppState.activeOrder) {
+        AppState.activeOrder.tip_amount = next;
+    }
+    updatePostOrderTipUI(next);
+    if (typeof showToast === 'function' && next > 0) {
+        showToast(`₹${next} tip added for delivery partner`, 'fa-solid fa-heart', '#16a34a');
+    }
+};
+
+window.toggleCustomTipInput = function () {
+    const customRow = document.getElementById('blinkitCustomTipRow');
+    if (!customRow) return;
+    const isOpen = customRow.classList.toggle('is-open');
+    if (isOpen) {
+        const inp = document.getElementById('blinkitCustomTipInput');
+        if (inp) inp.focus();
+    }
+};
+
+window.applyCustomPostOrderTip = function () {
+    const inp = document.getElementById('blinkitCustomTipInput');
+    const val = Math.max(0, Math.round(Number(inp?.value || 0)));
+    if (val <= 0) {
+        if (typeof showToast === 'function') showToast('Please enter a valid tip amount', 'fa-solid fa-circle-info', '#f59e0b');
+        return;
+    }
+    if (AppState.activeOrder) AppState.activeOrder.tip_amount = val;
+    const customRow = document.getElementById('blinkitCustomTipRow');
+    if (customRow) customRow.classList.remove('is-open');
+    updatePostOrderTipUI(val);
+    const customBtn = document.querySelector('#blinkitTipSection .blinkit-tip-btn[data-tip="custom"]');
+    if (customBtn) customBtn.classList.add('is-active');
+    if (typeof showToast === 'function') showToast(`₹${val} custom tip added!`, 'fa-solid fa-heart', '#16a34a');
+};
+
+window.showDeliverySafetyInfo = function () {
+    if (typeof showToast === 'function') {
+        showToast('All Chocoloom riders follow contactless & temperature-safe cake handling.', 'fa-solid fa-shield-halved', '#16a34a');
+    }
+};
+
+window.toggleDeliveryInstructionsDrawer = function () {
+    const body = document.getElementById('blinkitInstrBody');
+    const chev = document.getElementById('blinkitInstrChevron');
+    if (!body) return;
+    const open = body.classList.toggle('is-open');
+    if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+};
+
+window.setDeliveryInstructionChip = function (text) {
+    const inp = document.getElementById('blinkitInstructionsInput');
+    if (inp) inp.value = text;
+    document.querySelectorAll('.blinkit-instr-chip').forEach(ch => {
+        ch.classList.toggle('is-active', ch.textContent.trim().toLowerCase().includes(text.toLowerCase().slice(0, 8)));
+    });
+    window.saveDeliveryInstructions();
+};
+
+window.saveDeliveryInstructions = function () {
+    const inp = document.getElementById('blinkitInstructionsInput');
+    const sub = document.getElementById('blinkitInstrSub');
+    const val = (inp?.value || '').trim();
+    if (AppState.activeOrder) AppState.activeOrder.delivery_instructions = val;
+    if (sub) {
+        sub.textContent = val ? `Saved: "${val}"` : 'Help your delivery partner reach you faster';
+    }
+    if (val && typeof showToast === 'function') {
+        showToast('Delivery instructions saved!', 'fa-solid fa-check-circle', '#16a34a');
+    }
+};
+
+window.dismissAddressUpdateNotice = function () {
+    const notice = document.getElementById('blinkitAddressNotice');
+    if (notice) notice.style.display = 'none';
+};
+
+window.openChangeOrderAddressBox = function () {
+    const box = document.getElementById('blinkitChangeAddressBox');
+    const inp = document.getElementById('blinkitChangeAddressInput');
+    if (!box) return;
+    const isOpen = box.classList.toggle('is-open');
+    if (isOpen && inp) {
+        inp.value = AppState.activeOrder?.delivery_address || '';
+        inp.focus();
+    }
+};
+
+window.saveChangedOrderAddress = function () {
+    const box = document.getElementById('blinkitChangeAddressBox');
+    const inp = document.getElementById('blinkitChangeAddressInput');
+    const val = (inp?.value || '').trim();
+    if (!val) return;
+    if (AppState.activeOrder) {
+        AppState.activeOrder.delivery_address = val;
+    }
+    const addrEl = document.getElementById('blinkitDetailAddress');
+    if (addrEl) addrEl.textContent = val;
+    if (box) box.classList.remove('is-open');
+    syncOrderRealMap(AppState.activeOrder, OC_REAL_MAP_STATE.activeStageIdx || 1, false);
+    if (typeof showToast === 'function') showToast('Delivery address updated!', 'fa-solid fa-location-dot', '#16a34a');
+};
+
+window.openAlternateContactBox = function () {
+    const box = document.getElementById('blinkitAltContactBox');
+    const inp = document.getElementById('blinkitAltContactInput');
+    if (!box) return;
+    const isOpen = box.classList.toggle('is-open');
+    if (isOpen && inp) inp.focus();
+};
+
+window.saveAlternateContact = function () {
+    const box = document.getElementById('blinkitAltContactBox');
+    const inp = document.getElementById('blinkitAltContactInput');
+    const val = (inp?.value || '').trim();
+    if (!val) return;
+    if (AppState.activeOrder) AppState.activeOrder.alternate_phone = val;
+    const contactEl = document.getElementById('blinkitDetailContact');
+    if (contactEl && !contactEl.textContent.includes(val)) {
+        contactEl.textContent = `${contactEl.textContent} • Alt: ${val}`;
+    }
+    if (box) box.classList.remove('is-open');
+    if (typeof showToast === 'function') showToast('Alternate contact saved!', 'fa-solid fa-phone', '#16a34a');
+};
+
+window.openOrderHelpChat = function () {
+    const orderNum = AppState.activeOrder?.order_number || AppState.activeOrder?.order_ref || '';
+    const msg = `Hi Chocoloom Support! I need help with my order ${orderNum ? `#${orderNum}` : ''}.`;
+    window.open(`https://wa.me/919849783788?text=${encodeURIComponent(msg)}`, '_blank');
+};
+
+window.copyTrackingOrderId = function () {
+    const el = document.getElementById('blinkitSummaryOrderId');
+    const txt = (el?.textContent || '').trim();
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => { });
+    }
+    if (typeof showToast === 'function') {
+        showToast(`Copied ${txt}`, 'fa-regular fa-copy', '#16a34a');
+    }
+};
+
 // Minimalist Architectural Map Order Confirmation Screen
 function showOrderSuccessModal(createdOrder = null) {
     if (DOM.cartOverlay) DOM.cartOverlay.click();
@@ -12718,8 +13129,11 @@ function showOrderSuccessModal(createdOrder = null) {
         const innerCard = modal.querySelector('.tracking-card');
         if (innerCard) innerCard.scrollTop = 0;
     }
+    const hdr = document.getElementById('blinkitTrackHeader');
+    if (hdr) hdr.classList.remove('is-scrolled');
+
     if (typeof document !== 'undefined' && document.body) document.body.style.overflow = 'hidden';
-    window.toggleOrderDetailsDrawer(true);
+    window.toggleOrderDetailsDrawer(false);
 
     AppState.activeOrder = createdOrder;
 
@@ -12736,6 +13150,52 @@ function showOrderSuccessModal(createdOrder = null) {
     const finalTotal = createdOrder?.final_total || createdOrder?.total || 0;
     const items = Array.isArray(createdOrder?.items) ? createdOrder.items : [];
     const currentStatus = createdOrder?.status || 'Confirmed & Saved';
+
+    const distTextEl = document.getElementById('blinkitStoreDistanceText');
+    if (distTextEl) {
+        const dKm = Number(createdOrder?.delivery_distance_km);
+        distTextEl.textContent = Number.isFinite(dKm) && dKm > 0
+            ? `Your Chocoloom store is ${dKm.toFixed(1)} km away.`
+            : 'Your Chocoloom store is in Bhimavaram.';
+    }
+
+    updatePostOrderTipUI(createdOrder?.tip_amount || 0);
+
+    const detailAddrEl = document.getElementById('blinkitDetailAddress');
+    if (detailAddrEl) detailAddrEl.textContent = address;
+
+    const detailContactEl = document.getElementById('blinkitDetailContact');
+    if (detailContactEl) {
+        detailContactEl.textContent = custPhone ? `${custName}, ${custPhone}` : custName;
+    }
+
+    const summaryOrderIdEl = document.getElementById('blinkitSummaryOrderId');
+    if (summaryOrderIdEl) summaryOrderIdEl.textContent = `#${orderNum}`;
+
+    const summaryItemsEl = document.getElementById('blinkitSummaryItemsList');
+    if (summaryItemsEl) {
+        if (items.length > 0) {
+            summaryItemsEl.innerHTML = items.map(it => {
+                const qty = Number(it.quantity) || 1;
+                const weight = escapeOrderHtml(it.selected_weight || it.weight || '0.5 KG');
+                const matchedMenu = (typeof MENU_ITEMS !== 'undefined' && Array.isArray(MENU_ITEMS))
+                    ? MENU_ITEMS.find(m => m.id === it.id || m.name === it.name)
+                    : null;
+                const thumbSrc = escapeOrderHtml(it.image || matchedMenu?.image || 'assets/logo.png');
+                return `
+                    <div class="blinkit-summary-item">
+                        <img src="${thumbSrc}" alt="${escapeOrderHtml(it.name || 'Cake')}" class="blinkit-summary-thumb" onerror="this.src='assets/logo.png'">
+                        <div style="flex:1;min-width:0;">
+                            <div class="blinkit-summary-name">${escapeOrderHtml(it.name || 'Cake')}</div>
+                            <div class="blinkit-summary-meta">${weight} &times; ${qty}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            summaryItemsEl.innerHTML = '<div class="blinkit-summary-meta">Freshly handcrafted Chocoloom order</div>';
+        }
+    }
 
     const orderNumBadge = document.getElementById('trackOrderNumBadge');
     if (orderNumBadge) {
