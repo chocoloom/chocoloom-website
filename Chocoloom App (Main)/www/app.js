@@ -13121,7 +13121,8 @@ function syncLiveCatalogState() {
             rest.menu = menu;
         }
 
-        // 2. Apply price & detail overrides (Admin overrides always take precedence for availability & live prices)
+        // 2. Apply price & detail overrides ONLY when cloud DB hasn't loaded yet
+        if (!window._cloudDatabaseLoaded && !window._supabaseLoaded) {
         menu.forEach(item => {
             const key = item.sql_id || item.id;
             const normName = item.name ? item.name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
@@ -13187,6 +13188,7 @@ function syncLiveCatalogState() {
                     }
                 }
             });
+        }
         }
     }
 
