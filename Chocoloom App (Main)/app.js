@@ -1879,24 +1879,7 @@ async function fetchLiveProductsFromSupabase(forceRefresh = false) {
         } catch (cacheReadErr) { }
     }
 
-    const client = getSupabaseClient();
-    if (client) {
-        try {
-            const { data, error } = await client
-                .from('products')
-                .select(PRODUCT_SELECT_COLUMNS);
-            if (!error && Array.isArray(data) && data.length > 0) {
-                try {
-                    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data }));
-                } catch (e) { }
-                return data;
-            }
-        } catch (e) {
-            console.warn('Supabase JS query error, falling back to REST fetch:', e);
-        }
-    }
-
-    // Direct REST API fallback (bypass browser HTTP cache)
+    // 1. Direct REST API Primary (bypasses SDK & browser HTTP cache for guaranteed fresh live data)
     try {
         const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?select=*&_t=${Date.now()}`, {
             cache: 'no-store',
@@ -1915,7 +1898,25 @@ async function fetchLiveProductsFromSupabase(forceRefresh = false) {
             }
         }
     } catch (e) {
-        console.warn('Supabase REST fetch error:', e);
+        console.warn('Supabase REST fetch error, falling back to SDK:', e);
+    }
+
+    // 2. Fallback: Supabase JS Client
+    const client = getSupabaseClient();
+    if (client) {
+        try {
+            const { data, error } = await client
+                .from('products')
+                .select(PRODUCT_SELECT_COLUMNS);
+            if (!error && Array.isArray(data) && data.length > 0) {
+                try {
+                    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data }));
+                } catch (e) { }
+                return data;
+            }
+        } catch (e) {
+            console.warn('Supabase JS query error:', e);
+        }
     }
     return null;
 }
@@ -2158,6 +2159,18 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
         }
     });
 
+    // When full live catalog arrives (>= 20 items), remove any stale/renamed static data.js ghost items not present in Supabase
+    if (liveProducts.length >= 20) {
+        const liveIdSet = new Set(liveProducts.map(lp => lp.id).filter(Boolean));
+        for (let i = menu.length - 1; i >= 0; i--) {
+            const m = menu[i];
+            if (!m.sql_id || !liveIdSet.has(m.sql_id)) {
+                menu.splice(i, 1);
+                anyPriceUpdated = true;
+            }
+        }
+    }
+
     // Mark database as successfully loaded
     window._cloudDatabaseLoaded = true;
     window._supabaseLoaded = true;
@@ -2230,6 +2243,13 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
         updateCartUI();
         if (window.IS_PRODUCT_PAGE && typeof initProductDetailPage === 'function') {
             initProductDetailPage();
+        }
+        if (typeof currentCustomization !== 'undefined' && currentCustomization && currentCustomization.dish) {
+            const updatedDish = menu.find(p => p.id === currentCustomization.dish.id || (p.sql_id && p.sql_id === currentCustomization.dish.sql_id) || p.name === currentCustomization.dish.name);
+            if (updatedDish) {
+                currentCustomization.dish = updatedDish;
+                if (typeof renderCustomizationModalContent === 'function') renderCustomizationModalContent();
+            }
         }
         if (showToastNotification) {
             showToast(`⚡ Live Database Sync: Catalog updated`, 'fa-solid fa-cloud-bolt', '#10b981');
@@ -2484,11 +2504,25 @@ if (typeof window !== 'undefined') {
 
     setInterval(async () => {
         try {
-            if (document.visibilityState === 'visible' && typeof window.syncLiveCouponsFromCloud === 'function') {
-                await window.syncLiveCouponsFromCloud(true);
+            if (document.visibilityState === 'visible') {
+                if (typeof window.syncLiveCouponsFromCloud === 'function') {
+                    await window.syncLiveCouponsFromCloud(true);
+                }
+                const lightCols = 'id,name,price,discount_price,price_half_kg,price_1kg,price_1_5kg,price_2kg,price_3kg,cooling_price_half_kg,cooling_price_1kg,cooling_price_1_5kg,cooling_price_2kg,cooling_price_3kg,category,description,is_available,has_weight,has_cooling,has_flavours,flavour,default_flavour,flavour_prices,updated_at';
+                const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?select=${lightCols}&_t=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: {
+                        'apikey': SUPABASE_CONFIG.anonKey,
+                        'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
+                    }
+                });
+                if (res && res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows) && rows.length > 0) syncSupabaseProducts(rows, false);
+                }
             }
         } catch (e) { }
-    }, 15000);
+    }, 20000);
 
     // Auto-refresh live catalog & settings immediately when returning to tab
     document.addEventListener('visibilitychange', () => {
@@ -9483,6 +9517,13 @@ window.applyLiveProductMeta = function (meta) {
         if (typeof updateCartUI === 'function') updateCartUI();
         if (window.IS_PRODUCT_PAGE && typeof initProductDetailPage === 'function') {
             initProductDetailPage();
+        }
+        if (typeof currentCustomization !== 'undefined' && currentCustomization && currentCustomization.dish) {
+            const updatedDish = menu.find(p => p.id === currentCustomization.dish.id || (p.sql_id && p.sql_id === currentCustomization.dish.sql_id) || p.name === currentCustomization.dish.name);
+            if (updatedDish) {
+                currentCustomization.dish = updatedDish;
+                if (typeof renderCustomizationModalContent === 'function') renderCustomizationModalContent();
+            }
         }
         if (typeof currentCustomization !== 'undefined' && currentCustomization && currentCustomization.dish) {
             const updated = (menu || []).find(p => p.id === currentCustomization.dish.id || (p.sql_id && p.sql_id === currentCustomization.dish.sql_id) || p.name === currentCustomization.dish.name);
