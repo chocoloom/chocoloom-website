@@ -9282,13 +9282,14 @@ window.AVAILABLE_COUPONS = [
     {
         code: 'CHOCO50',
         title: 'Flat 50% OFF up to ₹150',
-        tag: 'HOT DEAL 🔥',
+        tag: 'FIRST ORDER 🎁',
         tagColor: '#dc2626',
         tagBg: '#fee2e2',
         icon: '✨',
         minOrder: 149,
+        firstOrderOnly: true,
         calcDiscount: (total) => Math.min(150, Math.round(total * 0.50)),
-        desc: 'Enjoy 50% OFF on handmade chocolates, cupcakes & celebration treats'
+        desc: 'Enjoy 50% OFF on your first Chocoloom order (handmade chocolates, cupcakes & cakes)'
     },
     {
         code: 'UNICHOCO',
@@ -9654,12 +9655,92 @@ window.applyLiveCouponsUpdate = function (couponsArray) {
 
 try { window.loadDynamicCoupons(); } catch (e) { }
 
+window._cloudOrderHistoryCheckedKey = null;
+window._cloudHasPreviousOrder = false;
+
+window.hasPlacedPreviousOrder = function () {
+    if (window._cloudHasPreviousOrder) return true;
+    try {
+        const hist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]');
+        if (!Array.isArray(hist) || hist.length === 0) return false;
+        const user = (typeof AppState !== 'undefined') ? AppState.currentUser : null;
+        const userPhone = String(user?.phone || AppState?.customerProfile?.phone || '').replace(/\D/g, '').slice(-10);
+        const userEmail = String(user?.email || '').trim().toLowerCase();
+        const userId = user?.id ? String(user.id) : '';
+
+        return hist.some(o => {
+            if (!o) return false;
+            const st = String(o.status || '').toLowerCase();
+            if (st.includes('cancel')) return false;
+            if (!user) return true;
+            const oUid = o.user_id ? String(o.user_id) : '';
+            const oEmail = String(o.user_email || '').trim().toLowerCase();
+            const oPhone = String(o.customer_phone || '').replace(/\D/g, '').slice(-10);
+            if (userId && oUid && oUid === userId) return true;
+            if (userEmail && oEmail && oEmail === userEmail) return true;
+            if (userPhone && oPhone && oPhone === userPhone) return true;
+            return false;
+        });
+    } catch (e) {
+        return false;
+    }
+};
+
+window.syncCloudFirstOrderEligibility = async function () {
+    try {
+        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : (window.supabaseClient || null);
+        if (!client) return false;
+        const user = (typeof AppState !== 'undefined') ? AppState.currentUser : null;
+        const phone = String(user?.phone || AppState?.customerProfile?.phone || '').replace(/\D/g, '').slice(-10);
+        const userId = user?.id ? String(user.id) : '';
+        const email = String(user?.email || '').trim().toLowerCase();
+        const checkKey = `${userId}|${email}|${phone}`;
+        if (!userId && !email && !phone) return false;
+        if (window._cloudOrderHistoryCheckedKey === checkKey) return window._cloudHasPreviousOrder;
+
+        const orFilters = [];
+        if (userId) orFilters.push(`user_id.eq.${userId}`);
+        if (email) orFilters.push(`user_email.eq.${email}`);
+        if (phone) orFilters.push(`customer_phone.ilike.%${phone}`);
+        if (orFilters.length === 0) return false;
+
+        const { data, error } = await client
+            .from('orders')
+            .select('id,status')
+            .or(orFilters.join(','))
+            .limit(10);
+
+        if (error || !Array.isArray(data)) return false;
+        window._cloudOrderHistoryCheckedKey = checkKey;
+        const hasPrev = data.some(r => !String(r?.status || '').toLowerCase().includes('cancel'));
+        window._cloudHasPreviousOrder = hasPrev;
+
+        if (hasPrev && typeof AppState !== 'undefined' && String(AppState.activeCoupon || '').toUpperCase() === 'CHOCO50') {
+            AppState.activeCoupon = null;
+            try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
+            if (typeof updateCartUI === 'function') updateCartUI();
+            if (typeof showToast === 'function') {
+                showToast('🎁 CHOCO50 is valid only on your first order and was removed.', 'fa-solid fa-tag', '#f59e0b');
+            }
+        }
+        return hasPrev;
+    } catch (e) {
+        return false;
+    }
+};
+
 window.renderAllAvailableCouponsHTML = function (itemTotal) {
+    if (typeof window.syncCloudFirstOrderEligibility === 'function') {
+        window.syncCloudFirstOrderEligibility();
+    }
     const list = (window.AVAILABLE_COUPONS || []).filter(c => c && !c.isHidden && (typeof window.isCouponValid !== 'function' || window.isCouponValid(c)));
     const activeNorm = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : '';
+    const hasPrevOrder = window.hasPlacedPreviousOrder();
     return list.map(c => {
         const codeNorm = String(c.code || '').trim().toUpperCase();
-        const isApplied = Boolean(activeNorm) && activeNorm === codeNorm;
+        const isFirstOrderCoupon = Boolean(c.firstOrderOnly || codeNorm === 'CHOCO50');
+        const firstOrderBlocked = isFirstOrderCoupon && hasPrevOrder;
+        const isApplied = Boolean(activeNorm) && activeNorm === codeNorm && !firstOrderBlocked;
         const hasAnotherApplied = Boolean(activeNorm) && !isApplied;
 
         const discountVal = typeof c.calcDiscount === 'function' ? c.calcDiscount(itemTotal) : 0;
@@ -9681,7 +9762,7 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
         }
 
         return `
-            <div class="cart-offer-card ${c.isDiwali ? 'diwali-card' : ''} ${isApplied ? 'active-applied' : ''}">
+            <div class="cart-offer-card ${c.isDiwali ? 'diwali-card' : ''} ${isApplied ? 'active-applied' : ''}" style="${firstOrderBlocked ? 'opacity: 0.72;' : ''}">
                 <div style="flex: 1; min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
                         <span class="cart-offer-badge-code" style="${c.isDiwali ? 'border-color: #f59e0b; background: #fffdf5;' : ''}">
@@ -9700,6 +9781,8 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px;">
                         ${isApplied ? `
                             <span style="color: #16a34a; font-weight: 800;"><i class="fa-solid fa-circle-check"></i> Applied to order (Saved ₹${discountVal})</span>
+                        ` : (firstOrderBlocked ? `
+                            <span style="color: #dc2626; font-weight: 700;"><i class="fa-solid fa-lock"></i> Valid on your first order only</span>
                         ` : (diwaliInactive ? `
                             <span style="color: #d97706; font-weight: 700;"><i class="fa-regular fa-clock"></i> ${diwaliNote}</span>
                         ` : (studentNote ? `
@@ -9708,13 +9791,17 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
                             <span style="color: #16a34a; font-weight: 800;"><i class="fa-solid fa-sparkles"></i> Unlocked! Saves ₹${discountVal} on this cart</span>
                         ` : `
                             <span style="color: #f59e0b; font-weight: 700;"><i class="fa-solid fa-circle-info"></i> Add ₹${c.minOrder - itemTotal} more to unlock (Min order ₹${c.minOrder})</span>
-                        `)))}
+                        `))))}
                     </div>
                 </div>
                 <div style="flex-shrink: 0;">
                     ${isApplied ? `
                         <button type="button" onclick="removeCoupon()" class="cart-offer-apply-btn applied" title="Click to remove coupon">
                             <i class="fa-solid fa-check"></i> APPLIED
+                        </button>
+                    ` : (firstOrderBlocked ? `
+                        <button type="button" disabled class="cart-offer-apply-btn" style="opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5);" title="CHOCO50 is valid only on your first order">
+                            USED
                         </button>
                     ` : (hasAnotherApplied ? `
                         <button type="button" disabled class="cart-offer-apply-btn" style="opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4);" title="Remove ${escapeOrderHtml(AppState.activeCoupon)} first to select another coupon">
@@ -9724,7 +9811,7 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
                         <button type="button" onclick="window.applySpecificCoupon('${c.code}')" class="cart-offer-apply-btn" style="${c.isDiwali ? 'background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);' : ''}">
                             APPLY
                         </button>
-                    `)}
+                    `))}
                 </div>
             </div>
         `;
@@ -9778,6 +9865,15 @@ window.applySpecificCoupon = function (code) {
         if (dynCoupon.oneTimeUse && typeof window.hasUsedOneTimeCoupon === 'function' && window.hasUsedOneTimeCoupon(clean)) {
             if (typeof showToast === 'function') showToast(`Promo code ${clean} is one-time use and has already been redeemed.`, 'fa-solid fa-lock', '#ef4444');
             return false;
+        }
+        if ((dynCoupon.firstOrderOnly || lookupCode === 'CHOCO50') && typeof window.hasPlacedPreviousOrder === 'function') {
+            if (window.hasPlacedPreviousOrder()) {
+                if (typeof showToast === 'function') showToast(`🎁 Coupon ${clean} is valid only on your first Chocoloom order!`, 'fa-solid fa-lock', '#ef4444');
+                return false;
+            }
+            if (typeof window.syncCloudFirstOrderEligibility === 'function') {
+                window.syncCloudFirstOrderEligibility();
+            }
         }
         if (dynCoupon.isDiwali && typeof window.getDiwaliOfferStatus === 'function') {
             const dStatus = window.getDiwaliOfferStatus();
