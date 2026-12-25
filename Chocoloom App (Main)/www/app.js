@@ -6571,8 +6571,9 @@ function getAllProducts() {
         });
     }
 
-    // Prepend custom added products from admin if not already in list
-    customProducts.forEach(newProd => {
+    // Prepend custom added products from admin ONLY when cloud DB hasn't loaded yet
+    if (!window._cloudDatabaseLoaded && !window._supabaseLoaded) {
+        customProducts.forEach(newProd => {
         const orig = (newProd._originalName || newProd.originalName || '').toLowerCase().trim();
         const prodName = (newProd.name || '').toLowerCase().trim();
         const isDeleted = deletedIds.includes(newProd.id) ||
@@ -6600,7 +6601,8 @@ function getAllProducts() {
                 list.unshift(itemData);
             }
         }
-    });
+        });
+    }
 
     // Stable Catalog Ordering (active products maintain consistent position, out-of-stock items placed at the end)
     const available = [];
