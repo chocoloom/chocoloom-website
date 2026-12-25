@@ -19224,9 +19224,6 @@ function ensureReelsModalContainer() {
                             </div>
                             <span class="reels-prod-rating" id="modalReelRating"></span>
                         </div>
-                        <button type="button" class="reels-order-btn" onclick="orderFromActiveReel(event)">
-                            <i class="fa-solid fa-cart-shopping"></i> ORDER NOW
-                        </button>
                     </div>
                 </div>
             </div>
