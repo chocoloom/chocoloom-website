@@ -12713,13 +12713,6 @@ function ensureOrderSuccessModalElement() {
                             <span class="blinkit-detail-mini-icon"><i class="fa-solid fa-phone"></i></span>
                             <div style="flex:1;min-width:0;">
                                 <div class="blinkit-detail-label" id="blinkitDetailContact">Customer</div>
-                                <button type="button" class="blinkit-green-link" onclick="window.openAlternateContactBox()">
-                                    Add alternate contact <i class="fa-solid fa-caret-right"></i>
-                                </button>
-                                <div class="blinkit-inline-edit" id="blinkitAltContactBox">
-                                    <input type="tel" id="blinkitAltContactInput" maxlength="15" placeholder="Alternate 10-digit mobile number">
-                                    <button type="button" onclick="window.saveAlternateContact()">Save</button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -13095,16 +13088,30 @@ function showOrderSuccessModal(createdOrder = null) {
     const summaryItemsEl = document.getElementById('blinkitSummaryItemsList');
     if (summaryItemsEl) {
         if (items.length > 0) {
+            const allMenuItems = [];
+            const menuCats = (typeof SWIGGY_DATA !== 'undefined' && Array.isArray(SWIGGY_DATA?.restaurants?.[0]?.menu))
+                ? SWIGGY_DATA.restaurants[0].menu
+                : [];
+            menuCats.forEach(cat => {
+                if (Array.isArray(cat?.items)) allMenuItems.push(...cat.items);
+                if (Array.isArray(cat?.dishes)) allMenuItems.push(...cat.dishes);
+            });
+            const fallbackCakeImg = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&auto=format&fit=crop&q=80';
+
             summaryItemsEl.innerHTML = items.map(it => {
                 const qty = Number(it.quantity) || 1;
                 const weight = escapeOrderHtml(it.selected_weight || it.weight || '0.5 KG');
-                const matchedMenu = (typeof MENU_ITEMS !== 'undefined' && Array.isArray(MENU_ITEMS))
-                    ? MENU_ITEMS.find(m => m.id === it.id || m.name === it.name)
-                    : null;
-                const thumbSrc = escapeOrderHtml(it.image || matchedMenu?.image || 'assets/logo.png');
+                const rawName = String(it.name || '').trim().toLowerCase();
+                const cleanName = rawName.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+                const matchedMenu = allMenuItems.find(m =>
+                    (it.id && m.id === it.id) ||
+                    (m.name && m.name.toLowerCase() === rawName) ||
+                    (m.name && cleanName && m.name.toLowerCase() === cleanName)
+                );
+                const thumbSrc = escapeOrderHtml(it.image || it.img || it.dish?.image || matchedMenu?.image || fallbackCakeImg);
                 return `
                     <div class="blinkit-summary-item">
-                        <img src="${thumbSrc}" alt="${escapeOrderHtml(it.name || 'Cake')}" class="blinkit-summary-thumb" onerror="this.src='assets/logo.png'">
+                        <img src="${thumbSrc}" alt="${escapeOrderHtml(it.name || 'Cake')}" class="blinkit-summary-thumb" onerror="this.src='${fallbackCakeImg}'">
                         <div style="flex:1;min-width:0;">
                             <div class="blinkit-summary-name">${escapeOrderHtml(it.name || 'Cake')}</div>
                             <div class="blinkit-summary-meta">${weight} &times; ${qty}</div>
