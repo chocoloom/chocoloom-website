@@ -17736,14 +17736,10 @@ window.handleSignUpSubmit = async function (event) {
     }, 450);
 };
 
-// Handle User Logout
-window.handleUserLogout = function () {
-    if (!AppState.currentUser) {
-        if (typeof closeProfileScreen === 'function') closeProfileScreen();
-        if (typeof openAuthModal === 'function') openAuthModal('passcode');
-        return;
-    }
+function performUserLogout() {
     if (typeof closeProfileScreen === 'function') closeProfileScreen();
+    if (typeof closeAccountDetailsModal === 'function') closeAccountDetailsModal();
+    if (typeof closeAuthModal === 'function') closeAuthModal();
     if (AppState.currentUser) {
         saveUserWalletData(AppState.currentUser);
     }
@@ -17777,6 +17773,51 @@ window.handleUserLogout = function () {
     }
     updateAuthUI();
     showToast('Signed out successfully', 'fa-solid fa-arrow-right-from-bracket', '#64748b');
+}
+
+window.closeLogoutConfirmModal = function () {
+    const el = document.getElementById('logoutConfirmBackdrop');
+    if (el) el.style.display = 'none';
+};
+
+window.confirmUserLogout = function () {
+    window.closeLogoutConfirmModal();
+    performUserLogout();
+};
+
+// Handle User Logout (with confirmation prompt)
+window.handleUserLogout = function () {
+    if (!AppState.currentUser) {
+        if (typeof closeProfileScreen === 'function') closeProfileScreen();
+        if (typeof openAuthModal === 'function') openAuthModal('passcode');
+        return;
+    }
+
+    let modal = document.getElementById('logoutConfirmBackdrop');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'logoutConfirmBackdrop';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,0.52);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+        modal.onclick = function (e) {
+            if (e.target === modal) window.closeLogoutConfirmModal();
+        };
+        modal.innerHTML = `
+            <div style="width:100%;max-width:340px;background:#ffffff;border-radius:20px;padding:22px 20px 18px;box-shadow:0 20px 48px rgba(15,23,42,0.22);text-align:center;font-family:'Plus Jakarta Sans',sans-serif;">
+                <div style="width:48px;height:48px;margin:0 auto 12px;border-radius:50%;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:19px;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </div>
+                <h3 style="margin:0 0 6px;font-size:17.5px;font-weight:800;color:#0f172a;">Log out of Chocoloom?</h3>
+                <p style="margin:0 0 18px;font-size:13px;color:#64748b;line-height:1.45;">Are you sure you want to log out of your account?</p>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" onclick="window.closeLogoutConfirmModal()" style="flex:1;height:42px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:13.5px;font-weight:700;cursor:pointer;">Cancel</button>
+                    <button type="button" onclick="window.confirmUserLogout()" style="flex:1;height:42px;border-radius:12px;border:none;background:#dc2626;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;">Log out</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    } else {
+        modal.style.display = 'flex';
+    }
 };
 
 // Blinkit-Style Dedicated Fullscreen Profile Screen Dynamic Synchronizer
