@@ -10011,10 +10011,40 @@ html.category-view-active .header-glass-divider {
     height: 0 !important;
 }
 
-/* In Category View: SEARCH BAR ONLY in the header */
+/* In Category View: SEARCH BAR + CHOCOLOOM LOGO in the header */
+.cat-header-logo-link {
+    display: none;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+body.category-view-active .cat-header-logo-link,
+html.category-view-active .cat-header-logo-link {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.cat-header-logo-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    display: block;
+}
+
 body.category-view-active .header-search-row,
 html.category-view-active .header-search-row {
     display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
     width: 100% !important;
     max-width: 800px !important;
     margin: 0 auto !important;

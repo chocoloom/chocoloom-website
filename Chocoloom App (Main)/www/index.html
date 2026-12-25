@@ -62,7 +62,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261225c">
+    <link rel="stylesheet" href="styles.css?v=20261225g">
     <!-- Instant Centered Plain Logo Splash Preloader CSS (Zero-delay, Plain logo, no box) -->
     <style>
         #siteLoadingSplash {
@@ -189,6 +189,9 @@
 
             <!-- Swiggy-Style Search Bar Row (Pill + Waveform Voice Button) -->
             <div class="header-search-row" id="headerSearchRow">
+                <a href="index.html" class="cat-header-logo-link" id="catHeaderLogoLink" onclick="if(typeof backToAllMenu === 'function'){event.preventDefault();backToAllMenu();}" title="Back to Chocoloom Home" aria-label="Chocoloom Home">
+                    <img src="assets/logo.png" alt="Chocoloom" class="cat-header-logo-img">
+                </a>
                 <div class="header-search-pill" id="headerSearchPill" onclick="openSearchPage()" role="search"
                     tabindex="0" title="Search cakes, desserts, chocolates...">
                     <i class="fa-solid fa-magnifying-glass search-pill-icon"></i>
