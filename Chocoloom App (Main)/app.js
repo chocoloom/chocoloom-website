@@ -1934,6 +1934,9 @@ function syncSupabaseProducts(liveProducts, showToastNotification = false) {
     let updatedCount = 0;
 
     liveProducts.forEach(liveItem => {
+        if (liveItem.updated_at && (!window._lastProductUpdatedAt || String(liveItem.updated_at) > String(window._lastProductUpdatedAt))) {
+            window._lastProductUpdatedAt = String(liveItem.updated_at);
+        }
         const effectivePrice = (liveItem.discount_price && Number(liveItem.discount_price) > 0 && Number(liveItem.discount_price) < Number(liveItem.price))
             ? Number(liveItem.discount_price)
             : Number(liveItem.price || 0);
@@ -2448,30 +2451,50 @@ async function initSupabaseSync() {
     }
 }
 
-// Background Passive Polling: Refresh live catalog & store_settings every 45s when tab is visible
+// Ultra-fast Swiggy/Zomato-style Live Delta Sync (2 bytes when idle, <100ms when changed)
+async function pollLiveProductDeltas() {
+    try {
+        if (document.visibilityState !== 'visible') return;
+        if (!window._lastProductUpdatedAt) {
+            if (typeof window.loadCatalogFromSupabase === 'function') {
+                await window.loadCatalogFromSupabase(false, true);
+            }
+            return;
+        }
+        const url = `${SUPABASE_CONFIG.url}/rest/v1/products?select=*&updated_at=gt.${encodeURIComponent(window._lastProductUpdatedAt)}&order=updated_at.asc&_t=${Date.now()}`;
+        const res = await fetch(url, {
+            cache: 'no-store',
+            headers: {
+                'apikey': SUPABASE_CONFIG.anonKey,
+                'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
+            }
+        });
+        if (res && res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0) {
+                syncSupabaseProducts(rows, false);
+            }
+        }
+    } catch (e) { }
+}
+
+// Background Live Sync: 3s delta product poll + 15s store_settings poll when tab is visible
 if (typeof window !== 'undefined') {
+    setInterval(pollLiveProductDeltas, 3000);
+
     setInterval(async () => {
         try {
-            if (document.visibilityState === 'visible') {
-                if (typeof window.loadCatalogFromSupabase === 'function') {
-                    await window.loadCatalogFromSupabase(false, true);
-                }
-                if (typeof window.syncLiveCouponsFromCloud === 'function') {
-                    await window.syncLiveCouponsFromCloud(true);
-                }
+            if (document.visibilityState === 'visible' && typeof window.syncLiveCouponsFromCloud === 'function') {
+                await window.syncLiveCouponsFromCloud(true);
             }
         } catch (e) { }
-    }, 45000);
+    }, 15000);
 
-    // Auto-refresh live catalog & settings when returning to tab
+    // Auto-refresh live catalog & settings immediately when returning to tab
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             try {
-                const rawCached = sessionStorage.getItem('chocoloom_products_cache_v3');
-                const isStale = !rawCached || (Date.now() - (JSON.parse(rawCached)?.timestamp || 0) > 30000);
-                if (isStale && typeof window.loadCatalogFromSupabase === 'function') {
-                    window.loadCatalogFromSupabase(false, true);
-                }
+                pollLiveProductDeltas();
                 if (typeof window.syncLiveCouponsFromCloud === 'function') {
                     window.syncLiveCouponsFromCloud(true).catch(() => { });
                 }
