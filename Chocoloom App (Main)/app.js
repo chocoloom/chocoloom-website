@@ -9518,34 +9518,40 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
         return appliedCoupons;
     };
 
-    // 1. Primary Cloud Source: Neon Postgres store_settings
+    // 1. Primary Cloud Sources: Supabase store_settings & Neon Postgres store_settings
+    let supaApplied = false;
+    let supaCouponUpdatedMs = 0;
+    try {
+        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+        if (client) {
+            const { data, error } = await client
+                .from('store_settings')
+                .select('key, value, updated_at')
+                .in('key', ['store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json']);
+            if (!error && Array.isArray(data) && data.length > 0) {
+                const cRow = data.find(r => r && r.key === 'coupons_json');
+                if (cRow?.updated_at) supaCouponUpdatedMs = new Date(cRow.updated_at).getTime() || 0;
+                supaApplied = applyStoreSettingsRows(data);
+            }
+        }
+    } catch (e) { }
+
     let neonApplied = false;
     try {
         const sql = typeof getNeonClient === 'function' ? getNeonClient() : null;
         if (sql) {
             const rows = await sql`SELECT key, value, updated_at FROM store_settings WHERE key IN ('store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json');`;
             if (Array.isArray(rows) && rows.length > 0) {
-                neonApplied = applyStoreSettingsRows(rows);
-                if (neonApplied) return true;
+                const cRow = rows.find(r => r && r.key === 'coupons_json');
+                const neonCouponUpdatedMs = cRow?.updated_at ? (new Date(cRow.updated_at).getTime() || 0) : 0;
+                const filteredRows = (supaApplied && supaCouponUpdatedMs > neonCouponUpdatedMs)
+                    ? rows.filter(r => r && r.key !== 'coupons_json')
+                    : rows;
+                neonApplied = applyStoreSettingsRows(filteredRows);
             }
         }
     } catch (e) { }
-
-    // 2. Fallback: Supabase store_settings if Neon was unreachable or missing keys
-    try {
-        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
-        if (client) {
-            const { data, error } = await client
-                .from('store_settings')
-                .select('key, value')
-                .in('key', ['store_status', 'coupons_json', 'category_visibility_json', 'delivery_settings_json', 'product_meta_json']);
-            if (!error && Array.isArray(data) && data.length > 0) {
-                const supaApplied = applyStoreSettingsRows(data);
-                if (supaApplied) return true;
-            }
-        }
-    } catch (e) { }
-    return neonApplied;
+    return supaApplied || neonApplied;
 };
 
 window.loadDynamicCoupons = function () {
@@ -9578,6 +9584,7 @@ window.loadDynamicCoupons = function () {
                         isActive: c.isActive !== false,
                         isHidden: Boolean(c.isHidden),
                         oneTimeUse: Boolean(c.oneTimeUse),
+                        firstOrderOnly: Boolean(c.firstOrderOnly || code === 'CHOCO50'),
                         customPerk: c.customPerk || '',
                         applicableCategories: Array.isArray(c.applicableCategories) ? c.applicableCategories : (Array.isArray(c.categories) ? c.categories : []),
                         validTill: c.validTill || '',

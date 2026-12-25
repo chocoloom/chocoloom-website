@@ -8319,14 +8319,35 @@ const DEFAULT_COUPONS = [
 window.loadAllCoupons = async function (silent = false) {
     let couponsList = [];
 
-    // 0. Primary Cloud Source: Neon Postgres store_settings ('coupons_json')
+    // 0. Primary Cloud Sources: Supabase store_settings & Neon Postgres store_settings ('coupons_json')
+    let cloudUpdatedAtMs = 0;
+    try {
+        const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
+        if (supa) {
+            const { data: supaRow, error: supaErr } = await supa
+                .from('store_settings')
+                .select('value, updated_at')
+                .eq('key', 'coupons_json')
+                .maybeSingle();
+            if (!supaErr && supaRow?.value) {
+                const parsedSupa = JSON.parse(supaRow.value);
+                if (Array.isArray(parsedSupa)) {
+                    couponsList = parsedSupa;
+                    cloudUpdatedAtMs = supaRow.updated_at ? new Date(supaRow.updated_at).getTime() : 0;
+                    localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
+                }
+            }
+        }
+    } catch (e) { }
+
     try {
         const sql = getNeonClient();
         if (sql) {
-            const rows = await sql`SELECT value FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
+            const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'coupons_json' LIMIT 1;`;
             if (rows && rows[0]?.value) {
+                const neonUpdatedAtMs = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
                 const parsedCloud = JSON.parse(rows[0].value);
-                if (Array.isArray(parsedCloud)) {
+                if (Array.isArray(parsedCloud) && (!couponsList.length || neonUpdatedAtMs > cloudUpdatedAtMs)) {
                     couponsList = parsedCloud;
                     localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(couponsList));
                 }
@@ -9255,14 +9276,22 @@ window.syncCouponsToServer = async function (notify = false) {
             console.warn('Neon coupon sync note:', neonErr);
         }
 
-        // 2b. Also upsert to Supabase store_settings (silent best-effort mirror)
+        // 2b. Persist to Supabase store_settings (primary cloud mirror for live app & website)
         try {
-            if (supabaseClient) {
-                await supabaseClient
+            const supa = (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null) || supabaseClient;
+            if (supa) {
+                const { error: supaUpsertErr } = await supa
                     .from('store_settings')
                     .upsert({ key: 'coupons_json', value: serializedCoupons, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+                if (supaUpsertErr) {
+                    console.warn('Supabase coupon sync warning:', supaUpsertErr.message || supaUpsertErr);
+                } else {
+                    console.log('✅ Coupons synced to Supabase cloud');
+                }
             }
-        } catch (supaErr) { }
+        } catch (supaErr) {
+            console.warn('Supabase coupon sync note:', supaErr);
+        }
 
         // 3. Same-origin BroadcastChannel
         if (broadcastChannel) {
