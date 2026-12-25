@@ -6273,7 +6273,7 @@ window.updateCategoryViewState = function () {
     if (isKids) {
         document.body.classList.add('kids-theme-active');
         document.documentElement.classList.add('kids-theme-active');
-        if (catalogHeaderText) catalogHeaderText.style.display = 'none';
+        if (catalogHeaderText) catalogHeaderText.style.display = '';
         renderKidsCategoryHero();
     } else {
         document.body.classList.remove('kids-theme-active');
