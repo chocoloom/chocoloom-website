@@ -2136,13 +2136,16 @@ window.openPrintModal = function (orderNumber) {
 
     const items = Array.isArray(order.items) ? order.items : [];
     const dateFormatted = new Date(order.created_at).toLocaleString();
+    const couponDisc = Number(order.coupon_discount || 0);
+    const tipAmt = Number(order.tip_amount || 0);
 
     printableContainer.innerHTML = `
         <div style="text-align: center; margin-bottom: 12px; border-bottom: 1px dashed #000; padding-bottom: 8px;">
+            <img id="printReceiptLogoImg" src="assets/logo.png" alt="Chocoloom Logo" style="width: 56px; height: 56px; object-fit: contain; display: block; margin: 0 auto 6px; border-radius: 10px;">
             <h2 style="font-size: 18px; margin: 0; font-weight: 900; letter-spacing: 1px;">CHOCOLOOM</h2>
-            <div style="font-size: 10px;">Artisanal Cakes & Sweet Delights</div>
-            <div style="font-size: 10px;">GSTIN: 29AAAAA0000A1Z5 • FSSAI: 11223344000123</div>
-            <div style="font-size: 11px; font-weight: 800; margin-top: 4px;">*** KITCHEN & BILL RECEIPT ***</div>
+            <div style="font-size: 10px;">Artisanal Cakes &amp; Sweet Delights</div>
+            <div style="font-size: 10px;">GSTIN: 29AAAAA0000A1Z5 &bull; FSSAI: 11223344000123</div>
+            <div style="font-size: 11px; font-weight: 800; margin-top: 4px;">*** KITCHEN &amp; BILL RECEIPT ***</div>
         </div>
 
         <div style="font-size: 11px; margin-bottom: 8px; line-height: 1.4;">
@@ -2167,6 +2170,7 @@ window.openPrintModal = function (orderNumber) {
                     </div>
                     <div style="font-size: 10px; padding-left: 10px;">
                         Weight: ${it.selected_weight || '0.5 KG'} | ${it.is_cooling ? '❄️ COOLING CAKE' : 'NORMAL'}
+                        ${it.selected_flavour || it.flavour ? ` | Flavour: ${escapeHtml(it.selected_flavour || it.flavour)}` : ''}
                         ${it.custom_message ? `<br>✍️ TEXT: "${escapeHtml(it.custom_message)}"` : ''}
                     </div>
                 </div>
@@ -2175,8 +2179,10 @@ window.openPrintModal = function (orderNumber) {
 
         <div style="font-size: 11px; line-height: 1.4; margin-bottom: 10px;">
             <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹${order.item_total}</span></div>
+            ${couponDisc > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Discount${order.applied_coupon ? ` (${escapeHtml(order.applied_coupon)})` : ''}:</span><span>-₹${couponDisc}</span></div>` : ''}
             <div style="display: flex; justify-content: space-between;"><span>Delivery Fee:</span><span>₹${order.delivery_fee}</span></div>
             <div style="display: flex; justify-content: space-between;"><span>Taxes/Packaging:</span><span>₹${(order.platform_fee || 0) + (order.gst_and_charges || 0)}</span></div>
+            ${tipAmt > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Rider Tip:</span><span>₹${tipAmt}</span></div>` : ''}
             <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 13px; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px;">
                 <span>TOTAL PAYABLE:</span>
                 <span>₹${order.final_total}</span>
@@ -2186,11 +2192,24 @@ window.openPrintModal = function (orderNumber) {
 
         <div style="text-align: center; border-top: 1px dashed #000; padding-top: 8px; font-size: 10px;">
             Thank you for ordering with Chocoloom!<br>
-            Freshly baked with love & master craft.
+            Freshly baked with love &amp; master craft.
         </div>
     `;
 
-    window.print();
+    const logoImg = document.getElementById('printReceiptLogoImg');
+    if (logoImg && !logoImg.complete) {
+        let printed = false;
+        const triggerPrint = () => {
+            if (printed) return;
+            printed = true;
+            window.print();
+        };
+        logoImg.onload = triggerPrint;
+        logoImg.onerror = triggerPrint;
+        setTimeout(triggerPrint, 350);
+    } else {
+        window.print();
+    }
 };
 
 // ==================== EVENT LISTENERS & INITIALIZATION ====================
@@ -2298,6 +2317,7 @@ function initEventListeners() {
             const status = AdminState.storeOpen ? 'open' : 'closed';
             try {
                 localStorage.setItem('chocoloom_store_status', status);
+                localStorage.setItem('chocoloom_store_status_ts', String(Date.now()));
             } catch (e) { }
             updateStoreStatusUI();
             loadAllCardOrders();
@@ -2380,6 +2400,7 @@ function broadcastStoreStatus(isOpen) {
         storeOpen: isOpen,
         store_status: status,
         status: status,
+        updatedAt: Date.now(),
         timestamp: Date.now()
     };
 
@@ -2425,6 +2446,16 @@ async function syncStoreStatusToCloud(isOpen) {
                 event: 'store_status_change',
                 payload: { storeOpen: isOpen, status: statusVal }
             }).catch(() => { });
+        } catch (e) { }
+
+        try {
+            if (adminLiveCatalogChannel) {
+                adminLiveCatalogChannel.send({
+                    type: 'broadcast',
+                    event: 'STORE_STATUS_UPDATE',
+                    payload: { storeOpen: isOpen, store_status: statusVal, status: statusVal, timestamp: Date.now() }
+                }).catch(() => { });
+            }
         } catch (e) { }
     }
 
@@ -2481,20 +2512,54 @@ async function syncStoreStatusToCloud(isOpen) {
     } catch (wpErr) { }
 }
 
-// Fetch store status from Supabase on init
+// Fetch store status from Neon/Supabase on init (auto-opens at 9:00 AM IST if closed previous night)
 async function fetchStoreStatusFromCloud() {
-    if (supabaseClient) {
+    let val = null;
+    let updatedAtMs = 0;
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'store_status' LIMIT 1;`;
+            if (Array.isArray(rows) && rows[0]?.value) {
+                val = rows[0].value;
+                updatedAtMs = rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0;
+            }
+        }
+    } catch (e) { }
+    if (!val && supabaseClient) {
         try {
-            const { data } = await supabaseClient.from('store_settings').select('value').eq('key', 'store_status').maybeSingle();
+            const { data } = await supabaseClient.from('store_settings').select('value, updated_at').eq('key', 'store_status').maybeSingle();
             if (data && data.value) {
-                const wasOpen = AdminState.storeOpen;
-                AdminState.storeOpen = (data.value !== 'closed');
-                localStorage.setItem('chocoloom_store_status', data.value);
-                if (wasOpen !== AdminState.storeOpen) {
-                    updateStoreStatusUI();
+                val = data.value;
+                updatedAtMs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+            }
+        } catch (e) { }
+    }
+    if (val) {
+        try {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(now);
+            let h = parseInt(parts.find(p => p.type === 'hour').value, 10); if (h === 24) h = 0;
+            const m = parseInt(parts.find(p => p.type === 'minute').value, 10);
+            const mins = h * 60 + m;
+            const todayIst = `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+            if (val === 'closed' && mins >= 540 && mins < 1230 && updatedAtMs > 0) {
+                const uParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date(updatedAtMs));
+                let uh = parseInt(uParts.find(p => p.type === 'hour').value, 10); if (uh === 24) uh = 0;
+                const um = parseInt(uParts.find(p => p.type === 'minute').value, 10);
+                const uDateIst = `${uParts.find(p => p.type === 'year').value}-${uParts.find(p => p.type === 'month').value}-${uParts.find(p => p.type === 'day').value}`;
+                if (uDateIst !== todayIst || (uh * 60 + um) < 540) {
+                    val = 'open';
                 }
             }
         } catch (e) { }
+        const wasOpen = AdminState.storeOpen;
+        AdminState.storeOpen = (val !== 'closed');
+        localStorage.setItem('chocoloom_store_status', val);
+        if (updatedAtMs > 0) localStorage.setItem('chocoloom_store_status_ts', String(updatedAtMs));
+        if (wasOpen !== AdminState.storeOpen) {
+            updateStoreStatusUI();
+        }
     }
 }
 
@@ -2563,6 +2628,9 @@ window.switchAdminTab = function (tabName) {
     } else if (tabName === "products") {
         if (searchInput) searchInput.placeholder = "Search cakes, desserts, chocolates or category...";
         loadAllProducts();
+        if (typeof window.renderAdminCategoryVisibilityToggles === "function") {
+            window.renderAdminCategoryVisibilityToggles();
+        }
     } else if (tabName === "advertisements") {
         if (searchInput) searchInput.placeholder = "Search advertisements by title, tag, code...";
         loadAllBanners();
@@ -2629,7 +2697,7 @@ window.loadAllProducts = async function () {
                 category: r.category || 'Specialty Cakes',
                 image: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
                 image_url: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
-                isVeg: true,
+                isVeg: (r.is_veg !== undefined ? (r.is_veg !== false && r.is_veg !== 'false') : true),
                 is_available: r.is_available !== false,
                 stock: Number(r.stock || 100),
                 has_weight: r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : true,
@@ -2652,7 +2720,7 @@ window.loadAllProducts = async function () {
                 });
             } catch (e) { }
 
-            // Apply any local price/stock overrides
+            // Apply any local price/stock/customization overrides
             try {
                 const overrides = JSON.parse(localStorage.getItem("chocoloom_price_overrides") || "{}");
                 mappedProds.forEach(p => {
@@ -2664,10 +2732,28 @@ window.loadAllProducts = async function () {
                         if (over.is_available !== undefined) p.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
                         if (over.name) p.name = over.name;
                         if (over.category) p.category = over.category;
+                        if (over.description !== undefined) p.description = over.description;
                         if (over.image) { p.image = over.image; p.image_url = over.image; }
+                        if (over.price_half_kg !== undefined) p.price_half_kg = Number(over.price_half_kg);
+                        if (over.price_1kg !== undefined) p.price_1kg = Number(over.price_1kg);
+                        if (over.price_1_5kg !== undefined) p.price_1_5kg = Number(over.price_1_5kg);
+                        if (over.price_2kg !== undefined) p.price_2kg = Number(over.price_2kg);
+                        if (over.price_3kg !== undefined) p.price_3kg = Number(over.price_3kg);
+                        if (over.cooling_price_half_kg !== undefined) p.cooling_price_half_kg = Number(over.cooling_price_half_kg);
+                        if (over.has_weight !== undefined) p.has_weight = Boolean(over.has_weight);
+                        if (Array.isArray(over.enabled_weights)) p.enabled_weights = over.enabled_weights;
+                        if (over.has_cooling !== undefined) p.has_cooling = Boolean(over.has_cooling);
+                        if (over.has_flavours !== undefined) p.has_flavours = Boolean(over.has_flavours);
+                        if (over.isVeg !== undefined) p.isVeg = Boolean(over.isVeg);
+                        if (over.isUniSpecial !== undefined) p.isUniSpecial = Boolean(over.isUniSpecial);
+                        if (over.isDirectAdd !== undefined) p.isDirectAdd = Boolean(over.isDirectAdd);
+                        if (over.flavour !== undefined) p.flavour = over.flavour;
+                        if (over.flavour_prices !== undefined) p.flavour_prices = over.flavour_prices;
                     }
                 });
             } catch (e) { }
+
+            await loadAndMergeAdminProductMeta(mappedProds);
 
             // Filter out deleted items
             try {
@@ -2739,7 +2825,7 @@ window.loadAllProducts = async function () {
                     category: r.category || 'Specialty Cakes',
                     image: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
                     image_url: r.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
-                    isVeg: true,
+                    isVeg: (r.is_veg !== undefined ? (r.is_veg !== false && r.is_veg !== 'false') : true),
                     is_available: r.is_available !== false,
                     stock: Number(r.stock || 100),
                     has_weight: r.has_weight !== undefined ? (r.has_weight === true || r.has_weight === 'true') : true,
@@ -2771,10 +2857,28 @@ window.loadAllProducts = async function () {
                             if (over.is_available !== undefined) p.is_available = (over.is_available === true || over.is_available === 'true' || over.is_available === 1 || over.is_available === '1');
                             if (over.name) p.name = over.name;
                             if (over.category) p.category = over.category;
+                            if (over.description !== undefined) p.description = over.description;
                             if (over.image) { p.image = over.image; p.image_url = over.image; }
+                            if (over.price_half_kg !== undefined) p.price_half_kg = Number(over.price_half_kg);
+                            if (over.price_1kg !== undefined) p.price_1kg = Number(over.price_1kg);
+                            if (over.price_1_5kg !== undefined) p.price_1_5kg = Number(over.price_1_5kg);
+                            if (over.price_2kg !== undefined) p.price_2kg = Number(over.price_2kg);
+                            if (over.price_3kg !== undefined) p.price_3kg = Number(over.price_3kg);
+                            if (over.cooling_price_half_kg !== undefined) p.cooling_price_half_kg = Number(over.cooling_price_half_kg);
+                            if (over.has_weight !== undefined) p.has_weight = Boolean(over.has_weight);
+                            if (Array.isArray(over.enabled_weights)) p.enabled_weights = over.enabled_weights;
+                            if (over.has_cooling !== undefined) p.has_cooling = Boolean(over.has_cooling);
+                            if (over.has_flavours !== undefined) p.has_flavours = Boolean(over.has_flavours);
+                            if (over.isVeg !== undefined) p.isVeg = Boolean(over.isVeg);
+                            if (over.isUniSpecial !== undefined) p.isUniSpecial = Boolean(over.isUniSpecial);
+                            if (over.isDirectAdd !== undefined) p.isDirectAdd = Boolean(over.isDirectAdd);
+                            if (over.flavour !== undefined) p.flavour = over.flavour;
+                            if (over.flavour_prices !== undefined) p.flavour_prices = over.flavour_prices;
                         }
                     });
                 } catch (e) { }
+
+                await loadAndMergeAdminProductMeta(mappedNeon);
 
                 // Filter deleted items
                 try {
@@ -2904,6 +3008,12 @@ window.loadAllProducts = async function () {
                         if (liveItem.category) match.category = liveItem.category;
                         if (liveItem.description) match.description = liveItem.description;
                         if (liveItem.image_url) match.image = liveItem.image_url;
+                        if (liveItem.has_weight !== undefined) match.has_weight = (liveItem.has_weight === true || liveItem.has_weight === 'true');
+                        if (liveItem.has_cooling !== undefined) match.has_cooling = (liveItem.has_cooling === true || liveItem.has_cooling === 'true');
+                        if (liveItem.has_flavours !== undefined) match.has_flavours = (liveItem.has_flavours === true || liveItem.has_flavours === 'true');
+                        if (liveItem.is_veg !== undefined) match.isVeg = (liveItem.is_veg !== false && liveItem.is_veg !== 'false');
+                        if (liveItem.flavour !== undefined) match.flavour = liveItem.flavour;
+                        if (liveItem.flavour_prices && typeof liveItem.flavour_prices === 'object') match.flavour_prices = liveItem.flavour_prices;
                     } else if (liveItem.is_available !== false) {
                         baseList.push({
                             id: "choco_sql_" + liveItem.id,
@@ -2951,6 +3061,12 @@ window.loadAllProducts = async function () {
                         if (liveItem.category) match.category = liveItem.category;
                         if (liveItem.description) match.description = liveItem.description;
                         if (liveItem.image_url) match.image = liveItem.image_url;
+                        if (liveItem.has_weight !== undefined) match.has_weight = (liveItem.has_weight === true || liveItem.has_weight === 'true');
+                        if (liveItem.has_cooling !== undefined) match.has_cooling = (liveItem.has_cooling === true || liveItem.has_cooling === 'true');
+                        if (liveItem.has_flavours !== undefined) match.has_flavours = (liveItem.has_flavours === true || liveItem.has_flavours === 'true');
+                        if (liveItem.is_veg !== undefined) match.isVeg = (liveItem.is_veg !== false && liveItem.is_veg !== 'false');
+                        if (liveItem.flavour !== undefined) match.flavour = liveItem.flavour;
+                        if (liveItem.flavour_prices && typeof liveItem.flavour_prices === 'object') match.flavour_prices = liveItem.flavour_prices;
                     } else if (liveItem.is_available !== false) {
                         baseList.push({
                             id: "choco_neon_" + liveItem.id,
@@ -2971,6 +3087,8 @@ window.loadAllProducts = async function () {
     } catch (e) {
         console.warn("Neon products fetch exception:", e);
     }
+
+    await loadAndMergeAdminProductMeta(baseList);
 
     AdminState.products = baseList;
 
@@ -3025,6 +3143,7 @@ function renderProducts() {
                 if (filterCat.includes('bachelor') && prodCat.includes('bachelor')) matches = true;
                 if (filterCat.includes('dessert') && prodCat.includes('dessert')) matches = true;
                 if ((filterCat.includes('combo') || filterCat.includes('gift') || filterCat.includes('hamper')) && (prodCat.includes('combo') || prodCat.includes('gift') || prodCat.includes('hamper') || prodCat.includes('diwali'))) matches = true;
+                if ((filterCat.includes('christmas') || filterCat.includes('xmas')) && (prodCat.includes('christmas') || prodCat.includes('xmas'))) matches = true;
             }
             if (!matches) return false;
         }
@@ -3111,13 +3230,23 @@ function getAdminFlavourPrice(prod, flavourName) {
     const fNameLower = flavourName.toLowerCase();
 
     if (prod && prod.flavour_prices && typeof prod.flavour_prices === 'object') {
+        const fp = prod.flavour_prices;
+        // 1. Check explicit 0.5kg flavour price keys first (matches app.js getDishFlavourPrice)
+        for (const sfx of ['_05', '_half_kg']) {
+            for (const ck of [fKey + sfx, fNameLower + sfx, flavourName + sfx]) {
+                if (fp[ck] !== undefined && fp[ck] !== "" && Number(fp[ck]) > 0) {
+                    return Number(fp[ck]);
+                }
+            }
+        }
+
         let entered = null;
-        if (prod.flavour_prices[flavourName] !== undefined && prod.flavour_prices[flavourName] !== "") {
-            entered = Number(prod.flavour_prices[flavourName]);
-        } else if (prod.flavour_prices[fKey] !== undefined && prod.flavour_prices[fKey] !== "") {
-            entered = Number(prod.flavour_prices[fKey]);
+        if (fp[flavourName] !== undefined && fp[flavourName] !== "") {
+            entered = Number(fp[flavourName]);
+        } else if (fp[fKey] !== undefined && fp[fKey] !== "") {
+            entered = Number(fp[fKey]);
         } else {
-            for (const [k, v] of Object.entries(prod.flavour_prices)) {
+            for (const [k, v] of Object.entries(fp)) {
                 if (k.toLowerCase().trim() === fNameLower || k.toLowerCase().trim() === fKey) {
                     entered = Number(v);
                     break;
@@ -3125,8 +3254,8 @@ function getAdminFlavourPrice(prod, flavourName) {
             }
         }
         if (entered !== null && !isNaN(entered) && entered > 0) {
-            // Show only what was entered in flavour rate! Don't add extra price!
-            if (entered >= 150) {
+            // If entered >= 150 or matches/represents a promo full price (when basePrice < 150), return directly instead of doubling
+            if (entered >= 150 || entered === basePrice || basePrice < 150) {
                 return entered;
             } else {
                 return basePrice + entered;
@@ -3272,6 +3401,156 @@ function createProductTableRowHTML(prod) {
 }
 
 // Toggle between Card View and Table View for products
+window.getAdminCategoryVisibility = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_category_visibility');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                return {
+                    showSection: parsed.showSection !== false,
+                    hiddenCategories: Array.isArray(parsed.hiddenCategories) ? parsed.hiddenCategories : []
+                };
+            }
+        }
+    } catch (e) { }
+    return { showSection: true, hiddenCategories: [] };
+};
+
+window.saveAdminCategoryVisibility = async function (cfg) {
+    const clean = {
+        showSection: cfg && cfg.showSection !== false,
+        hiddenCategories: Array.isArray(cfg?.hiddenCategories) ? cfg.hiddenCategories : []
+    };
+    const serialized = JSON.stringify(clean);
+    try { localStorage.setItem('chocoloom_category_visibility', serialized); } catch (e) { }
+
+    if ('BroadcastChannel' in window) {
+        try {
+            const chBus = new BroadcastChannel('chocoloom_orders_bus');
+            chBus.postMessage({ type: 'CATEGORY_VISIBILITY_UPDATED', config: clean, timestamp: Date.now() });
+            setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+        } catch (e) { }
+    }
+
+    try {
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'CATEGORY_VISIBILITY_UPDATED',
+                payload: { config: clean, timestamp: Date.now() }
+            }).catch(() => { });
+        } else if (supabaseClient) {
+            const ch = supabaseClient.channel('live-products-sync');
+            ch.subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    ch.send({
+                        type: 'broadcast',
+                        event: 'CATEGORY_VISIBILITY_UPDATED',
+                        payload: { config: clean, timestamp: Date.now() }
+                    }).catch(() => { });
+                }
+            });
+        }
+    } catch (e) { }
+
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            await sql`
+                CREATE TABLE IF NOT EXISTS store_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            `;
+            await sql`
+                INSERT INTO store_settings (key, value, updated_at)
+                VALUES ('category_visibility_json', ${serialized}, NOW())
+                ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+            `;
+        }
+    } catch (e) { }
+
+    try {
+        if (supabaseClient) {
+            await supabaseClient
+                .from('store_settings')
+                .upsert({ key: 'category_visibility_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        }
+    } catch (e) { }
+};
+
+window.renderAdminCategoryVisibilityToggles = function () {
+    const cfg = window.getAdminCategoryVisibility();
+    const masterChk = document.getElementById('adminToggleCategorySection');
+    const masterLbl = document.getElementById('adminToggleCategorySectionLbl');
+    if (masterChk) masterChk.checked = cfg.showSection !== false;
+    if (masterLbl) {
+        masterLbl.textContent = cfg.showSection !== false ? 'ON' : 'OFF';
+        masterLbl.style.color = cfg.showSection !== false ? '#16a34a' : '#dc2626';
+    }
+
+    const listEl = document.getElementById('adminCategoryTogglesList');
+    if (!listEl) return;
+
+    const baseCats = (typeof SWIGGY_DATA !== 'undefined' && Array.isArray(SWIGGY_DATA.categories))
+        ? SWIGGY_DATA.categories.map(c => c.name).filter(Boolean)
+        : ['Christmas Specials', 'Chocolates', 'Anniversary Cakes', 'Bento Cakes', 'Cooling Cakes', 'Specialty Cakes', 'Half Birthday Cakes', 'Mango Cakes', 'Muffin Cakes', 'Truffle Cakes', 'Shakes', 'Desserts', 'Snacks & Munchies', 'Combo Gifts'];
+    const extraCats = Array.from(new Set((AdminState.products || []).map(p => p.category).filter(Boolean)));
+    const allCats = Array.from(new Set([...baseCats, ...extraCats])).filter(n => !n.toLowerCase().includes('uni chocoloom'));
+    const hiddenSet = new Set((cfg.hiddenCategories || []).map(x => String(x).toLowerCase()));
+
+    listEl.innerHTML = allCats.map(catName => {
+        const isOn = !hiddenSet.has(catName.toLowerCase());
+        const safeArg = catName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+            <button type="button" onclick="window.toggleAdminSingleCategory('${safeArg}')"
+                style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${isOn ? '#bbf7d0' : '#fecaca'};background:${isOn ? '#f0fdf4' : '#fef2f2'};color:${isOn ? '#15803d' : '#b91c1c'};">
+                <span>${escapeHtml(catName)}</span>
+                <span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:${isOn ? '#16a34a' : '#dc2626'};color:#fff;">${isOn ? 'ON' : 'OFF'}</span>
+            </button>
+        `;
+    }).join('');
+};
+
+window.toggleAdminCategorySection = function (enabled) {
+    const cfg = window.getAdminCategoryVisibility();
+    cfg.showSection = Boolean(enabled);
+    window.renderAdminCategoryVisibilityToggles();
+    const masterChk = document.getElementById('adminToggleCategorySection');
+    if (masterChk) masterChk.checked = cfg.showSection;
+    const masterLbl = document.getElementById('adminToggleCategorySectionLbl');
+    if (masterLbl) {
+        masterLbl.textContent = cfg.showSection ? 'ON' : 'OFF';
+        masterLbl.style.color = cfg.showSection ? '#16a34a' : '#dc2626';
+    }
+    window.saveAdminCategoryVisibility(cfg);
+    showToast(
+        cfg.showSection ? '✅ Category section is now ON on Order page' : '🙈 Category section is now OFF on Order page',
+        cfg.showSection ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash',
+        cfg.showSection ? '#10b981' : '#f59e0b'
+    );
+};
+
+window.toggleAdminSingleCategory = function (catName) {
+    if (!catName) return;
+    const cfg = window.getAdminCategoryVisibility();
+    const lower = catName.toLowerCase();
+    const list = Array.isArray(cfg.hiddenCategories) ? cfg.hiddenCategories : [];
+    const exists = list.some(x => String(x).toLowerCase() === lower);
+    cfg.hiddenCategories = exists
+        ? list.filter(x => String(x).toLowerCase() !== lower)
+        : [...list, catName];
+    window.saveAdminCategoryVisibility(cfg);
+    window.renderAdminCategoryVisibilityToggles();
+    showToast(
+        exists ? `✅ "${catName}" category turned ON` : `🙈 "${catName}" category turned OFF`,
+        exists ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash',
+        exists ? '#10b981' : '#f59e0b'
+    );
+};
+
 window.toggleProductView = function (mode) {
     AdminState.productsViewMode = mode;
     const cardsBtn = document.getElementById("viewProdCardsBtn");
@@ -3373,40 +3652,61 @@ window.processAndUploadProductImage = async function (file) {
     try {
         let generatedUrl = null;
 
-        // 1. Try Supabase Storage (with client-side WebP compression and 1-year immutable cache)
-        if (supabaseClient && supabaseClient.storage) {
+        // Compress client-side to WebP (<100KB) before uploading
+        const compressedBlob = await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                let w = img.width;
+                let h = img.height;
+                const maxDim = 1000;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
+            };
+            img.onerror = () => resolve(file);
+            img.src = URL.createObjectURL(file);
+        });
+
+        const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
+        const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
+
+        // 1. Primary: Upload to Cloudflare R2 (Unlimited $0 egress + 1-year immutable cache)
+        try {
+            const r2Res = await fetch('https://chocoloom-images-upload.chocoloom.workers.dev/upload', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': uploadPayload.type || 'image/webp',
+                    'X-Upload-Key': 'chl_r2_9f4c2a8e1d7b6035a9c4e2f8b1d0736a',
+                    'X-File-Name': fileName
+                },
+                body: uploadPayload
+            });
+            if (r2Res.ok) {
+                const r2Data = await r2Res.json();
+                if (r2Data && r2Data.success && r2Data.url) {
+                    generatedUrl = r2Data.url;
+                    console.log('✅ Uploaded optimized WebP to Cloudflare R2:', generatedUrl);
+                }
+            }
+        } catch (r2Err) {
+            console.warn('Cloudflare R2 upload fallback:', r2Err);
+        }
+
+        // 2. Fallback: Try Supabase Storage if R2 is unavailable
+        if (!generatedUrl && supabaseClient && supabaseClient.storage) {
             try {
-                // Compress client-side to WebP (<100KB) before uploading to save Supabase Egress
-                const compressedBlob = await new Promise((resolve) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        const maxDim = 1000;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        canvas.toBlob((b) => resolve(b || file), 'image/webp', 0.82);
-                    };
-                    img.onerror = () => resolve(file);
-                    img.src = URL.createObjectURL(file);
-                });
-
-                const uploadPayload = (compressedBlob && compressedBlob.size) ? compressedBlob : file;
-                const fileName = `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.webp`;
-
-                // 1-year browser cache (31536000s) prevents repeated downloads from Supabase Storage
                 const { data, error } = await supabaseClient.storage
                     .from('products')
                     .upload(fileName, uploadPayload, {
@@ -3419,7 +3719,7 @@ window.processAndUploadProductImage = async function (file) {
                     const { data: pubData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
                     if (pubData && pubData.publicUrl) {
                         generatedUrl = pubData.publicUrl;
-                        console.log('✅ Uploaded optimized WebP to Supabase Storage (1-year cache):', generatedUrl);
+                        console.log('✅ Uploaded optimized WebP to Supabase Storage (fallback):', generatedUrl);
                     }
                 }
             } catch (supErr) {
@@ -3660,6 +3960,43 @@ window.resetDefaultFlavourPrices = function () {
     if (typeof showToast === 'function') {
         showToast('Reset to standard flavour prices', 'fa-solid fa-rotate-left', '#db2777');
     }
+};
+
+window.ADMIN_WEIGHT_INPUT_MAP = {
+    half_kg: 'prodInputPrice05',
+    '1kg': 'prodInputPrice10',
+    '1_5kg': 'prodInputPrice15',
+    '2kg': 'prodInputPrice20',
+    '3kg': 'prodInputPrice30'
+};
+
+window.toggleAdminSingleWeight = function (weightKey, enabled) {
+    const chk = document.getElementById('prodInputEnableWeight_' + weightKey);
+    if (chk && chk.checked !== enabled) chk.checked = enabled;
+    const lbl = document.getElementById('weightToggleLbl_' + weightKey);
+    if (lbl) {
+        lbl.textContent = enabled ? 'ON' : 'OFF';
+        lbl.style.color = enabled ? '#16a34a' : '#94a3b8';
+    }
+    const inpId = window.ADMIN_WEIGHT_INPUT_MAP[weightKey];
+    const inp = inpId ? document.getElementById(inpId) : null;
+    if (inp) {
+        inp.disabled = !enabled;
+        inp.style.opacity = enabled ? '1' : '0.45';
+    }
+};
+
+window.setAdminEnabledWeights = function (enabledWeights) {
+    const keys = Object.keys(window.ADMIN_WEIGHT_INPUT_MAP);
+    const activeSet = Array.isArray(enabledWeights) ? new Set(enabledWeights) : new Set(keys);
+    keys.forEach(k => window.toggleAdminSingleWeight(k, activeSet.has(k)));
+};
+
+window.getAdminEnabledWeights = function () {
+    return Object.keys(window.ADMIN_WEIGHT_INPUT_MAP).filter(k => {
+        const chk = document.getElementById('prodInputEnableWeight_' + k);
+        return chk ? chk.checked : true;
+    });
 };
 
 window.toggleAdminWeightSection = function (enabled) {
@@ -3940,6 +4277,7 @@ window.openAddProductModal = function () {
 
     // Initialize weight & cooling toggle states based on initial category
     const initialCat = document.getElementById("prodInputCategory") ? document.getElementById("prodInputCategory").value : "Specialty Cakes";
+    window.setAdminEnabledWeights(null);
     window.handleAdminCategoryChange(initialCat);
 
     modal.classList.add("open");
@@ -3948,6 +4286,20 @@ window.openAddProductModal = function () {
 window.openEditProductModal = function (productId) {
     const prod = AdminState.products.find(p => p.id === productId || p.sql_id === productId || String(p.id) === String(productId) || String(p.sql_id) === String(productId));
     if (!prod) return;
+
+    try {
+        const meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+        const entry = meta[prod.sql_id] || meta[prod.id] || (prod.name ? meta[prod.name.toLowerCase().trim()] : null);
+        if (entry) {
+            if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) prod.enabled_weights = entry.enabled_weights;
+            if (entry.isDirectAdd !== undefined) prod.isDirectAdd = Boolean(entry.isDirectAdd);
+            if (entry.isVeg !== undefined) prod.isVeg = Boolean(entry.isVeg);
+            if (entry.isUniSpecial !== undefined) prod.isUniSpecial = Boolean(entry.isUniSpecial);
+            if (entry.has_weight !== undefined) prod.has_weight = Boolean(entry.has_weight);
+            if (entry.has_cooling !== undefined) prod.has_cooling = Boolean(entry.has_cooling);
+            if (entry.has_flavours !== undefined) prod.has_flavours = Boolean(entry.has_flavours);
+        }
+    } catch (e) { }
 
     const modal = document.getElementById("productModal");
     const title = document.getElementById("productModalTitle");
@@ -4041,15 +4393,16 @@ window.openEditProductModal = function (productId) {
     }
 
     let hasFlavours = true;
-    if (isBento) {
-        hasFlavours = true;
-    } else if (prod.has_flavours !== undefined) {
+    if (prod.has_flavours !== undefined) {
         hasFlavours = Boolean(prod.has_flavours);
+    } else if (isBento) {
+        hasFlavours = true;
     } else if (prod.isDirectAdd || isCatNonCake) {
         hasFlavours = false;
     }
 
     window.toggleAdminWeightSection(hasWeight);
+    window.setAdminEnabledWeights(Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null);
     window.toggleAdminCoolingSection(hasCooling);
     if (window.toggleAdminFlavoursSection) window.toggleAdminFlavoursSection(hasFlavours);
     if (window.toggleAdminBentoFlavourMode) window.toggleAdminBentoFlavourMode(isBento);
@@ -4164,7 +4517,8 @@ window.handleProductFormSubmit = async function (e) {
         const price10 = Number(document.getElementById("prodInputPrice10").value || (price + 400));
         const price15 = Number(document.getElementById("prodInputPrice15").value || (price + 800));
         const price20 = Number(document.getElementById("prodInputPrice20").value || (price + 1200));
-        const price30 = price + 2000;
+        const price30El = document.getElementById("prodInputPrice30");
+        const price30 = Number((price30El && price30El.value) ? price30El.value : (price + 2000));
         const coolingP = Number(document.getElementById("prodInputCoolingPrice").value || 50);
 
         const isVeg = document.getElementById("prodInputIsVeg").checked;
@@ -4184,7 +4538,10 @@ window.handleProductFormSubmit = async function (e) {
         if (isBento) {
             hasWeight = false;
             hasCooling = false;
-            hasFlavours = true;
+        }
+        const enabledWeights = hasWeight ? window.getAdminEnabledWeights() : [];
+        if (hasWeight && enabledWeights.length === 0) {
+            hasWeight = false;
         }
         const isDirectAdd = (!hasWeight && !hasCooling && !hasFlavours);
 
@@ -4272,6 +4629,7 @@ window.handleProductFormSubmit = async function (e) {
                     cooling_price_half_kg: finalCoolingP,
                     cooling_price_charge: finalCoolingP,
                     has_weight: hasWeight,
+                    enabled_weights: enabledWeights,
                     has_cooling: hasCooling,
                     has_flavours: hasFlavours,
                     isDirectAdd: isDirectAdd,
@@ -4290,8 +4648,13 @@ window.handleProductFormSubmit = async function (e) {
                     _originalName: originalName,
                     name, category, price, discount_price: price, originalPrice: origPrice, original_price: origPrice,
                     image, image_url: image, description: desc,
-                    price_half_kg: price05, price_1kg: price10, price_1_5kg: price15, price_2kg: price20, price_3kg: price30,
-                    cooling_price_half_kg: coolingP, cooling_price_charge: coolingP, isVeg, isUniSpecial: isUni, is_available: inStock
+                    price_half_kg: finalPrice05, price_1kg: finalPrice10, price_1_5kg: finalPrice15, price_2kg: finalPrice20, price_3kg: finalPrice30,
+                    cooling_price_half_kg: finalCoolingP, cooling_price_charge: finalCoolingP,
+                    has_weight: hasWeight, enabled_weights: enabledWeights, has_cooling: hasCooling, has_flavours: hasFlavours,
+                    isDirectAdd: isDirectAdd,
+                    flavour: hasFlavours ? flavour : "",
+                    flavour_prices: hasFlavours ? flavourPrices : {},
+                    isVeg, isUniSpecial: isUni, is_available: inStock
                 };
                 AdminState.products.unshift(updatedProduct);
             }
@@ -4322,6 +4685,7 @@ window.handleProductFormSubmit = async function (e) {
                 cooling_price_2kg: hasCooling ? Math.round(coolingP * 3.2) : 0,
                 cooling_price_3kg: hasCooling ? Math.round(coolingP * 4.5) : 0,
                 has_weight: hasWeight,
+                enabled_weights: enabledWeights,
                 has_cooling: hasCooling,
                 has_flavours: hasFlavours,
                 isDirectAdd: isDirectAdd,
@@ -4365,6 +4729,7 @@ window.handleProductFormSubmit = async function (e) {
                 cooling_price_half_kg: finalCoolingP,
                 cooling_price_charge: finalCoolingP,
                 has_weight: hasWeight,
+                enabled_weights: enabledWeights,
                 has_cooling: hasCooling,
                 has_flavours: hasFlavours,
                 flavour: hasFlavours ? flavour : "",
@@ -4393,6 +4758,7 @@ window.handleProductFormSubmit = async function (e) {
                 await Promise.allSettled([
                     syncProductToSupabase(updatedProduct),
                     syncProductToNeon(updatedProduct),
+                    syncProductMetaToCloud(updatedProduct),
                     syncCatalogToServer()
                 ]);
             } catch (syncErr) {
@@ -4628,7 +4994,10 @@ function saveCustomProductLocally(prod) {
             overrides[orig.toLowerCase().trim()] = { ...(overrides[orig.toLowerCase().trim()] || {}), ...prod };
         }
         localStorage.setItem("chocoloom_price_overrides", JSON.stringify(overrides));
-        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+        try {
+            sessionStorage.removeItem('chocoloom_products_cache_v2');
+            sessionStorage.removeItem('chocoloom_products_cache_v3');
+        } catch (e) { }
     } catch (e) { }
 
     syncCatalogToServer();
@@ -4739,7 +5108,10 @@ function savePriceOverrideLocally(id, data) {
             }
             localStorage.setItem("chocoloom_db_catalog_cache", JSON.stringify(dbC));
         } catch (e) { }
-        try { sessionStorage.removeItem('chocoloom_products_cache_v2'); } catch (e) { }
+        try {
+            sessionStorage.removeItem('chocoloom_products_cache_v2');
+            sessionStorage.removeItem('chocoloom_products_cache_v3');
+        } catch (e) { }
     } catch (e) { }
 
     // Find full product details from memory to guarantee complete attributes sync to database
@@ -5115,7 +5487,35 @@ async function syncProductToSupabase(prod) {
                     }
                 } else {
                     lastError = await patchRes.text();
-                    console.error(`❌ [Supabase REST PATCH Error] ${patchRes.status}:`, lastError);
+                    console.warn(`⚠️ [Supabase REST PATCH Retry Core] ${patchRes.status}:`, lastError);
+                    const corePayload = {
+                        name: payload.name,
+                        price: payload.price,
+                        discount_price: payload.discount_price,
+                        price_half_kg: payload.price_half_kg,
+                        price_1kg: payload.price_1kg,
+                        price_1_5kg: payload.price_1_5kg,
+                        price_2kg: payload.price_2kg,
+                        price_3kg: payload.price_3kg,
+                        cooling_price_half_kg: payload.cooling_price_half_kg,
+                        category: payload.category,
+                        description: payload.description,
+                        image_url: payload.image_url,
+                        is_available: payload.is_available,
+                        updated_at: payload.updated_at
+                    };
+                    const retryRes = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/products?id=eq.${targetId}`, {
+                        method: 'PATCH',
+                        headers: restHeaders,
+                        body: JSON.stringify(corePayload)
+                    });
+                    if (retryRes.ok) {
+                        const retryData = await retryRes.json();
+                        if (Array.isArray(retryData) && retryData.length > 0) {
+                            prod.sql_id = targetId;
+                            updated = true;
+                        }
+                    }
                 }
             } catch (fetchErr) {
                 lastError = fetchErr.message;
@@ -5611,6 +6011,7 @@ function broadcastProductUpdate(action, prod) {
                         name: prod?.name,
                         originalName: prod?._originalName || prod?.originalName || "",
                         is_available: prod ? (prod.is_available !== false) : true,
+                        isVeg: prod ? (prod.isVeg !== false) : true,
                         price: prod?.price,
                         has_weight: prod ? (prod.has_weight !== false) : true,
                         has_cooling: prod ? (prod.has_cooling !== false) : true,
@@ -5623,6 +6024,130 @@ function broadcastProductUpdate(action, prod) {
         }
 
         sendCrossOriginSync(payload);
+    } catch (e) { }
+}
+
+// Load persisted product_meta_json from Neon/Supabase store_settings and merge into Admin products
+async function loadAndMergeAdminProductMeta(productsList) {
+    if (!Array.isArray(productsList) || productsList.length === 0) return;
+    let meta = {};
+    try {
+        meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+    } catch (e) { meta = {}; }
+
+    let cloudMeta = null;
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'product_meta_json' LIMIT 1;`;
+            if (Array.isArray(rows) && rows[0]?.value) {
+                cloudMeta = JSON.parse(rows[0].value);
+            }
+        }
+    } catch (e) { }
+
+    if (!cloudMeta && supabaseClient) {
+        try {
+            const { data, error } = await supabaseClient.from('store_settings').select('value').eq('key', 'product_meta_json').limit(1);
+            if (!error && Array.isArray(data) && data[0]?.value) {
+                cloudMeta = JSON.parse(data[0].value);
+            }
+        } catch (e) { }
+    }
+
+    if (cloudMeta && typeof cloudMeta === 'object') {
+        meta = { ...meta, ...cloudMeta };
+        try { localStorage.setItem('chocoloom_product_meta', JSON.stringify(meta)); } catch (e) { }
+    }
+
+    productsList.forEach(p => {
+        const entry = meta[p.sql_id] || meta[p.id] || (p.name ? meta[p.name.toLowerCase().trim()] : null);
+        if (entry && typeof entry === 'object') {
+            if (Array.isArray(entry.enabled_weights) || entry.enabled_weights === null) p.enabled_weights = entry.enabled_weights;
+            if (entry.isDirectAdd !== undefined) p.isDirectAdd = Boolean(entry.isDirectAdd);
+            if (entry.isVeg !== undefined) p.isVeg = Boolean(entry.isVeg);
+            if (entry.isUniSpecial !== undefined) p.isUniSpecial = Boolean(entry.isUniSpecial);
+            if (entry.has_weight !== undefined) p.has_weight = Boolean(entry.has_weight);
+            if (entry.has_cooling !== undefined) p.has_cooling = Boolean(entry.has_cooling);
+            if (entry.has_flavours !== undefined) p.has_flavours = Boolean(entry.has_flavours);
+        }
+    });
+}
+
+// Persist extra product metadata (enabled_weights, isDirectAdd) to Neon & Supabase store_settings
+async function syncProductMetaToCloud(prod) {
+    if (!prod) return;
+    try {
+        const meta = JSON.parse(localStorage.getItem('chocoloom_product_meta') || '{}');
+        const entry = {
+            price: Number(prod.price || 0),
+            originalPrice: Number(prod.originalPrice || prod.original_price || prod.price || 0),
+            price_half_kg: Number(prod.price_half_kg || prod.price || 0),
+            price_1kg: Number(prod.price_1kg || (Number(prod.price || 0) + 400)),
+            price_1_5kg: Number(prod.price_1_5kg || (Number(prod.price || 0) + 800)),
+            price_2kg: Number(prod.price_2kg || (Number(prod.price || 0) + 1200)),
+            price_3kg: Number(prod.price_3kg || (Number(prod.price || 0) + 2000)),
+            cooling_price_half_kg: Number(prod.cooling_price_half_kg || 50),
+            name: String(prod.name || '').trim(),
+            category: String(prod.category || ''),
+            description: String(prod.description || ''),
+            image_url: String(prod.image_url || prod.image || ''),
+            is_available: prod.is_available !== false,
+            flavour: prod.flavour || '',
+            flavour_prices: (prod.flavour_prices && typeof prod.flavour_prices === 'object') ? prod.flavour_prices : {},
+            enabled_weights: Array.isArray(prod.enabled_weights) ? prod.enabled_weights : null,
+            isDirectAdd: Boolean(prod.isDirectAdd),
+            isVeg: prod.isVeg !== false,
+            isUniSpecial: Boolean(prod.isUniSpecial),
+            has_weight: prod.has_weight !== false,
+            has_cooling: prod.has_cooling !== false,
+            has_flavours: Boolean(prod.has_flavours),
+            updated_at: Date.now()
+        };
+        if (prod.id) meta[prod.id] = entry;
+        if (prod.sql_id) meta[prod.sql_id] = entry;
+        if (prod.name) meta[prod.name.toLowerCase().trim()] = entry;
+        const serialized = JSON.stringify(meta);
+        try { localStorage.setItem('chocoloom_product_meta', serialized); } catch (e) { }
+
+        if ('BroadcastChannel' in window) {
+            try {
+                const chBus = new BroadcastChannel('chocoloom_orders_bus');
+                chBus.postMessage({ type: 'PRODUCT_META_UPDATED', meta, timestamp: Date.now() });
+                setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+            } catch (e) { }
+        }
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'PRODUCT_META_UPDATED',
+                payload: { meta, timestamp: Date.now() }
+            }).catch(() => { });
+        }
+        try {
+            const sql = getNeonClient();
+            if (sql) {
+                await sql`
+                    CREATE TABLE IF NOT EXISTS store_settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT,
+                        updated_at TIMESTAMPTZ DEFAULT NOW()
+                    );
+                `;
+                await sql`
+                    INSERT INTO store_settings (key, value, updated_at)
+                    VALUES ('product_meta_json', ${serialized}, NOW())
+                    ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+                `;
+            }
+        } catch (e) { }
+        try {
+            if (supabaseClient) {
+                await supabaseClient
+                    .from('store_settings')
+                    .upsert({ key: 'product_meta_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+            }
+        } catch (e) { }
     } catch (e) { }
 }
 
@@ -7927,6 +8452,8 @@ window.renderCouponsGrid = function () {
         coupons = coupons.filter(c => c.discountType === 'freeship');
     } else if (filter === 'STUDENT') {
         coupons = coupons.filter(c => c.isStudent);
+    } else if (filter === 'ONE_TIME') {
+        coupons = coupons.filter(c => c.oneTimeUse || c.isHidden);
     } else if (filter === 'INACTIVE') {
         coupons = coupons.filter(c => c.isActive === false);
     }
@@ -7969,6 +8496,10 @@ window.renderCouponsGrid = function () {
             discountTypeClass = 'is-percent';
         } else if (c.discountType === 'freeship') {
             discountDisplay = `Free Delivery (Save ₹35)`;
+            discountTypeClass = 'is-freeship';
+        } else if (c.discountType === 'free_item' || c.discountType === 'custom') {
+            const perkText = c.customPerk ? escapeHtml(c.customPerk) : (c.discountType === 'free_item' ? 'Complimentary Treat' : 'Custom Perk');
+            discountDisplay = `${c.discountType === 'free_item' ? '🎁' : '✨'} ${perkText}${Number(c.fixedOff) > 0 ? ` + ₹${c.fixedOff} OFF` : ''}`;
             discountTypeClass = 'is-freeship';
         } else {
             discountDisplay = `Flat ₹${c.fixedOff} OFF`;
@@ -8021,6 +8552,16 @@ window.renderCouponsGrid = function () {
                                 <i class="fa-solid fa-graduation-cap"></i> Students Only
                             </span>
                         ` : ''}
+                        ${c.isHidden ? `
+                            <span class="coupon-metric-pill" style="color: #475569; background: #f1f5f9; border-color: #cbd5e1;" title="Hidden from customer cart list">
+                                <i class="fa-solid fa-eye-slash"></i> Hidden in Cart
+                            </span>
+                        ` : ''}
+                        ${c.oneTimeUse ? `
+                            <span class="coupon-metric-pill" style="color: #6d28d9; background: #f3e8ff; border-color: #ddd6fe;" title="One-time use per customer">
+                                <i class="fa-solid fa-lock"></i> 1× One-Time
+                            </span>
+                        ` : ''}
                         ${c.validTill ? `
                             <span class="coupon-metric-pill" style="color: #b45309; background: #fef3c7; border-color: #fde68a;" title="Expiry date">
                                 <i class="fa-regular fa-calendar"></i> Expires: ${c.validTill}
@@ -8038,6 +8579,9 @@ window.renderCouponsGrid = function () {
                         ID: ${c.id.slice(0, 14)}
                     </div>
                     <div class="coupon-card-actions">
+                        <button type="button" class="coupon-action-btn edit" onclick="toggleCouponHidden('${c.id}')" title="${c.isHidden ? 'Show in customer cart' : 'Hide from customer cart'}" style="${c.isHidden ? 'background:#e2e8f0;color:#334155;' : ''}">
+                            <i class="fa-solid ${c.isHidden ? 'fa-eye' : 'fa-eye-slash'}"></i> ${c.isHidden ? 'Show' : 'Hide'}
+                        </button>
                         <button type="button" class="coupon-action-btn edit" onclick="openEditCouponModal('${c.id}')" title="Edit this coupon">
                             <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
@@ -8117,11 +8661,54 @@ window.openAddCouponModal = function () {
     document.getElementById('couponInputDesc').value = 'Save on handcrafted cakes, artisan chocolates and sweet treats';
     document.getElementById('couponInputIsStudent').checked = false;
     document.getElementById('couponInputIsActive').checked = true;
+    const hideAddEl = document.getElementById('couponInputIsHidden');
+    if (hideAddEl) hideAddEl.checked = false;
+    const oneTimeAddEl = document.getElementById('couponInputOneTime');
+    if (oneTimeAddEl) oneTimeAddEl.checked = false;
+    const customPerkAddEl = document.getElementById('couponInputCustomPerk');
+    if (customPerkAddEl) customPerkAddEl.value = '';
+    const customAmtAddEl = document.getElementById('couponInputCustomAmount');
+    if (customAmtAddEl) customAmtAddEl.value = '0';
 
     handleCouponTypeChange();
     updateCouponModalPreview();
 
     modal.classList.add('open');
+};
+
+window.generateRandomPromoCode = function () {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let suffix = '';
+    for (let i = 0; i < 5; i++) {
+        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const code = 'VIP' + suffix;
+    const codeEl = document.getElementById('couponInputCode');
+    if (codeEl) {
+        codeEl.value = code;
+        updateCouponModalPreview();
+    }
+    return code;
+};
+
+window.openAddOneTimePromoModal = function () {
+    window.openAddCouponModal();
+    const headerEl = document.getElementById('couponModalHeaderTitle');
+    if (headerEl) {
+        headerEl.innerHTML = '<i class="fa-solid fa-user-secret" style="color: #7c3aed;"></i> Create Hidden One-Time Promo Code';
+    }
+    const hideEl = document.getElementById('couponInputIsHidden');
+    if (hideEl) hideEl.checked = true;
+    const oneTimeEl = document.getElementById('couponInputOneTime');
+    if (oneTimeEl) oneTimeEl.checked = true;
+    const tagEl = document.getElementById('couponInputTag');
+    if (tagEl) tagEl.value = 'VIP 1-TIME 🔒';
+    const presetEl = document.getElementById('couponInputTagPreset');
+    if (presetEl) {
+        presetEl.value = 'purple';
+        applyCouponTagPreset('purple');
+    }
+    window.generateRandomPromoCode();
 };
 
 window.openEditCouponModal = function (couponId) {
@@ -8147,6 +8734,14 @@ window.openEditCouponModal = function (couponId) {
     document.getElementById('couponInputDesc').value = coupon.description || '';
     document.getElementById('couponInputIsStudent').checked = Boolean(coupon.isStudent);
     document.getElementById('couponInputIsActive').checked = coupon.isActive !== false;
+    const hideEditEl = document.getElementById('couponInputIsHidden');
+    if (hideEditEl) hideEditEl.checked = Boolean(coupon.isHidden);
+    const oneTimeEditEl = document.getElementById('couponInputOneTime');
+    if (oneTimeEditEl) oneTimeEditEl.checked = Boolean(coupon.oneTimeUse);
+    const customPerkEditEl = document.getElementById('couponInputCustomPerk');
+    if (customPerkEditEl) customPerkEditEl.value = coupon.customPerk || '';
+    const customAmtEditEl = document.getElementById('couponInputCustomAmount');
+    if (customAmtEditEl) customAmtEditEl.value = coupon.fixedOff || 0;
 
     handleCouponTypeChange();
     updateCouponModalPreview();
@@ -8159,19 +8754,23 @@ window.handleCouponTypeChange = function () {
     const groupPercent = document.getElementById('groupCouponPercent');
     const groupMaxDisc = document.getElementById('groupCouponMaxDiscount');
     const groupFlat = document.getElementById('groupCouponFlat');
+    const groupCustom = document.getElementById('groupCouponCustom');
 
     if (type === 'percent') {
         if (groupPercent) groupPercent.style.display = 'flex';
         if (groupMaxDisc) groupMaxDisc.style.display = 'flex';
         if (groupFlat) groupFlat.style.display = 'none';
-    } else if (type === 'flat') {
+        if (groupCustom) groupCustom.style.display = 'none';
+    } else if (type === 'flat' || type === 'freeship') {
         if (groupPercent) groupPercent.style.display = 'none';
         if (groupMaxDisc) groupMaxDisc.style.display = 'none';
         if (groupFlat) groupFlat.style.display = 'grid';
-    } else if (type === 'freeship') {
+        if (groupCustom) groupCustom.style.display = 'none';
+    } else {
         if (groupPercent) groupPercent.style.display = 'none';
         if (groupMaxDisc) groupMaxDisc.style.display = 'none';
-        if (groupFlat) groupFlat.style.display = 'grid';
+        if (groupFlat) groupFlat.style.display = 'none';
+        if (groupCustom) groupCustom.style.display = 'grid';
     }
 };
 
@@ -8214,6 +8813,10 @@ window.updateCouponModalPreview = function () {
         calcDesc = `Saves ${pct}% up to ₹${cap} on orders ₹${minOrder}+`;
     } else if (type === 'freeship') {
         calcDesc = `Free delivery saves ₹35 on orders ₹${minOrder}+`;
+    } else if (type === 'free_item' || type === 'custom') {
+        const perk = document.getElementById('couponInputCustomPerk')?.value.trim() || (type === 'free_item' ? 'Complimentary Treat' : 'Special Custom Perk');
+        const extraAmt = Number(document.getElementById('couponInputCustomAmount')?.value || 0);
+        calcDesc = `${perk}${extraAmt > 0 ? ` + ₹${extraAmt} OFF` : ''} on orders ₹${minOrder}+`;
     } else {
         const flat = document.getElementById('couponInputFlatOff')?.value || '100';
         calcDesc = `Flat ₹${flat} OFF instant savings on orders ₹${minOrder}+`;
@@ -8273,6 +8876,10 @@ window.saveCoupon = async function (e) {
     const desc = document.getElementById('couponInputDesc').value.trim();
     const isStudent = document.getElementById('couponInputIsStudent').checked;
     const isActive = document.getElementById('couponInputIsActive').checked;
+    const isHidden = document.getElementById('couponInputIsHidden') ? document.getElementById('couponInputIsHidden').checked : false;
+    const oneTimeUse = document.getElementById('couponInputOneTime') ? document.getElementById('couponInputOneTime').checked : false;
+    const customPerk = document.getElementById('couponInputCustomPerk') ? document.getElementById('couponInputCustomPerk').value.trim() : '';
+    const customAmount = document.getElementById('couponInputCustomAmount') ? (Number(document.getElementById('couponInputCustomAmount').value) || 0) : 0;
 
     if (!code) {
         showToast('Please enter a coupon code', 'fa-solid fa-triangle-exclamation', '#ef4444');
@@ -8283,21 +8890,27 @@ window.saveCoupon = async function (e) {
         return;
     }
 
+    const isCustomType = (type === 'free_item' || type === 'custom');
+    const resolvedFixedOff = type === 'flat' ? flatOff : (type === 'freeship' ? 35 : (isCustomType ? customAmount : 0));
+
     const couponObj = {
         id: idInput || ('c_' + code.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-4)),
         code: code,
         title: title,
         discountType: type,
         discountPercent: type === 'percent' ? percent : 0,
-        maxDiscount: type === 'percent' ? maxDiscount : (type === 'freeship' ? 35 : flatOff),
-        fixedOff: type === 'flat' ? flatOff : (type === 'freeship' ? 35 : 0),
+        maxDiscount: type === 'percent' ? maxDiscount : (type === 'freeship' ? 35 : resolvedFixedOff),
+        fixedOff: resolvedFixedOff,
+        customPerk: isCustomType ? customPerk : '',
         minOrder: minOrder,
         description: desc,
         tag: tag,
         tagColor: tagColor,
         tagBg: tagBg,
-        icon: isStudent ? 'fa-solid fa-graduation-cap' : (type === 'freeship' ? 'fa-solid fa-truck-fast' : 'fa-solid fa-tag'),
+        icon: isStudent ? 'fa-solid fa-graduation-cap' : (type === 'freeship' ? 'fa-solid fa-truck-fast' : (type === 'free_item' ? 'fa-solid fa-gift' : 'fa-solid fa-tag')),
         isActive: isActive,
+        isHidden: isHidden,
+        oneTimeUse: oneTimeUse,
         isStudent: isStudent,
         validTill: expiry,
         updatedAt: new Date().toISOString()
@@ -8347,6 +8960,29 @@ window.toggleCouponStatus = async function (couponId) {
     syncCouponsToServer(false).catch(() => { });
 };
 
+// Toggle Coupon Hidden in Customer Cart
+window.toggleCouponHidden = async function (couponId) {
+    const coupon = (AdminState.coupons || []).find(c => c.id === couponId);
+    if (!coupon) return;
+
+    coupon.isHidden = !coupon.isHidden;
+
+    try {
+        localStorage.setItem('chocoloom_custom_coupons', JSON.stringify(AdminState.coupons));
+    } catch (e) { }
+
+    updateCouponsKPIs();
+    renderCouponsGrid();
+
+    showToast(
+        coupon.isHidden ? `Coupon "${coupon.code}" hidden from cart list` : `Coupon "${coupon.code}" visible in cart list`,
+        coupon.isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye',
+        coupon.isHidden ? '#64748b' : '#10b981'
+    );
+
+    syncCouponsToServer(false).catch(() => { });
+};
+
 // Delete Coupon
 window.deleteCoupon = async function (couponId) {
     const coupon = (AdminState.coupons || []).find(c => c.id === couponId);
@@ -8388,6 +9024,177 @@ window.resetCouponsToDefault = function () {
     showToast("🔄 Coupons reset to Chocoloom defaults!", "fa-solid fa-clock-rotate-left", "#7c5cfc");
 
     syncCouponsToServer(false).catch(() => { });
+};
+
+// ==================== STORE ORIGIN & PER-KM DELIVERY SETTINGS ====================
+window.getAdminDeliverySettings = function () {
+    try {
+        const raw = localStorage.getItem('chocoloom_delivery_settings');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+                return {
+                    storeName: String(p.storeName || 'Chocoloom Flagship Bakery, Bhimavaram'),
+                    storeLat: Number(p.storeLat) || 16.5449,
+                    storeLng: Number(p.storeLng) || 81.5212,
+                    ratePerKm: (p.ratePerKm !== undefined && !isNaN(Number(p.ratePerKm))) ? Number(p.ratePerKm) : 20,
+                    platformFee: (p.platformFee !== undefined && !isNaN(Number(p.platformFee))) ? Math.max(0, Number(p.platformFee)) : 6,
+                    packagingFee: (p.packagingFee !== undefined && !isNaN(Number(p.packagingFee))) ? Math.max(0, Number(p.packagingFee)) : 15
+                };
+            }
+        }
+    } catch (e) { }
+    return {
+        storeName: 'Chocoloom Flagship Bakery, Bhimavaram',
+        storeLat: 16.5449,
+        storeLng: 81.5212,
+        ratePerKm: 20,
+        platformFee: 6,
+        packagingFee: 15
+    };
+};
+
+window.openDeliverySettingsModal = async function () {
+    let cfg = window.getAdminDeliverySettings();
+    let loadedFromCloud = false;
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value FROM store_settings WHERE key = 'delivery_settings_json' LIMIT 1;`;
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].value) {
+                const parsed = JSON.parse(rows[0].value);
+                if (parsed && typeof parsed === 'object') {
+                    cfg = { ...cfg, ...parsed };
+                    localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                    loadedFromCloud = true;
+                }
+            }
+        }
+    } catch (e) { }
+    if (!loadedFromCloud && supabaseClient) {
+        try {
+            const { data, error } = await supabaseClient.from('store_settings').select('value').eq('key', 'delivery_settings_json').limit(1);
+            if (!error && Array.isArray(data) && data[0]?.value) {
+                const parsed = JSON.parse(data[0].value);
+                if (parsed && typeof parsed === 'object') {
+                    cfg = { ...cfg, ...parsed };
+                    localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                }
+            }
+        } catch (e) { }
+    }
+
+    const addrEl = document.getElementById('adminStoreAddress');
+    const latEl = document.getElementById('adminStoreLat');
+    const lngEl = document.getElementById('adminStoreLng');
+    const rateEl = document.getElementById('adminDeliveryRatePerKm');
+    const platEl = document.getElementById('adminPlatformFee');
+    const packEl = document.getElementById('adminPackagingFee');
+    const prevEl = document.getElementById('adminDeliveryRatePreview');
+
+    if (addrEl) addrEl.value = cfg.storeName;
+    if (latEl) latEl.value = cfg.storeLat;
+    if (lngEl) lngEl.value = cfg.storeLng;
+    if (rateEl) rateEl.value = cfg.ratePerKm;
+    if (platEl) platEl.value = cfg.platformFee !== undefined ? cfg.platformFee : 6;
+    if (packEl) packEl.value = cfg.packagingFee !== undefined ? cfg.packagingFee : 15;
+    if (prevEl) prevEl.textContent = `Example: 2.5 KM × ₹${cfg.ratePerKm} = ₹${Math.round(2.5 * cfg.ratePerKm)}`;
+
+    openAdminModal('deliverySettingsModal');
+};
+
+window.saveDeliverySettings = async function () {
+    const storeName = (document.getElementById('adminStoreAddress')?.value || '').trim() || 'Chocoloom Flagship Bakery, Bhimavaram';
+    const storeLat = Number(document.getElementById('adminStoreLat')?.value);
+    const storeLng = Number(document.getElementById('adminStoreLng')?.value);
+    const ratePerKm = Number(document.getElementById('adminDeliveryRatePerKm')?.value);
+    const platRaw = document.getElementById('adminPlatformFee')?.value;
+    const packRaw = document.getElementById('adminPackagingFee')?.value;
+    const platformFee = (platRaw !== undefined && platRaw !== '') ? Number(platRaw) : 6;
+    const packagingFee = (packRaw !== undefined && packRaw !== '') ? Number(packRaw) : 15;
+
+    if (isNaN(storeLat) || isNaN(storeLng)) {
+        showToast('Please enter valid store latitude & longitude', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+    if (isNaN(ratePerKm) || ratePerKm < 0) {
+        showToast('Please enter a valid delivery rate per KM (₹)', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+    if (isNaN(platformFee) || platformFee < 0 || isNaN(packagingFee) || packagingFee < 0) {
+        showToast('Please enter valid Platform Fee and Secure Packaging amounts (₹)', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+
+    const cfg = {
+        storeName,
+        storeLat,
+        storeLng,
+        ratePerKm,
+        platformFee,
+        packagingFee,
+        updatedAt: new Date().toISOString()
+    };
+    const serialized = JSON.stringify(cfg);
+    try { localStorage.setItem('chocoloom_delivery_settings', serialized); } catch (e) { }
+
+    if ('BroadcastChannel' in window) {
+        try {
+            const chBus = new BroadcastChannel('chocoloom_orders_bus');
+            chBus.postMessage({ type: 'DELIVERY_SETTINGS_UPDATED', settings: cfg, timestamp: Date.now() });
+            setTimeout(() => { try { chBus.close(); } catch (e) { } }, 500);
+        } catch (e) { }
+    }
+
+    try {
+        if (adminLiveCatalogChannel) {
+            adminLiveCatalogChannel.send({
+                type: 'broadcast',
+                event: 'DELIVERY_SETTINGS_UPDATED',
+                payload: { settings: cfg, timestamp: Date.now() }
+            }).catch(() => { });
+        } else if (supabaseClient) {
+            const ch = supabaseClient.channel('live-products-sync');
+            ch.subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    ch.send({
+                        type: 'broadcast',
+                        event: 'DELIVERY_SETTINGS_UPDATED',
+                        payload: { settings: cfg, timestamp: Date.now() }
+                    }).catch(() => { });
+                }
+            });
+        }
+    } catch (e) { }
+
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            await sql`
+                CREATE TABLE IF NOT EXISTS store_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            `;
+            await sql`
+                INSERT INTO store_settings (key, value, updated_at)
+                VALUES ('delivery_settings_json', ${serialized}, NOW())
+                ON CONFLICT (key) DO UPDATE SET value = ${serialized}, updated_at = NOW();
+            `;
+        }
+    } catch (e) { }
+
+    try {
+        if (supabaseClient) {
+            await supabaseClient
+                .from('store_settings')
+                .upsert({ key: 'delivery_settings_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        }
+    } catch (e) { }
+
+    closeAdminModal('deliverySettingsModal');
+    showToast(`🚚 Saved: ₹${ratePerKm}/km • Platform ₹${platformFee} • Packaging ₹${packagingFee}`, 'fa-solid fa-check', '#10b981');
 };
 
 // Sync Coupons to Server, Neon Cloud, Supabase Realtime & Broadcast Channel
@@ -8447,6 +9254,15 @@ window.syncCouponsToServer = async function (notify = false) {
         } catch (neonErr) {
             console.warn('Neon coupon sync note:', neonErr);
         }
+
+        // 2b. Also upsert to Supabase store_settings (silent best-effort mirror)
+        try {
+            if (supabaseClient) {
+                await supabaseClient
+                    .from('store_settings')
+                    .upsert({ key: 'coupons_json', value: serializedCoupons, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+            }
+        } catch (supaErr) { }
 
         // 3. Same-origin BroadcastChannel
         if (broadcastChannel) {

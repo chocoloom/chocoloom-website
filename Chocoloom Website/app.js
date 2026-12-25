@@ -6136,76 +6136,8 @@ window.filterKidsCartoonSubtheme = function (subtheme, btn) {
 function renderKidsCategoryHero() {
     const container = document.getElementById('kidsCategoryHeroContainer');
     if (!container) return;
-
-    const currentSub = window.currentKidsSubtheme || 'all';
-    const allProds = typeof getAllProducts === 'function' ? getAllProducts() : [];
-    const totalCartoonCount = allProds.filter(p => {
-        const pc = (p.category || '').toLowerCase();
-        return pc.includes('cartoon') || pc.includes('kid');
-    }).length;
-
-    container.innerHTML = `
-        <div class="kids-category-hero-banner">
-            <div class="kids-hero-floating-elements">
-                <span class="kids-float-icon kf-1">🎈</span>
-                <span class="kids-float-icon kf-2">🦄</span>
-                <span class="kids-float-icon kf-3">🚀</span>
-                <span class="kids-float-icon kf-4">👑</span>
-                <span class="kids-float-icon kf-5">🍭</span>
-                <span class="kids-float-icon kf-6">⭐</span>
-                <span class="kids-float-icon kf-7">🎨</span>
-                <span class="kids-float-icon kf-8">🌈</span>
-            </div>
-
-            <div class="kids-hero-top-bar">
-                <button type="button" class="kids-back-btn" onclick="resetCategoryFilter()" title="Back to All Menu">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span>All Menu</span>
-                </button>
-                <div class="kids-hero-badge">
-                    <span class="kids-badge-star">✨</span>
-                    <span>KIDS WONDERLAND &amp; CARTOON MAGIC</span>
-                    <span class="kids-badge-star">🎈</span>
-                </div>
-            </div>
-
-            <div class="kids-hero-content">
-                <h1 class="kids-hero-title">
-                    <span class="k-word c-pink">Magical</span> 
-                    <span class="k-word c-purple">Kids</span> 
-                    <span class="k-word c-blue">&amp;</span> 
-                    <span class="k-word c-yellow">Cartoon</span> 
-                    <span class="k-word c-green">Cakes</span> 
-                    <span class="kids-cake-emoji">🎂🎉</span>
-                </h1>
-                <p class="kids-hero-desc">
-                    Make their birthday unforgettable! Delight your little superhero, princess, or cartoon fan with handcrafted 3D themed cakes, 100% kid-safe pure ingredients, and exciting fantasy flavours.
-                </p>
-
-                <div class="kids-perks-row">
-                    <div class="kids-perk-chip"><i class="fa-solid fa-wand-magic-sparkles" style="color: #ec4899;"></i> 3D Custom Characters</div>
-                    <div class="kids-perk-chip"><i class="fa-solid fa-leaf" style="color: #16a34a;"></i> 100% Pure Veg / Eggless</div>
-                    <div class="kids-perk-chip"><i class="fa-solid fa-heart" style="color: #ef4444;"></i> Fresh &amp; Kid-Safe</div>
-                    <div class="kids-perk-chip"><i class="fa-solid fa-truck-fast" style="color: #0284c7;"></i> Safe Express Delivery</div>
-                </div>
-
-                <div class="kids-subthemes-wrapper">
-                    <div class="kids-subthemes-label">
-                        <i class="fa-solid fa-masks-theater" style="color: #ec4899;"></i> Explore by Favorite Character:
-                    </div>
-                    <div class="kids-subthemes-pills" id="kidsSubthemePills">
-                        <button type="button" class="kids-theme-btn ${currentSub === 'all' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('all', this)">🎈 All Characters${totalCartoonCount > 0 ? ` (${totalCartoonCount})` : ''}</button>
-                        <button type="button" class="kids-theme-btn ${currentSub === 'barbie-princess' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('barbie-princess', this)">💖 Barbie &amp; Princesses</button>
-                        <button type="button" class="kids-theme-btn ${currentSub === 'superhero' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('superhero', this)">⚡ Superheroes &amp; Action</button>
-                        <button type="button" class="kids-theme-btn ${currentSub === 'pokemon-anime' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('pokemon-anime', this)">⚡ Pokemon &amp; Anime</button>
-                        <button type="button" class="kids-theme-btn ${currentSub === 'animals-safari' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('animals-safari', this)">🐾 Animals &amp; Safari</button>
-                        <button type="button" class="kids-theme-btn ${currentSub === 'candyland' ? 'active' : ''}" onclick="filterKidsCartoonSubtheme('candyland', this)">🍭 Candy &amp; Fantasy</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    container.style.display = 'block';
+    container.innerHTML = '';
+    container.style.display = 'none';
 }
 
 window.syncBottomDockVisibility = function () {
