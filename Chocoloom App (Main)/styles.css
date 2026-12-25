@@ -2645,6 +2645,17 @@ body.has-hero-ad .navbar:not(.scrolled) .voice-waveform-svg path {
     display: flex;
     align-items: center;
     gap: 28px;
+    position: relative;
+    z-index: 30;
+}
+
+#navAuthBtn,
+#navUserContainer,
+#navUserPill {
+    position: relative;
+    z-index: 35;
+    pointer-events: auto !important;
+    cursor: pointer;
 }
 
 .nav-item {

@@ -17931,14 +17931,37 @@ window.openProfileScreen = function (event) {
     }
 
     // Refresh profile screen contents strictly with this authenticated user's data
-    updateProfileScreenUI(u);
+    try { updateProfileScreenUI(u); } catch (err) { console.error('Profile UI sync error:', err); }
 
+    profileOverlay.style.display = 'flex';
     profileOverlay.classList.add('open');
     document.body.classList.add('profile-open');
     document.documentElement.classList.add('profile-open');
     document.body.style.overflow = 'hidden';
     if (typeof window.syncBottomDockVisibility === 'function') window.syncBottomDockVisibility();
 };
+
+// Delegated fallback handler so Profile / Sign-In button always responds immediately
+if (typeof document !== 'undefined' && !window._chocoProfileClickBound) {
+    window._chocoProfileClickBound = true;
+    document.addEventListener('click', function (e) {
+        const target = e.target && e.target.closest ? e.target.closest('#navUserPill, #navUserContainer, #navAuthBtn') : null;
+        if (!target) return;
+        if (e.target.closest && e.target.closest('#userProfileDropdown')) return;
+        if (target.id === 'navAuthBtn') {
+            if (window.isUserLoggedIn && window.isUserLoggedIn()) {
+                e.preventDefault();
+                window.openProfileScreen(e);
+            } else if (typeof window.openAuthModal === 'function') {
+                e.preventDefault();
+                window.openAuthModal('passcode');
+            }
+            return;
+        }
+        e.preventDefault();
+        window.openProfileScreen(e);
+    }, true);
+}
 
 window.closeProfileScreen = function () {
     const profileOverlay = document.getElementById('profileScreenOverlay');
