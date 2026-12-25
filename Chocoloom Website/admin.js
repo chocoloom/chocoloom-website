@@ -226,6 +226,15 @@ window.switchCloudTab = function (tab) {
     }
 };
 
+function getSupabaseClient() {
+    if (!supabaseClient && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+        } catch (e) { }
+    }
+    return supabaseClient;
+}
+
 // Initialize Supabase Client
 function initSupabase() {
     if (window.supabase && typeof window.supabase.createClient === 'function') {
