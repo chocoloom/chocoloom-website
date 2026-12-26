@@ -382,8 +382,19 @@ window.getDeliverySettings = function () {
 window.applyLiveDeliverySettings = function (settings) {
     if (!settings || typeof settings !== 'object') return;
     try {
+        const curRaw = localStorage.getItem('chocoloom_delivery_settings');
+        if (curRaw) {
+            try {
+                const cur = JSON.parse(curRaw);
+                const curMs = cur?.updatedAt ? (new Date(cur.updatedAt).getTime() || 0) : 0;
+                const nextMs = settings?.updatedAt ? (new Date(settings.updatedAt).getTime() || 0) : 0;
+                if (curMs > 0 && nextMs > 0 && nextMs < curMs) {
+                    return;
+                }
+            } catch (e) { }
+        }
         const serialized = JSON.stringify(settings);
-        if (localStorage.getItem('chocoloom_delivery_settings') === serialized) return;
+        if (curRaw === serialized) return;
         localStorage.setItem('chocoloom_delivery_settings', serialized);
         if (typeof window.refreshDeliveryQuote === 'function') {
             window.refreshDeliveryQuote(true).catch(() => { });
@@ -9522,6 +9533,31 @@ window.syncLiveCouponsFromCloud = async function (force = true) {
                     window.applyLiveCouponsUpdate(mapped);
                     supaTableApplied = true;
                 }
+            }
+        }
+    } catch (e) { }
+
+    // 0b. Check Supabase dedicated `delivery_settings` table
+    let supaDeliveryApplied = false;
+    try {
+        const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+        if (client) {
+            const { data: dsRow, error: dsErr } = await client
+                .from('delivery_settings')
+                .select('*')
+                .eq('id', 'default')
+                .maybeSingle();
+            if (!dsErr && dsRow && typeof window.applyLiveDeliverySettings === 'function') {
+                window.applyLiveDeliverySettings({
+                    storeName: dsRow.store_name || 'Chocoloom Flagship Bakery, Bhimavaram',
+                    storeLat: Number(dsRow.store_lat),
+                    storeLng: Number(dsRow.store_lng),
+                    ratePerKm: Number(dsRow.rate_per_km),
+                    platformFee: Number(dsRow.platform_fee),
+                    packagingFee: Number(dsRow.packaging_fee),
+                    updatedAt: dsRow.updated_at || new Date().toISOString()
+                });
+                supaDeliveryApplied = true;
             }
         }
     } catch (e) { }

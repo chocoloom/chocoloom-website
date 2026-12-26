@@ -9178,33 +9178,61 @@ window.getAdminDeliverySettings = function () {
 
 window.openDeliverySettingsModal = async function () {
     let cfg = window.getAdminDeliverySettings();
-    let loadedFromCloud = false;
+    let bestUpdatedMs = cfg.updatedAt ? (new Date(cfg.updatedAt).getTime() || 0) : 0;
+
     try {
-        const sql = getNeonClient();
-        if (sql) {
-            const rows = await sql`SELECT value FROM store_settings WHERE key = 'delivery_settings_json' LIMIT 1;`;
-            if (Array.isArray(rows) && rows.length > 0 && rows[0].value) {
-                const parsed = JSON.parse(rows[0].value);
-                if (parsed && typeof parsed === 'object') {
-                    cfg = { ...cfg, ...parsed };
+        const supa = getSupabaseClient();
+        if (supa) {
+            const { data: dsRow, error: dsErr } = await supa
+                .from('delivery_settings')
+                .select('*')
+                .eq('id', 'default')
+                .maybeSingle();
+            if (!dsErr && dsRow) {
+                const dsMs = dsRow.updated_at ? (new Date(dsRow.updated_at).getTime() || 0) : 0;
+                if (dsMs >= bestUpdatedMs || !bestUpdatedMs) {
+                    cfg = {
+                        ...cfg,
+                        storeName: dsRow.store_name || cfg.storeName,
+                        storeLat: dsRow.store_lat != null ? Number(dsRow.store_lat) : cfg.storeLat,
+                        storeLng: dsRow.store_lng != null ? Number(dsRow.store_lng) : cfg.storeLng,
+                        ratePerKm: dsRow.rate_per_km != null ? Number(dsRow.rate_per_km) : cfg.ratePerKm,
+                        platformFee: dsRow.platform_fee != null ? Number(dsRow.platform_fee) : cfg.platformFee,
+                        packagingFee: dsRow.packaging_fee != null ? Number(dsRow.packaging_fee) : cfg.packagingFee,
+                        updatedAt: dsRow.updated_at || cfg.updatedAt
+                    };
+                    bestUpdatedMs = dsMs;
                     localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
-                    loadedFromCloud = true;
+                }
+            } else {
+                const { data, error } = await supa.from('store_settings').select('value, updated_at').eq('key', 'delivery_settings_json').maybeSingle();
+                if (!error && data?.value) {
+                    const parsed = JSON.parse(data.value);
+                    const sMs = (parsed?.updatedAt ? new Date(parsed.updatedAt).getTime() : 0) || (data.updated_at ? new Date(data.updated_at).getTime() : 0);
+                    if (parsed && typeof parsed === 'object' && (sMs >= bestUpdatedMs || !bestUpdatedMs)) {
+                        cfg = { ...cfg, ...parsed };
+                        bestUpdatedMs = sMs;
+                        localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                    }
                 }
             }
         }
     } catch (e) { }
-    if (!loadedFromCloud && supabaseClient) {
-        try {
-            const { data, error } = await supabaseClient.from('store_settings').select('value').eq('key', 'delivery_settings_json').limit(1);
-            if (!error && Array.isArray(data) && data[0]?.value) {
-                const parsed = JSON.parse(data[0].value);
-                if (parsed && typeof parsed === 'object') {
+
+    try {
+        const sql = getNeonClient();
+        if (sql) {
+            const rows = await sql`SELECT value, updated_at FROM store_settings WHERE key = 'delivery_settings_json' LIMIT 1;`;
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].value) {
+                const parsed = JSON.parse(rows[0].value);
+                const nMs = (parsed?.updatedAt ? new Date(parsed.updatedAt).getTime() : 0) || (rows[0].updated_at ? new Date(rows[0].updated_at).getTime() : 0);
+                if (parsed && typeof parsed === 'object' && nMs > bestUpdatedMs) {
                     cfg = { ...cfg, ...parsed };
                     localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
                 }
             }
-        } catch (e) { }
-    }
+        }
+    } catch (e) { }
 
     const addrEl = document.getElementById('adminStoreAddress');
     const latEl = document.getElementById('adminStoreLat');
@@ -9308,10 +9336,28 @@ window.saveDeliverySettings = async function () {
     } catch (e) { }
 
     try {
-        if (supabaseClient) {
-            await supabaseClient
+        const supa = getSupabaseClient();
+        if (supa) {
+            const { error: dsUpsertErr } = await supa
+                .from('delivery_settings')
+                .upsert({
+                    id: 'default',
+                    store_name: storeName,
+                    store_lat: storeLat,
+                    store_lng: storeLng,
+                    rate_per_km: ratePerKm,
+                    platform_fee: platformFee,
+                    packaging_fee: packagingFee,
+                    updated_at: cfg.updatedAt
+                }, { onConflict: 'id' });
+            if (dsUpsertErr) {
+                console.warn('Supabase delivery_settings upsert note:', dsUpsertErr.message || dsUpsertErr);
+            } else {
+                console.log('✅ Delivery settings synced to Supabase delivery_settings table');
+            }
+            await supa
                 .from('store_settings')
-                .upsert({ key: 'delivery_settings_json', value: serialized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+                .upsert({ key: 'delivery_settings_json', value: serialized, updated_at: cfg.updatedAt }, { onConflict: 'key' });
         }
     } catch (e) { }
 
