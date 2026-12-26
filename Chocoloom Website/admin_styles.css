@@ -4942,12 +4942,40 @@ body {
     scrollbar-color: rgba(200, 155, 82, 0.35) transparent;
 }
 
+@media (min-width: 769px) {
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 260px !important;
+        z-index: 120 !important;
+    }
+
+    .main-wrapper {
+        margin-left: 260px !important;
+        width: calc(100% - 260px) !important;
+    }
+}
+
+.sidebar .sidebar-header {
+    padding: 16px 18px 14px;
+}
+
 .sidebar .sidebar-nav {
     flex: 1 0 auto;
+    padding: 10px 12px;
+    gap: 2px;
+}
+
+.sidebar .nav-link {
+    padding: 8px 12px;
+    font-size: 13px;
 }
 
 .sidebar .sidebar-footer {
     flex-shrink: 0;
+    padding: 12px 14px;
     background: transparent;
 }
 
