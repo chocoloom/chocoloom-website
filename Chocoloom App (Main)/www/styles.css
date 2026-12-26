@@ -26637,7 +26637,7 @@ body:has(#dockNavUni.active) main {
 }
 
 .hero-ad-section.full-bleed:has(.xmas-below-hero) {
-    background: #07261c;
+    background: #090d24;
     border-radius: 0 0 26px 26px;
 }
 
@@ -26653,19 +26653,19 @@ body:has(#dockNavUni.active) main {
     margin: -26px 0 0;
     border-radius: 0 0 26px 26px;
     overflow: hidden;
-    background: #56090d;
-    box-shadow: 0 12px 28px rgba(61, 6, 8, 0.22);
+    background: #090d24;
+    box-shadow: 0 12px 28px rgba(9, 13, 36, 0.28);
 }
 
 .xmas-top-banner {
     position: relative;
     padding: 46px 16px 20px;
-    background: url('assets/xmas_banner_bg.jpg') center center / cover no-repeat, #07261c;
+    background: url('assets/newyear_banner_bg.jpg') center center / cover no-repeat, linear-gradient(135deg, #090d24 0%, #141b3d 100%);
     text-align: center;
     overflow: hidden;
     border-bottom: 2px solid #d4af37;
     border-radius: 0 0 26px 26px;
-    box-shadow: 0 10px 24px rgba(5, 34, 24, 0.22);
+    box-shadow: 0 10px 24px rgba(9, 13, 36, 0.28);
 }
 
 .xmas-stars-bg .xmas-star {
