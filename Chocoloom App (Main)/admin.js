@@ -1785,6 +1785,37 @@ function renderOrders() {
     }
 }
 
+function getAdminOrderMapInfo(order) {
+    let loc = order?.delivery_location || null;
+    if (typeof loc === 'string') {
+        try { loc = JSON.parse(loc); } catch (e) { loc = null; }
+    }
+    const lat = loc && loc.lat != null && !isNaN(Number(loc.lat)) ? Number(loc.lat) : null;
+    const lng = loc && loc.lng != null && !isNaN(Number(loc.lng)) ? Number(loc.lng) : null;
+    const hasCoords = lat !== null && lng !== null && Math.abs(lat) > 0.1 && Math.abs(lng) > 0.1;
+    const query = hasCoords ? `${lat},${lng}` : (order?.delivery_address || 'Bhimavaram');
+    const mapsUrl = hasCoords
+        ? `https://www.google.com/maps?q=${lat},${lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    const embedUrl = hasCoords
+        ? `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`
+        : `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`;
+    return { hasCoords, lat, lng, mapsUrl, embedUrl };
+}
+
+window.toggleAdminCardMap = function (orderNum) {
+    const wrap = document.getElementById(`card_map_${orderNum}`);
+    if (!wrap) return;
+    const isOpen = wrap.classList.toggle('is-open');
+    if (isOpen && !wrap.dataset.loaded) {
+        const src = wrap.dataset.embedUrl;
+        if (src) {
+            wrap.innerHTML = `<iframe src="${src}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+            wrap.dataset.loaded = '1';
+        }
+    }
+};
+
 // Generate single Order Card HTML
 function createOrderCardHTML(order) {
     const orderNum = order.order_number;
@@ -1792,6 +1823,9 @@ function createOrderCardHTML(order) {
     const statusClass = getStatusClass(order.status);
     const statusLabel = getStatusLabel(order.status);
     const items = Array.isArray(order.items) ? order.items : [];
+    const mapInfo = getAdminOrderMapInfo(order);
+    const distKm = Number(order.delivery_distance_km);
+    const distBadge = Number.isFinite(distKm) && distKm > 0 ? `${distKm.toFixed(1)} km` : '';
 
     // Next step action button configuration
     let nextBtnText = '👨‍🍳 Send to Kitchen';
@@ -1845,6 +1879,24 @@ function createOrderCardHTML(order) {
                     <i class="fa-solid fa-location-dot"></i>
                     <span>${escapeHtml(order.delivery_address)}</span>
                 </div>
+                <div class="cust-map-bar">
+                    <div class="cust-map-meta">
+                        <span class="cust-map-pin-badge">
+                            <i class="fa-solid fa-map-pin"></i>
+                            ${mapInfo.hasCoords ? `GPS Pin (${mapInfo.lat.toFixed(4)}, ${mapInfo.lng.toFixed(4)})` : 'Address Location'}
+                        </span>
+                        ${distBadge ? `<span class="cust-dist-badge"><i class="fa-solid fa-route"></i> ${distBadge}</span>` : ''}
+                    </div>
+                    <div class="cust-map-actions">
+                        <button type="button" class="quick-contact-btn map-toggle" onclick="toggleAdminCardMap('${orderNum}')">
+                            <i class="fa-solid fa-map"></i> Map
+                        </button>
+                        <a href="${mapInfo.mapsUrl}" target="_blank" rel="noopener" class="quick-contact-btn map-link" title="Open in Google Maps">
+                            <i class="fa-solid fa-diamond-turn-right"></i> Navigate
+                        </a>
+                    </div>
+                </div>
+                <div class="admin-card-map-preview" id="card_map_${orderNum}" data-embed-url="${escapeHtml(mapInfo.embedUrl)}"></div>
                 ${order.delivery_notes ? `
                     <div style="font-size: 11px; color: #b45309; background: #fffbeb; padding: 4px 8px; border-radius: 4px; border: 1px solid #fef3c7; margin-top: 4px;">
                         <i class="fa-solid fa-comment-dots"></i> <strong>Note:</strong> ${escapeHtml(order.delivery_notes)}
@@ -2056,22 +2108,32 @@ window.openOrderDetailsModal = function (orderNumber) {
     if (!modal || !content) return;
 
     const items = Array.isArray(order.items) ? order.items : [];
+    const mapInfo = getAdminOrderMapInfo(order);
+    const distKm = Number(order.delivery_distance_km);
 
     content.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
             <div>
-                <h2 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800;">Order #${order.order_number}</h2>
+                <h2 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #1b1411;">Order #${order.order_number}</h2>
                 <span style="font-size: 12px; color: var(--text-muted);">${new Date(order.created_at).toLocaleString()}</span>
             </div>
             <span class="status-badge ${getStatusClass(order.status)}">${getStatusIcon(order.status)} ${getStatusLabel(order.status)}</span>
         </div>
 
-        <!-- Customer info -->
-        <div style="background: var(--bg-main); padding: 14px; border-radius: var(--radius-md);">
-            <div style="font-weight: 800; font-size: 14px; margin-bottom: 4px;">👤 ${escapeHtml(order.customer_name)}</div>
+        <!-- Customer info & Map Location -->
+        <div style="background: #fcfaf7; border: 1px solid #ebe2d6; padding: 14px; border-radius: 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom: 6px;">
+                <div style="font-weight: 800; font-size: 14.5px; color:#1b1411;">👤 ${escapeHtml(order.customer_name)}</div>
+                <a href="${mapInfo.mapsUrl}" target="_blank" rel="noopener" class="quick-contact-btn map-link" style="text-decoration:none;">
+                    <i class="fa-solid fa-diamond-turn-right"></i> Open in Google Maps
+                </a>
+            </div>
             <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">📞 ${order.customer_phone}</div>
-            <div style="font-size: 13px; color: var(--text-secondary);">📍 ${escapeHtml(order.delivery_address)}</div>
+            <div style="font-size: 13px; color: var(--text-secondary);">📍 ${escapeHtml(order.delivery_address)}${Number.isFinite(distKm) && distKm > 0 ? ` <strong>(${distKm.toFixed(1)} km)</strong>` : ''}</div>
             ${order.delivery_notes ? `<div style="font-size: 12px; color: #b45309; margin-top: 6px;"><strong>Delivery Note:</strong> ${escapeHtml(order.delivery_notes)}</div>` : ''}
+            <div class="admin-card-map-preview is-open" style="margin-top: 12px; height: 200px;">
+                <iframe src="${escapeHtml(mapInfo.embedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
         </div>
 
         <!-- Items Breakdown -->
