@@ -2727,7 +2727,9 @@ function createSupabaseOrderPayload() {
         }
     }
 
-    const finalPayable = Math.max(0, itemTotal - discount + deliveryFee + platformFee + secureCharges + (Number(AppState.tipAmount) || 0));
+    const payMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
+    const codFee = (payMethod === 'Cash on Delivery') ? 9 : 0;
+    const finalPayable = Math.max(0, itemTotal - discount + deliveryFee + platformFee + secureCharges + codFee + (Number(AppState.tipAmount) || 0));
     const randNum = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `CL-${Date.now().toString().slice(-6)}-${randNum}`;
 
@@ -2746,7 +2748,6 @@ function createSupabaseOrderPayload() {
     const custCity = (cityEl ? cityEl.value : AppState.customerProfile?.city || AppState.selectedLocation?.city || 'Bhimavaram').trim();
     const custPincode = (pincodeEl ? pincodeEl.value : AppState.customerProfile?.pincode || '534204').trim();
     const custNotes = (notesEl ? notesEl.value : AppState.customerProfile?.notes || '').trim();
-    const payMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
 
     // Build comprehensive full address
     const fullAddressParts = [custStreet, custCity, custPincode ? `PIN: ${custPincode}` : ''].filter(Boolean);
@@ -8757,7 +8758,13 @@ function updateCartUI() {
         }
     }
 
-    const finalPayable = Math.max(0, itemTotal - couponDiscount + deliveryFee + platformFee + secureCharges + (Number(AppState.tipAmount) || 0));
+    let currentPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'UPI / Online';
+    if (currentPayMethod === 'Chocowallet Card') {
+        currentPayMethod = 'UPI / Online';
+        if (AppState.customerProfile) AppState.customerProfile.paymentMethod = 'UPI / Online';
+    }
+    const codFee = (currentPayMethod === 'Cash on Delivery') ? 9 : 0;
+    const finalPayable = Math.max(0, itemTotal - couponDiscount + deliveryFee + platformFee + secureCharges + codFee + (Number(AppState.tipAmount) || 0));
 
     const isUserLoggedIn = (typeof window.isUserLoggedIn === 'function')
         ? window.isUserLoggedIn()
@@ -8765,11 +8772,6 @@ function updateCartUI() {
 
     const hasCard = false; // ChocoWallet is coming soon
     const walletBalance = window.getChocowalletBalance();
-    let currentPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'UPI / Online';
-    if (currentPayMethod === 'Chocowallet Card') {
-        currentPayMethod = 'UPI / Online';
-        if (AppState.customerProfile) AppState.customerProfile.paymentMethod = 'UPI / Online';
-    }
     const cardHolder = (AppState.currentUser?.name || AppState.customerProfile?.name || 'Chocoloom Member').trim();
 
     const storeStatus = (typeof getStoreOperatingStatus === 'function') ? getStoreOperatingStatus() : { isOpen: true };
@@ -9135,6 +9137,12 @@ function updateCartUI() {
                 <span>Secure Packaging</span>
                 <span>₹${secureCharges}</span>
             </div>
+            ${codFee > 0 ? `
+                <div class="bill-row">
+                    <span>Cash on Delivery Fee</span>
+                    <span>₹${codFee}</span>
+                </div>
+            ` : ''}
             ${AppState.tipAmount > 0 ? `
                 <div class="bill-row">
                     <span>Rider Tip</span>
