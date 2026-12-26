@@ -4431,8 +4431,9 @@ function getActiveHeroBanners() {
 
     let banners = savedBanners || (window.SWIGGY_DATA ? (SWIGGY_DATA.banners || SWIGGY_DATA.heroBanners || []) : []);
 
-    // Ensure workshop and diwali ads (1 and 2 ad) are completely removed
-    banners = banners.filter(b => b && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
+    // Ensure workshop, diwali, and removed 1st-3rd ads are completely excluded
+    const removedBannerIds = new Set(['b_craft_happy_moments', 'b_diwali', 'b_christmas_229', 'b_classic_cakes_500g', 'b_blackforest_1kg']);
+    banners = banners.filter(b => b && !removedBannerIds.has(b.id));
 
     // Filter out Tombola banner and Uni Chocoloom ad banner permanently
     const preFilterCount = banners.length;
@@ -4484,51 +4485,16 @@ function getActiveHeroBanners() {
     }
 
     // Only display banners marked as active
-    banners = banners.filter(b => b.isActive !== false && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
+    banners = banners.filter(b => b.isActive !== false && !removedBannerIds.has(b.id));
     const roadtripDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
         ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_roadtrip_150')
         : null;
     if (roadtripDefault && !banners.some(b => b && b.id === 'b_roadtrip_150')) {
         banners.unshift({ ...roadtripDefault });
     }
-    const blackforestDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
-        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_blackforest_1kg')
-        : null;
-    if (blackforestDefault) {
-        const bfIdx = banners.findIndex(b => b && b.id === 'b_blackforest_1kg');
-        if (bfIdx === -1) {
-            banners.unshift({ ...blackforestDefault });
-        } else {
-            banners[bfIdx] = { ...banners[bfIdx], ...blackforestDefault };
-        }
-    }
-    const classicDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
-        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_classic_cakes_500g')
-        : null;
-    if (classicDefault) {
-        const ccIdx = banners.findIndex(b => b && b.id === 'b_classic_cakes_500g');
-        if (ccIdx === -1) {
-            banners.unshift({ ...classicDefault });
-        } else {
-            banners.splice(ccIdx, 1);
-            banners.unshift({ ...classicDefault });
-        }
-    }
-    const christmasDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
-        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_christmas_229')
-        : null;
-    if (christmasDefault) {
-        const existingIdx = banners.findIndex(b => b && b.id === 'b_christmas_229');
-        if (existingIdx === -1) {
-            banners.unshift({ ...christmasDefault });
-        } else {
-            banners.splice(existingIdx, 1);
-            banners.unshift({ ...christmasDefault });
-        }
-    }
     if (!banners.length) {
         banners = (window.SWIGGY_DATA && SWIGGY_DATA.banners) ? SWIGGY_DATA.banners : [];
-        banners = banners.filter(b => b && b.isActive !== false && b.id !== 'b_craft_happy_moments' && b.id !== 'b_diwali');
+        banners = banners.filter(b => b && b.isActive !== false && !removedBannerIds.has(b.id));
     }
 
     return banners;
