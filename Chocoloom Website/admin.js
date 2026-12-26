@@ -9238,9 +9238,32 @@ window.getAdminDeliverySettings = function () {
     };
 };
 
+function populateDeliverySettingsFields(cfg) {
+    const addrEl = document.getElementById('adminStoreAddress');
+    const latEl = document.getElementById('adminStoreLat');
+    const lngEl = document.getElementById('adminStoreLng');
+    const rateEl = document.getElementById('adminDeliveryRatePerKm');
+    const platEl = document.getElementById('adminPlatformFee');
+    const packEl = document.getElementById('adminPackagingFee');
+    const prevEl = document.getElementById('adminDeliveryRatePreview');
+
+    if (addrEl) addrEl.value = cfg.storeName;
+    if (latEl) latEl.value = cfg.storeLat;
+    if (lngEl) lngEl.value = cfg.storeLng;
+    if (rateEl) rateEl.value = cfg.ratePerKm;
+    if (platEl) platEl.value = cfg.platformFee !== undefined ? cfg.platformFee : 6;
+    if (packEl) packEl.value = cfg.packagingFee !== undefined ? cfg.packagingFee : 15;
+    if (prevEl) prevEl.textContent = `Example: 2.5 KM × ₹${cfg.ratePerKm} = ₹${Math.round(2.5 * cfg.ratePerKm)}`;
+}
+
 window.openDeliverySettingsModal = async function () {
     let cfg = window.getAdminDeliverySettings();
     let bestUpdatedMs = cfg.updatedAt ? (new Date(cfg.updatedAt).getTime() || 0) : 0;
+
+    // Open immediately with local/cached settings so the button responds instantly
+    populateDeliverySettingsFields(cfg);
+    openAdminModal('deliverySettingsModal');
+    if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
 
     try {
         const supa = getSupabaseClient();
@@ -9265,6 +9288,7 @@ window.openDeliverySettingsModal = async function () {
                     };
                     bestUpdatedMs = dsMs;
                     localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                    populateDeliverySettingsFields(cfg);
                 }
             } else {
                 const { data, error } = await supa.from('store_settings').select('value, updated_at').eq('key', 'delivery_settings_json').maybeSingle();
@@ -9275,6 +9299,7 @@ window.openDeliverySettingsModal = async function () {
                         cfg = { ...cfg, ...parsed };
                         bestUpdatedMs = sMs;
                         localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                        populateDeliverySettingsFields(cfg);
                     }
                 }
             }
@@ -9291,28 +9316,11 @@ window.openDeliverySettingsModal = async function () {
                 if (parsed && typeof parsed === 'object' && nMs > bestUpdatedMs) {
                     cfg = { ...cfg, ...parsed };
                     localStorage.setItem('chocoloom_delivery_settings', JSON.stringify(cfg));
+                    populateDeliverySettingsFields(cfg);
                 }
             }
         }
     } catch (e) { }
-
-    const addrEl = document.getElementById('adminStoreAddress');
-    const latEl = document.getElementById('adminStoreLat');
-    const lngEl = document.getElementById('adminStoreLng');
-    const rateEl = document.getElementById('adminDeliveryRatePerKm');
-    const platEl = document.getElementById('adminPlatformFee');
-    const packEl = document.getElementById('adminPackagingFee');
-    const prevEl = document.getElementById('adminDeliveryRatePreview');
-
-    if (addrEl) addrEl.value = cfg.storeName;
-    if (latEl) latEl.value = cfg.storeLat;
-    if (lngEl) lngEl.value = cfg.storeLng;
-    if (rateEl) rateEl.value = cfg.ratePerKm;
-    if (platEl) platEl.value = cfg.platformFee !== undefined ? cfg.platformFee : 6;
-    if (packEl) packEl.value = cfg.packagingFee !== undefined ? cfg.packagingFee : 15;
-    if (prevEl) prevEl.textContent = `Example: 2.5 KM × ₹${cfg.ratePerKm} = ₹${Math.round(2.5 * cfg.ratePerKm)}`;
-
-    openAdminModal('deliverySettingsModal');
 };
 
 window.saveDeliverySettings = async function () {
