@@ -4932,8 +4932,23 @@ body {
 
 /* Espresso & Champagne Gold Sidebar */
 .sidebar {
-    background: linear-gradient(180deg, #1b1411 0%, #130e0c 100%);
+    background: linear-gradient(180deg, #1b1411 0%, #130e0c 100%) !important;
     border-right: 1px solid rgba(200, 155, 82, 0.16);
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(200, 155, 82, 0.35) transparent;
+}
+
+.sidebar .sidebar-nav {
+    flex: 1 0 auto;
+}
+
+.sidebar .sidebar-footer {
+    flex-shrink: 0;
+    background: transparent;
 }
 
 .sidebar-header {
