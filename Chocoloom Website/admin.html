@@ -810,6 +810,17 @@
 
                 <!-- ==================== VIEW 5: COUPONS & OFFERS WORKSPACE ==================== -->
                 <div class="view-section" id="couponsViewSection">
+                    <!-- Sub-tabs: Public Coupons vs Private Phone-Based Coupons -->
+                    <div class="priv-coupon-subtabs" style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+                        <button type="button" class="filter-pill active" id="couponSubTabPublic" onclick="switchCouponAdminSubTab('public')">
+                            <i class="fa-solid fa-tags"></i> Public &amp; Promo Coupons
+                        </button>
+                        <button type="button" class="filter-pill" id="couponSubTabPrivate" onclick="switchCouponAdminSubTab('private')" style="background: rgba(200, 155, 82, 0.14); border-color: rgba(200, 155, 82, 0.45); color: #6b4724; font-weight: 800;">
+                            <i class="fa-solid fa-lock"></i> Private Coupons (Phone Exclusive)
+                        </button>
+                    </div>
+
+                    <div id="publicCouponsSubView">
                     <div class="section-title-row">
                         <div>
                             <h2 style="display: flex; align-items: center; gap: 8px;">
@@ -937,6 +948,100 @@
                     <div class="coupons-grid-wrapper" id="couponsGridContainer">
                         <!-- Populated dynamically via admin.js -->
                     </div>
+                    </div><!-- /#publicCouponsSubView -->
+
+                    <!-- PRIVATE COUPONS SUB-VIEW -->
+                    <div id="privateCouponsSubView" style="display:none;">
+                        <div class="section-title-row">
+                            <div>
+                                <h2 style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-gift" style="color: #c89b52;"></i> Private Exclusive Coupons
+                                </h2>
+                                <p class="section-subtitle">Phone-number-locked exclusive rewards with one-time redemption &amp; live customer tracking</p>
+                            </div>
+                            <div class="header-action-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <button type="button" class="header-btn" onclick="loadPrivateCouponsAdmin()">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                                </button>
+                                <button type="button" class="header-btn" onclick="exportPrivateCouponTrackingCSV()">
+                                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                                </button>
+                                <button type="button" class="header-btn primary" onclick="openPrivateCouponModal()" style="background: linear-gradient(135deg, #1b1411, #4a3121); color: #f6efe6;">
+                                    <i class="fa-solid fa-plus"></i> Create Private Coupon
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Private Coupons Analytics KPI Grid -->
+                        <section class="stats-grid" style="margin-bottom: 20px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+                            <div class="stat-card">
+                                <div class="stat-info"><span>Total Eligible Customers</span><h3 id="privStatEligible">0</h3></div>
+                                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.14); color: #2563eb;"><i class="fa-solid fa-users"></i></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><span>Total Claimed</span><h3 id="privStatClaimed">0</h3></div>
+                                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                            </div>
+                            <div class="stat-card confirmed">
+                                <div class="stat-info"><span>Total Redeemed</span><h3 id="privStatRedeemed">0</h3></div>
+                                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #059669;"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><span>Remaining Unused</span><h3 id="privStatRemaining">0</h3></div>
+                                <div class="stat-icon" style="background: rgba(139, 92, 246, 0.14); color: #7c3aed;"><i class="fa-solid fa-ticket"></i></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><span>Total Discount Given</span><h3 id="privStatDiscount">₹0</h3></div>
+                                <div class="stat-icon" style="background: rgba(200, 155, 82, 0.18); color: #8b5e34;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><span>Expired Coupons</span><h3 id="privStatExpired">0</h3></div>
+                                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.12); color: #dc2626;"><i class="fa-solid fa-calendar-xmark"></i></div>
+                            </div>
+                        </section>
+
+                        <!-- Private Coupons Cards Grid -->
+                        <div class="coupons-grid-wrapper" id="privateCouponsGrid" style="margin-bottom: 24px;"></div>
+
+                        <!-- Customer Tracking Table -->
+                        <div class="card" style="background:#fff; border:1px solid var(--border-color); border-radius:16px; padding:18px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                                <div>
+                                    <h3 style="font-size:16px; font-weight:800; margin:0;">Customer Eligibility &amp; Redemption Tracking</h3>
+                                    <p style="font-size:12px; color:var(--text-muted); margin:2px 0 0;">Search by phone number or filter by coupon</p>
+                                </div>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                    <select id="privTrackingCouponFilter" class="form-input" style="min-width:190px; padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); font-size:12.5px; font-weight:700;" onchange="renderPrivateCouponTrackingTable()">
+                                        <option value="ALL">All Private Coupons</option>
+                                    </select>
+                                    <div class="search-box" style="max-width:240px;">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <input type="text" id="privTrackingSearchInput" placeholder="Search +91 phone or name..." oninput="renderPrivateCouponTrackingTable()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table class="orders-table" style="width:100%; border-collapse:collapse; font-size:12.5px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Customer Name</th>
+                                            <th>Phone Number</th>
+                                            <th>Coupon</th>
+                                            <th>Status</th>
+                                            <th>Claimed Date</th>
+                                            <th>Redeemed Date</th>
+                                            <th>Order ID</th>
+                                            <th>Discount</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="privateCouponTrackingBody">
+                                        <tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">Open Private Coupons to load tracking data...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div><!-- /#privateCouponsSubView -->
                 </div>
 
             </div>
@@ -3360,8 +3465,116 @@
         </div>
     </div>
 
+    <!-- Private Phone-Exclusive Coupon Create / Edit Modal -->
+    <div class="modal-backdrop" id="privateCouponModal" onclick="if(event.target===this) closeAdminModal('privateCouponModal')">
+        <div class="modal-card" style="max-width: 720px; width: 95%; max-height: 92vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="privateCouponModalTitle"><i class="fa-solid fa-lock" style="color: #c89b52;"></i> Create Private Coupon</h3>
+                <button type="button" class="modal-close-btn" onclick="closeAdminModal('privateCouponModal')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 18px 20px;">
+                <form id="privateCouponForm" onsubmit="savePrivateCouponForm(event)">
+                    <input type="hidden" id="privCouponId">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Coupon Title *</label>
+                            <input type="text" id="privCouponTitle" required placeholder="e.g. Workshop Special Reward" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Coupon Code *</label>
+                            <input type="text" id="privCouponCode" required placeholder="e.g. WORKSHOP100" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px; text-transform:uppercase; font-weight:800;">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Coupon Description</label>
+                        <input type="text" id="privCouponDesc" placeholder="e.g. Thank you for being a part of our Chocoloom Workshop!" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-top:12px;">
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Discount Type *</label>
+                            <select id="privCouponDiscType" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px; font-weight:700;">
+                                <option value="flat">Flat Amount (₹)</option>
+                                <option value="percent">Percentage (%)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Discount Value *</label>
+                            <input type="number" id="privCouponDiscVal" required min="1" step="1" placeholder="100" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Min Order Amount (₹)</label>
+                            <input type="number" id="privCouponMinOrder" min="0" step="1" value="0" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Max Discount (₹)</label>
+                            <input type="number" id="privCouponMaxDisc" min="0" step="1" value="0" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:12px;">
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Start Date &amp; Time</label>
+                            <input type="datetime-local" id="privCouponStart" style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Expiry Date &amp; Time</label>
+                            <input type="datetime-local" id="privCouponExpiry" style="width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Usage Limit / Customer</label>
+                            <input type="number" id="privCouponUsageLimit" min="1" value="1" style="width:100%; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px;">
+                        </div>
+                        <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+                            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:800;">
+                                <input type="checkbox" id="privCouponIsActive" checked style="width:17px; height:17px;">
+                                Active / Enabled
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Eligible Customer Phone Numbers Manager -->
+                    <div style="margin-top:16px; padding:14px; background:#fcfaf7; border:1px solid #e7dfd5; border-radius:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <strong style="font-size:13px; color:#1b1411;">Eligible Customer Phone Numbers (<span id="privEligibleCountBadge">0</span>)</strong>
+                                <div style="font-size:11px; color:#6b7280;">Indian numbers are automatically normalized to +91 and deduplicated.</div>
+                            </div>
+                            <label class="header-btn" style="cursor:pointer; margin:0; font-size:11.5px;">
+                                <i class="fa-solid fa-file-csv"></i> Import CSV
+                                <input type="file" id="privCsvFileInput" accept=".csv,.txt" style="display:none;" onchange="handlePrivateCouponCsvUpload(event)">
+                            </label>
+                        </div>
+
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                            <input type="text" id="privSingleNameInput" placeholder="Customer Name (optional)" style="flex:1; min-width:140px; padding:8px 10px; border:1px solid var(--border-color); border-radius:9px; font-size:12.5px;">
+                            <input type="tel" id="privSinglePhoneInput" placeholder="Phone (e.g. 9876543210 or +91...)" style="flex:1; min-width:170px; padding:8px 10px; border:1px solid var(--border-color); border-radius:9px; font-size:12.5px;">
+                            <button type="button" class="header-btn primary" onclick="addSinglePrivatePhone()" style="background:#1b1411; color:#fff;">+ Add</button>
+                        </div>
+
+                        <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:10px;">
+                            <textarea id="privBulkPhonesInput" rows="2" placeholder="Paste multiple phone numbers separated by commas, spaces, or new lines..." style="flex:1; padding:8px 10px; border:1px solid var(--border-color); border-radius:9px; font-size:12px;"></textarea>
+                            <button type="button" class="header-btn" onclick="addBulkPrivatePhones()">Add Bulk</button>
+                        </div>
+
+                        <input type="text" id="privPhoneFilterInput" placeholder="Search added phone numbers..." oninput="renderPrivateCouponEligibleList()" style="width:100%; padding:7px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:12px; margin-bottom:8px;">
+                        <div id="privEligiblePhonesList" style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+
+                    <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color);">
+                        <button type="button" class="modal-btn secondary" onclick="closeAdminModal('privateCouponModal')">Cancel</button>
+                        <button type="submit" class="modal-btn primary" id="btnSavePrivateCoupon" style="background: linear-gradient(135deg, #1b1411, #4a3121); color:#f6efe6;">
+                            <i class="fa-solid fa-check"></i> Save Private Coupon
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Core Admin Controller -->
-    <script src="admin.js?v=20261226h"></script>
+    <script src="admin.js?v=20261227a"></script>
     <script src="pwa.js?v=1.1" defer></script>
 
     <!-- Physical VIP Card Embossing Preview & Courier Shipping Label Modal -->

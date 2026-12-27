@@ -9840,3 +9840,462 @@ window.syncCouponsToServer = async function (notify = false) {
         }, { once: true, passive: true });
     });
 })();
+
+// ============================================================================
+// PRIVATE PHONE-BASED EXCLUSIVE COUPON MANAGEMENT & ANALYTICS (ADMIN PANEL)
+// ============================================================================
+const PrivateCouponAdminState = {
+    coupons: [],
+    tracking: [],
+    editingEligible: [] // [{ phone: '+91...', name: '...' }]
+};
+
+function normalizeIndianPhoneAdmin(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (digits.length < 10) return '';
+    const last10 = digits.slice(-10);
+    return '+91' + last10;
+}
+
+window.switchCouponAdminSubTab = function (tab) {
+    const pubView = document.getElementById('publicCouponsSubView');
+    const privView = document.getElementById('privateCouponsSubView');
+    const pubBtn = document.getElementById('couponSubTabPublic');
+    const privBtn = document.getElementById('couponSubTabPrivate');
+    const isPriv = (tab === 'private');
+    if (pubView) pubView.style.display = isPriv ? 'none' : 'block';
+    if (privView) privView.style.display = isPriv ? 'block' : 'none';
+    if (pubBtn) pubBtn.classList.toggle('active', !isPriv);
+    if (privBtn) privBtn.classList.toggle('active', isPriv);
+    if (isPriv) {
+        window.loadPrivateCouponsAdmin();
+    }
+};
+
+window.loadPrivateCouponsAdmin = async function () {
+    const supa = getSupabaseClient();
+    const grid = document.getElementById('privateCouponsGrid');
+    if (!supa) {
+        if (grid) grid.innerHTML = '<div style="padding:20px;color:#dc2626;">Supabase client not initialized.</div>';
+        return;
+    }
+
+    try {
+        const [{ data: listData, error: listErr }, { data: trackData, error: trackErr }] = await Promise.all([
+            supa.rpc('admin_list_private_coupons'),
+            supa.rpc('admin_get_private_coupon_tracking', { p_coupon_id: null })
+        ]);
+
+        if (listErr) {
+            if (grid) {
+                grid.innerHTML = `<div style="padding:20px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;color:#9a3412;">
+                    <strong>Private Coupons SQL Migration Required:</strong> Run <code>supabase_private_coupons_setup.sql</code> in Supabase SQL Editor first.<br>
+                    <small>${escapeHtml(listErr.message || '')}</small>
+                </div>`;
+            }
+            return;
+        }
+
+        PrivateCouponAdminState.coupons = Array.isArray(listData) ? listData : [];
+        PrivateCouponAdminState.tracking = (!trackErr && Array.isArray(trackData)) ? trackData : [];
+
+        renderPrivateCouponsAdminStats();
+        renderPrivateCouponsAdminGrid();
+        populatePrivateTrackingCouponFilter();
+        renderPrivateCouponTrackingTable();
+    } catch (e) {
+        console.error('Private coupons load error:', e);
+    }
+};
+
+function renderPrivateCouponsAdminStats() {
+    const coupons = PrivateCouponAdminState.coupons || [];
+    const now = Date.now();
+    let totalEligible = 0, totalClaimed = 0, totalRedeemed = 0, totalDiscount = 0, expiredCount = 0;
+
+    coupons.forEach(c => {
+        totalEligible += Number(c.eligible_count || 0);
+        totalClaimed += Number(c.claimed_count || 0);
+        totalRedeemed += Number(c.redeemed_count || 0);
+        totalDiscount += Number(c.total_discount || 0);
+        if (c.expires_at && new Date(c.expires_at).getTime() <= now) {
+            expiredCount++;
+        }
+    });
+    const remaining = Math.max(0, totalEligible - totalRedeemed);
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('privStatEligible', totalEligible);
+    setTxt('privStatClaimed', totalClaimed);
+    setTxt('privStatRedeemed', totalRedeemed);
+    setTxt('privStatRemaining', remaining);
+    setTxt('privStatDiscount', `₹${Math.round(totalDiscount)}`);
+    setTxt('privStatExpired', expiredCount);
+}
+
+function renderPrivateCouponsAdminGrid() {
+    const grid = document.getElementById('privateCouponsGrid');
+    if (!grid) return;
+    const coupons = PrivateCouponAdminState.coupons || [];
+    if (coupons.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:34px;background:#fcfaf7;border:1px dashed #d6c8b8;border-radius:16px;color:#6b5c4d;">
+            <i class="fa-solid fa-gift" style="font-size:28px;color:#c89b52;margin-bottom:8px;"></i>
+            <div style="font-weight:800;font-size:15px;color:#1b1411;">No Private Coupons Yet</div>
+            <div style="font-size:12.5px;margin-top:4px;">Create a phone-number-exclusive coupon for workshop attendees or VIP customers.</div>
+        </div>`;
+        return;
+    }
+
+    const now = Date.now();
+    grid.innerHTML = coupons.map(c => {
+        const isExpired = c.expires_at && new Date(c.expires_at).getTime() <= now;
+        const discText = c.discount_type === 'percent'
+            ? `${Number(c.discount_value)}% OFF${Number(c.max_discount_amount) > 0 ? ` (Max ₹${c.max_discount_amount})` : ''}`
+            : `Flat ₹${Number(c.discount_value)} OFF`;
+        const expiryStr = c.expires_at ? new Date(c.expires_at).toLocaleString() : 'No Expiry';
+        return `
+            <div class="coupon-admin-card" style="background:#fff;padding:18px;border:1px solid #e7dfd5;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span style="font-family:monospace;font-weight:900;font-size:13px;background:#f6efe6;color:#1b1411;padding:4px 10px;border-radius:8px;border:1px dashed #c89b52;">
+                        🔒 ${escapeHtml(c.code)}
+                    </span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        ${isExpired ? '<span style="font-size:10.5px;font-weight:800;background:#fee2e2;color:#dc2626;padding:3px 8px;border-radius:999px;">EXPIRED</span>' : ''}
+                        <label class="switch" title="Toggle Active / Inactive">
+                            <input type="checkbox" ${c.is_active ? 'checked' : ''} onchange="togglePrivateCouponActive('${c.id}', this.checked)">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-weight:800;font-size:15px;color:#1b1411;">${escapeHtml(c.title)}</div>
+                    <div style="font-size:12px;color:#6b7280;margin-top:2px;">${escapeHtml(c.description || '')}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;font-weight:700;">
+                    <span style="background:#ecfdf5;color:#15803d;padding:3px 8px;border-radius:6px;">${discText}</span>
+                    <span style="background:#f3f4f6;color:#374151;padding:3px 8px;border-radius:6px;">Min ₹${Number(c.min_order_amount || 0)}</span>
+                    <span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:6px;">Eligible: ${c.eligible_count || 0}</span>
+                    <span style="background:#ede9fe;color:#5b21b6;padding:3px 8px;border-radius:6px;">Redeemed: ${c.redeemed_count || 0}</span>
+                </div>
+                <div style="font-size:11px;color:#6b7280;">Expires: ${escapeHtml(expiryStr)}</div>
+                <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid #f1eae1;">
+                    <button type="button" class="header-btn" style="flex:1;" onclick="filterTrackingByPrivateCoupon('${c.id}')">
+                        <i class="fa-solid fa-users"></i> Track
+                    </button>
+                    <button type="button" class="header-btn" onclick="openPrivateCouponModal('${c.id}')">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </button>
+                    <button type="button" class="header-btn" style="color:#dc2626;" onclick="deletePrivateCoupon('${c.id}', '${escapeHtml(c.code)}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function populatePrivateTrackingCouponFilter() {
+    const sel = document.getElementById('privTrackingCouponFilter');
+    if (!sel) return;
+    const prev = sel.value || 'ALL';
+    sel.innerHTML = '<option value="ALL">All Private Coupons</option>' +
+        (PrivateCouponAdminState.coupons || []).map(c => `<option value="${c.id}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+window.filterTrackingByPrivateCoupon = function (couponId) {
+    const sel = document.getElementById('privTrackingCouponFilter');
+    if (sel) {
+        sel.value = couponId;
+        renderPrivateCouponTrackingTable();
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+};
+
+window.renderPrivateCouponTrackingTable = function () {
+    const tbody = document.getElementById('privateCouponTrackingBody');
+    if (!tbody) return;
+    const filterCoupon = document.getElementById('privTrackingCouponFilter')?.value || 'ALL';
+    const search = (document.getElementById('privTrackingSearchInput')?.value || '').trim().toLowerCase();
+
+    const rows = (PrivateCouponAdminState.tracking || []).filter(r => {
+        if (filterCoupon !== 'ALL' && String(r.coupon_id) !== String(filterCoupon)) return false;
+        if (search) {
+            const hay = `${r.customer_name || ''} ${r.phone_normalized || ''} ${r.coupon_code || ''} ${r.order_id || ''}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+        }
+        return true;
+    });
+
+    if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:22px;color:#6b7280;">No matching eligible customers found.</td></tr>';
+        return;
+    }
+
+    const badgeStyle = (st) => {
+        if (st === 'Redeemed') return 'background:#dcfce7;color:#15803d;';
+        if (st === 'Reserved') return 'background:#e0f2fe;color:#0369a1;';
+        if (st === 'Claimed') return 'background:#fef3c7;color:#b45309;';
+        if (st === 'Expired') return 'background:#fee2e2;color:#dc2626;';
+        return 'background:#f1f5f9;color:#475569;';
+    };
+
+    tbody.innerHTML = rows.map(r => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:10px 8px;font-weight:700;">${escapeHtml(r.customer_name || 'Customer')}</td>
+            <td style="padding:10px 8px;font-family:monospace;font-weight:700;">${escapeHtml(r.phone_normalized)}</td>
+            <td style="padding:10px 8px;"><span style="font-weight:800;background:#f6efe6;padding:2px 7px;border-radius:6px;">${escapeHtml(r.coupon_code)}</span></td>
+            <td style="padding:10px 8px;"><span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;${badgeStyle(r.status)}">${escapeHtml(r.status)}</span></td>
+            <td style="padding:10px 8px;font-size:11.5px;color:#64748b;">${r.claimed_at ? new Date(r.claimed_at).toLocaleString() : '—'}</td>
+            <td style="padding:10px 8px;font-size:11.5px;color:#64748b;">${r.redeemed_at ? new Date(r.redeemed_at).toLocaleString() : '—'}</td>
+            <td style="padding:10px 8px;font-family:monospace;">${r.order_id ? escapeHtml(r.order_id) : '—'}</td>
+            <td style="padding:10px 8px;font-weight:700;">${Number(r.discount_amount) > 0 ? `₹${Number(r.discount_amount)}` : '—'}</td>
+            <td style="padding:10px 8px;">
+                ${r.status === 'Redeemed' && r.redemption_id ? `
+                    <button type="button" class="header-btn" style="padding:4px 8px;font-size:11px;color:#b45309;border-color:#fde68a;" onclick="restorePrivateCouponRedemption('${r.redemption_id}')">
+                        <i class="fa-solid fa-rotate-left"></i> Restore
+                    </button>
+                ` : '—'}
+            </td>
+        </tr>
+    `).join('');
+};
+
+window.restorePrivateCouponRedemption = async function (redemptionId) {
+    if (!confirm('Manually restore this redeemed coupon so the customer can use it again?')) return;
+    const supa = getSupabaseClient();
+    if (!supa) return;
+    const { error } = await supa.rpc('admin_restore_private_coupon', { p_redemption_id: redemptionId });
+    if (error) {
+        showToast('Failed to restore coupon: ' + error.message, 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+    showToast('Coupon manually restored for customer!', 'fa-solid fa-rotate-left', '#10b981');
+    window.loadPrivateCouponsAdmin();
+};
+
+window.exportPrivateCouponTrackingCSV = function () {
+    const filterCoupon = document.getElementById('privTrackingCouponFilter')?.value || 'ALL';
+    const rows = (PrivateCouponAdminState.tracking || []).filter(r => filterCoupon === 'ALL' || String(r.coupon_id) === String(filterCoupon));
+    if (!rows.length) {
+        showToast('No tracking data to export', 'fa-solid fa-circle-info', '#f59e0b');
+        return;
+    }
+    const headers = ['Customer Name', 'Phone Number', 'Coupon Code', 'Status', 'Claimed Date', 'Redeemed Date', 'Order ID', 'Discount Amount'];
+    const csvLines = [
+        headers.join(','),
+        ...rows.map(r => [
+            `"${String(r.customer_name || '').replace(/"/g, '""')}"`,
+            `"${r.phone_normalized || ''}"`,
+            `"${r.coupon_code || ''}"`,
+            `"${r.status || ''}"`,
+            `"${r.claimed_at ? new Date(r.claimed_at).toISOString() : ''}"`,
+            `"${r.redeemed_at ? new Date(r.redeemed_at).toISOString() : ''}"`,
+            `"${r.order_id || ''}"`,
+            Number(r.discount_amount || 0)
+        ].join(','))
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chocoloom-private-coupons-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+};
+
+window.openPrivateCouponModal = function (couponId = null) {
+    const toLocalDt = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    const existing = couponId ? (PrivateCouponAdminState.coupons || []).find(c => String(c.id) === String(couponId)) : null;
+    document.getElementById('privateCouponModalTitle').innerHTML = existing
+        ? '<i class="fa-solid fa-pen" style="color:#c89b52;"></i> Edit Private Coupon'
+        : '<i class="fa-solid fa-lock" style="color:#c89b52;"></i> Create Private Coupon';
+    document.getElementById('privCouponId').value = existing?.id || '';
+    document.getElementById('privCouponTitle').value = existing?.title || '';
+    document.getElementById('privCouponCode').value = existing?.code || '';
+    document.getElementById('privCouponDesc').value = existing?.description || '';
+    document.getElementById('privCouponDiscType').value = existing?.discount_type || 'flat';
+    document.getElementById('privCouponDiscVal').value = existing ? Number(existing.discount_value) : '';
+    document.getElementById('privCouponMinOrder').value = existing ? Number(existing.min_order_amount || 0) : 0;
+    document.getElementById('privCouponMaxDisc').value = existing ? Number(existing.max_discount_amount || 0) : 0;
+    document.getElementById('privCouponStart').value = toLocalDt(existing?.starts_at || new Date().toISOString());
+    document.getElementById('privCouponExpiry').value = toLocalDt(existing?.expires_at || '');
+    document.getElementById('privCouponUsageLimit').value = existing ? Number(existing.usage_limit_per_customer || 1) : 1;
+    document.getElementById('privCouponIsActive').checked = existing ? Boolean(existing.is_active) : true;
+
+    if (existing) {
+        const eligibleRows = (PrivateCouponAdminState.tracking || []).filter(t => String(t.coupon_id) === String(existing.id));
+        PrivateCouponAdminState.editingEligible = eligibleRows.map(r => ({
+            phone: r.phone_normalized,
+            name: r.customer_name || ''
+        }));
+    } else {
+        PrivateCouponAdminState.editingEligible = [];
+    }
+    document.getElementById('privSingleNameInput').value = '';
+    document.getElementById('privSinglePhoneInput').value = '';
+    document.getElementById('privBulkPhonesInput').value = '';
+    document.getElementById('privPhoneFilterInput').value = '';
+    renderPrivateCouponEligibleList();
+    openAdminModal('privateCouponModal');
+};
+
+function addNormalizedPhoneEntries(entries) {
+    const map = new Map((PrivateCouponAdminState.editingEligible || []).map(x => [x.phone, x]));
+    let added = 0;
+    entries.forEach(({ phone, name }) => {
+        const norm = normalizeIndianPhoneAdmin(phone);
+        if (!norm) return;
+        if (!map.has(norm)) {
+            map.set(norm, { phone: norm, name: (name || '').trim() });
+            added++;
+        } else if (name && !map.get(norm).name) {
+            map.get(norm).name = name.trim();
+        }
+    });
+    PrivateCouponAdminState.editingEligible = Array.from(map.values());
+    renderPrivateCouponEligibleList();
+    return added;
+}
+
+window.addSinglePrivatePhone = function () {
+    const nameEl = document.getElementById('privSingleNameInput');
+    const phoneEl = document.getElementById('privSinglePhoneInput');
+    const norm = normalizeIndianPhoneAdmin(phoneEl?.value || '');
+    if (!norm) {
+        showToast('Enter a valid 10-digit Indian phone number', 'fa-solid fa-triangle-exclamation', '#ef4444');
+        return;
+    }
+    addNormalizedPhoneEntries([{ phone: norm, name: nameEl?.value || '' }]);
+    if (nameEl) nameEl.value = '';
+    if (phoneEl) phoneEl.value = '';
+};
+
+window.addBulkPrivatePhones = function () {
+    const ta = document.getElementById('privBulkPhonesInput');
+    const raw = (ta?.value || '').trim();
+    if (!raw) return;
+    const tokens = raw.split(/[\n,;|\s]+/).filter(Boolean);
+    const added = addNormalizedPhoneEntries(tokens.map(p => ({ phone: p, name: '' })));
+    if (ta) ta.value = '';
+    showToast(`Added ${added} unique normalized +91 numbers`, 'fa-solid fa-check', '#10b981');
+};
+
+window.handlePrivateCouponCsvUpload = function (event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const text = String(ev.target?.result || '');
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        const entries = [];
+        lines.forEach((line, idx) => {
+            const cols = line.split(',').map(c => c.replace(/^["']|["']$/g, '').trim());
+            const phoneCol = cols.find(c => c.replace(/\D/g, '').length >= 10);
+            if (!phoneCol) return;
+            if (idx === 0 && /phone|mobile/i.test(line) && !/\d{10}/.test(line)) return;
+            const nameCol = cols.find(c => c !== phoneCol && !/^\d+$/.test(c)) || '';
+            entries.push({ phone: phoneCol, name: nameCol });
+        });
+        const added = addNormalizedPhoneEntries(entries);
+        showToast(`Imported ${added} unique phone numbers from CSV`, 'fa-solid fa-file-csv', '#10b981');
+        event.target.value = '';
+    };
+    reader.readAsText(file);
+};
+
+window.removePrivateEligiblePhone = function (phone) {
+    PrivateCouponAdminState.editingEligible = (PrivateCouponAdminState.editingEligible || []).filter(x => x.phone !== phone);
+    renderPrivateCouponEligibleList();
+};
+
+window.renderPrivateCouponEligibleList = function () {
+    const listEl = document.getElementById('privEligiblePhonesList');
+    const countEl = document.getElementById('privEligibleCountBadge');
+    const filter = (document.getElementById('privPhoneFilterInput')?.value || '').trim().toLowerCase();
+    const all = PrivateCouponAdminState.editingEligible || [];
+    if (countEl) countEl.textContent = all.length;
+    if (!listEl) return;
+
+    const filtered = filter ? all.filter(x => `${x.phone} ${x.name}`.toLowerCase().includes(filter)) : all;
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px;color:#6b7280;text-align:center;padding:10px;">No eligible phone numbers added yet.</div>';
+        return;
+    }
+    listEl.innerHTML = filtered.map(x => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;">
+            <div>
+                <strong style="font-family:monospace;">${escapeHtml(x.phone)}</strong>
+                ${x.name ? `<span style="color:#6b7280;margin-left:6px;">(${escapeHtml(x.name)})</span>` : ''}
+            </div>
+            <button type="button" onclick="removePrivateEligiblePhone('${escapeHtml(x.phone)}')" style="border:none;background:none;color:#dc2626;cursor:pointer;font-size:12px;" title="Remove">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    `).join('');
+};
+
+window.savePrivateCouponForm = async function (e) {
+    e.preventDefault();
+    const supa = getSupabaseClient();
+    if (!supa) return;
+
+    const btn = document.getElementById('btnSavePrivateCoupon');
+    if (btn) btn.disabled = true;
+
+    const startVal = document.getElementById('privCouponStart')?.value;
+    const expVal = document.getElementById('privCouponExpiry')?.value;
+
+    try {
+        const payload = {
+            p_id: document.getElementById('privCouponId')?.value || null,
+            p_title: document.getElementById('privCouponTitle')?.value.trim(),
+            p_code: document.getElementById('privCouponCode')?.value.trim().toUpperCase(),
+            p_description: document.getElementById('privCouponDesc')?.value.trim(),
+            p_discount_type: document.getElementById('privCouponDiscType')?.value || 'flat',
+            p_discount_value: Number(document.getElementById('privCouponDiscVal')?.value || 0),
+            p_min_order_amount: Number(document.getElementById('privCouponMinOrder')?.value || 0),
+            p_max_discount_amount: Number(document.getElementById('privCouponMaxDisc')?.value || 0),
+            p_starts_at: startVal ? new Date(startVal).toISOString() : new Date().toISOString(),
+            p_expires_at: expVal ? new Date(expVal).toISOString() : null,
+            p_is_active: Boolean(document.getElementById('privCouponIsActive')?.checked),
+            p_usage_limit_per_customer: Math.max(1, Number(document.getElementById('privCouponUsageLimit')?.value || 1)),
+            p_eligible_phones: PrivateCouponAdminState.editingEligible || []
+        };
+
+        const { data, error } = await supa.rpc('admin_upsert_private_coupon', payload);
+        if (error || !data?.ok) {
+            showToast(error?.message || data?.message || 'Failed to save private coupon', 'fa-solid fa-triangle-exclamation', '#ef4444');
+            return;
+        }
+        closeAdminModal('privateCouponModal');
+        showToast(`🔒 Private coupon ${payload.p_code} saved!`, 'fa-solid fa-check', '#10b981');
+        window.loadPrivateCouponsAdmin();
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+};
+
+window.togglePrivateCouponActive = async function (couponId, isActive) {
+    const supa = getSupabaseClient();
+    if (!supa) return;
+    await supa.rpc('admin_toggle_private_coupon', { p_coupon_id: couponId, p_is_active: isActive });
+    showToast(`Private coupon ${isActive ? 'activated' : 'paused'}`, 'fa-solid fa-check', '#10b981');
+    window.loadPrivateCouponsAdmin();
+};
+
+window.deletePrivateCoupon = async function (couponId, code) {
+    if (!confirm(`Delete private coupon ${code}?`)) return;
+    const supa = getSupabaseClient();
+    if (!supa) return;
+    await supa.rpc('admin_delete_private_coupon', { p_coupon_id: couponId });
+    showToast(`Deleted private coupon ${code}`, 'fa-solid fa-trash', '#64748b');
+    window.loadPrivateCouponsAdmin();
+};

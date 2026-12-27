@@ -27643,6 +27643,129 @@ textarea,
 }
 
 /* =========================================================
+   Private Phone-Exclusive Coupon Card & My Coupons Modal
+   ========================================================= */
+.priv-exclusive-card {
+    position: relative;
+    background: linear-gradient(145deg, #fffdf9 0%, #f9f2e7 100%);
+    border: 2px dashed #c89b52;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(27, 20, 17, 0.06);
+    text-align: left;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    overflow: hidden;
+}
+
+.priv-exclusive-card.is-claiming {
+    animation: privClaimPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes privClaimPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.03); box-shadow: 0 12px 28px rgba(200, 155, 82, 0.26); }
+    100% { transform: scale(1); }
+}
+
+.priv-exclusive-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #8b5e34;
+    background: #f3e4cd;
+    border: 1px solid rgba(200, 155, 82, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.priv-exclusive-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #1b1411;
+    line-height: 1.25;
+}
+
+.priv-exclusive-offer {
+    font-size: 14px;
+    font-weight: 800;
+    color: #15803d;
+    margin-top: 3px;
+}
+
+.priv-exclusive-min {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #5c5148;
+}
+
+.priv-exclusive-desc {
+    font-size: 12px;
+    color: #6b5c4d;
+    line-height: 1.45;
+    margin: 7px 0 10px;
+}
+
+.priv-exclusive-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(200, 155, 82, 0.45);
+    flex-wrap: wrap;
+}
+
+.priv-exclusive-code-pill {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 900;
+    color: #1b1411;
+    background: #ffffff;
+    border: 1px solid #d6c3a5;
+    padding: 5px 10px;
+    border-radius: 8px;
+}
+
+.priv-exclusive-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #1b1411 0%, #3d2a20 100%);
+    color: #f6efe6;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.priv-exclusive-btn:active {
+    transform: scale(0.96);
+}
+
+.priv-exclusive-btn.is-apply {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+}
+
+.priv-exclusive-btn.is-redeemed {
+    background: #e5e7eb;
+    color: #4b5563;
+    cursor: not-allowed;
+}
+
+.priv-exclusive-btn.is-applied {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+/* =========================================================
    Blinkit-Style Live Post-Order Tracking Screen
    ========================================================= */
 #trackingModalBackdrop .tracking-card.order-placed-celebration.blinkit-track-page {

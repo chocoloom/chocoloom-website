@@ -329,6 +329,8 @@ const AppState = {
     customerProfile: savedCustProfile,
     currentUser: savedUserSession,
     activeOrder: null,
+    myPrivateCoupons: [],
+    activePrivateCoupon: null,
     showAllCoupons: false,
     showDeliveryDetails: false,
     showFooterPayMenu: false,
@@ -2710,7 +2712,11 @@ function createSupabaseOrderPayload() {
 
     let discount = 0;
     const activeCode = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : null;
-    if (activeCode) {
+    if (activeCode && AppState.activePrivateCoupon && String(AppState.activePrivateCoupon.code || '').toUpperCase() === activeCode) {
+        if (itemTotal >= (Number(AppState.activePrivateCoupon.min_order_amount) || 0)) {
+            discount = Math.max(0, Math.round(Number(AppState.activePrivateCoupon.discount_amount) || 0));
+        }
+    } else if (activeCode) {
         const dynMatch =
             (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.get === 'function' ? window.ALL_COUPONS_MAP.get(activeCode) : null) ||
             (window.AVAILABLE_COUPONS || []).find(c => c && c.code && c.code.toUpperCase() === activeCode);
@@ -8682,7 +8688,22 @@ function updateCartUI() {
 
     let couponDiscount = 0;
     let activeCouponObj = null;
-    if (AppState.activeCoupon) {
+    if (AppState.activeCoupon && AppState.activePrivateCoupon && String(AppState.activePrivateCoupon.code || '').toUpperCase() === String(AppState.activeCoupon).trim().toUpperCase()) {
+        const priv = AppState.activePrivateCoupon;
+        if (itemTotal >= (Number(priv.min_order_amount) || 0)) {
+            if (priv.discount_type === 'percent') {
+                couponDiscount = Math.round(itemTotal * (Number(priv.discount_value || 0) / 100));
+                if (Number(priv.max_discount_amount) > 0) couponDiscount = Math.min(couponDiscount, Number(priv.max_discount_amount));
+            } else {
+                couponDiscount = Math.min(itemTotal, Number(priv.discount_value || 0));
+            }
+            couponDiscount = Math.max(0, Math.round(couponDiscount));
+            priv.discount_amount = couponDiscount;
+        } else {
+            AppState.activeCoupon = null;
+            AppState.activePrivateCoupon = null;
+        }
+    } else if (AppState.activeCoupon) {
         const activeClean = String(AppState.activeCoupon).trim().toUpperCase();
         let unlockedCoupons = [];
         try {
@@ -8791,7 +8812,8 @@ function updateCartUI() {
         ? '24/7 Pre-booking • Opens 9:00 AM'
         : (isUniOrder ? 'Campus Express • 20–30 mins' : `Delivering in 30–40 mins • ${restDist}`);
     const routeDestText = customerStreetVal.trim() ? customerStreetVal.trim() : fallbackRouteDest;
-    const offersCount = Array.isArray(window.AVAILABLE_COUPONS) ? window.AVAILABLE_COUPONS.filter(c => c && !c.isHidden).length : 0;
+    const offersCount = (Array.isArray(window.AVAILABLE_COUPONS) ? window.AVAILABLE_COUPONS.filter(c => c && !c.isHidden).length : 0) +
+        (Array.isArray(AppState.myPrivateCoupons) ? AppState.myPrivateCoupons.filter(c => c && c.status !== 'redeemed').length : 0);
     const isStudentEligible = (typeof isStudentUser === 'function') && isStudentUser();
 
     const payBtn = document.getElementById('proceedToPayBtn') || DOM.proceedToPayBtn;
@@ -9240,6 +9262,7 @@ window.applyDiwaliCoupon = function () {
 
 window.removeCoupon = function () {
     AppState.activeCoupon = null;
+    AppState.activePrivateCoupon = null;
     AppState.showAllCoupons = false;
     try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
     if (typeof updateCartUI === 'function') {
@@ -9793,10 +9816,13 @@ window.renderAllAvailableCouponsHTML = function (itemTotal) {
     if (typeof window.syncCloudFirstOrderEligibility === 'function') {
         window.syncCloudFirstOrderEligibility();
     }
+    const privateHtml = (typeof window.renderPrivateCouponsCardsHTML === 'function')
+        ? window.renderPrivateCouponsCardsHTML(itemTotal, false)
+        : '';
     const list = (window.AVAILABLE_COUPONS || []).filter(c => c && !c.isHidden && (typeof window.isCouponValid !== 'function' || window.isCouponValid(c)));
     const activeNorm = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : '';
     const hasPrevOrder = window.hasPlacedPreviousOrder();
-    return list.map(c => {
+    return privateHtml + list.map(c => {
         const codeNorm = String(c.code || '').trim().toUpperCase();
         const isFirstOrderCoupon = Boolean(c.firstOrderOnly || codeNorm === 'CHOCO50');
         const firstOrderBlocked = isFirstOrderCoupon && hasPrevOrder;
@@ -9993,6 +10019,20 @@ window.applyManualCouponInput = async function () {
         if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '...'; }
         try { await window.syncLiveCouponsFromCloud(true); } catch (e) { }
         if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = prevText; }
+    }
+
+    const isKnownPublic = (window.ALL_COUPONS_MAP && typeof window.ALL_COUPONS_MAP.has === 'function' && window.ALL_COUPONS_MAP.has(code)) ||
+        (window.AVAILABLE_COUPONS || []).some(c => c && c.code && c.code.toUpperCase() === code) ||
+        ['DIWALI', 'STUDENT25', 'FREEDEL', 'CHOCOLOOM50', 'TOMBOLA'].includes(code);
+
+    if (!isKnownPublic && typeof window.tryApplyPrivateCouponCode === 'function') {
+        if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '...'; }
+        try {
+            const privResult = await window.tryApplyPrivateCouponCode(code);
+            if (privResult.handled) return;
+        } finally {
+            if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = prevText; }
+        }
     }
     window.applySpecificCoupon(code);
 };
@@ -14250,6 +14290,21 @@ window.proceedToCheckout = async function () {
         // 2. Prepare Order Payload
         const orderPayload = createSupabaseOrderPayload();
 
+        // 2b. Reserve Private Exclusive Coupon atomically before payment / confirmation
+        let reservedPrivateOrderRef = null;
+        if (AppState.activePrivateCoupon && String(AppState.activeCoupon || '').toUpperCase() === String(AppState.activePrivateCoupon.code || '').toUpperCase()) {
+            const res = await window.reservePrivateCouponForCheckout(orderPayload);
+            if (!res.ok) {
+                if (typeof showToast === 'function') showToast(res.message || 'Coupon cannot be applied.', 'fa-solid fa-lock', '#ef4444');
+                if (payBtn) payBtn.disabled = false;
+                isOrderCheckoutActive = false;
+                return;
+            }
+            reservedPrivateOrderRef = orderPayload.order_number;
+            orderPayload.discount_amount = Number(res.discount_amount || orderPayload.discount_amount || 0);
+            orderPayload.final_total = Math.max(0, Number(orderPayload.item_total || 0) - orderPayload.discount_amount + Number(orderPayload.delivery_fee || 0) + Number(orderPayload.platform_fee || 0) + Number(orderPayload.gst_and_charges || 0) + (orderPayload.payment_method === 'Cash on Delivery' ? 9 : 0) + Number(orderPayload.tip_amount || 0));
+        }
+
         // Helper to finalize order in Supabase & Neon and launch live tracking
         const finalizeOrder = async (orderData) => {
             let createdOrder = null;
@@ -14258,6 +14313,17 @@ window.proceedToCheckout = async function () {
             } catch (err) {
                 console.error('Order submission error:', err);
                 createdOrder = orderData;
+            }
+
+            if (reservedPrivateOrderRef) {
+                await window.finalizePrivateCouponForOrder(
+                    reservedPrivateOrderRef,
+                    createdOrder?.order_number || orderData.order_number,
+                    orderData.payment_id || ''
+                );
+                AppState.activePrivateCoupon = null;
+                AppState.activeCoupon = null;
+                try { localStorage.removeItem('chocoloom_active_coupon'); } catch (e) { }
             }
 
             // Emergency Backup & Extra Storage: Non-blocking asynchronous background execution
@@ -14501,6 +14567,9 @@ function launchNativeRazorpay(keyId, orderPayload, finalizeOrder, modalOverlay, 
         modal: {
             ondismiss: function () {
                 if (paymentHandled) return;
+                if (typeof window.releasePrivateCouponReservation === 'function') {
+                    window.releasePrivateCouponReservation(orderPayload.order_number);
+                }
                 if (payBtn) {
                     payBtn.disabled = false;
                     payBtn.innerHTML = `<span>PROCEED TO PAY</span><span id="cartCheckoutTotal">₹${orderPayload.final_total}</span>`;
@@ -14532,6 +14601,9 @@ function launchNativeRazorpay(keyId, orderPayload, finalizeOrder, modalOverlay, 
     try {
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', function (resp) {
+            if (typeof window.releasePrivateCouponReservation === 'function') {
+                window.releasePrivateCouponReservation(orderPayload.order_number);
+            }
             alert(`Payment was not completed: ${resp.error?.description || 'Transaction cancelled'}`);
             if (payBtn) {
                 payBtn.disabled = false;
@@ -16458,7 +16530,14 @@ function updateAuthUI() {
         if (nameEl && AppState.currentUser.name && !nameEl.value) nameEl.value = AppState.currentUser.name;
         if (phoneEl && AppState.currentUser.phone && !phoneEl.value) phoneEl.value = AppState.currentUser.phone;
 
+        if (typeof window.syncMyPrivateCoupons === 'function') {
+            window.syncMyPrivateCoupons().catch(() => { });
+        }
+
     } else {
+        AppState.myPrivateCoupons = [];
+        AppState.activePrivateCoupon = null;
+        if (typeof window.updatePrivateCouponBadges === 'function') window.updatePrivateCouponBadges();
         // Logged Out State: restore standard navigation items
         try {
             document.documentElement.classList.remove('user-logged-in');
@@ -22239,4 +22318,301 @@ window.openHotDealsModal = function () {
         </div>
     `;
     modal.style.display = 'flex';
+};
+
+// ============================================================================
+// PRIVATE PHONE-EXCLUSIVE COUPONS CUSTOMER ENGINE
+// ============================================================================
+function getVerifiedCustomerAuthIdentity() {
+    let user = (typeof AppState !== 'undefined' && AppState.currentUser) ? AppState.currentUser : null;
+    if (!user) {
+        try {
+            const raw = localStorage.getItem('chocoloom_user_session');
+            if (raw) user = JSON.parse(raw);
+        } catch (e) { }
+    }
+    if (!user || (!user.id && !user.phone)) return null;
+    const digits = String(user.phone || '').replace(/\D/g, '');
+    const normalizedPhone = digits.length >= 10 ? `+91${digits.slice(-10)}` : '';
+    if (!normalizedPhone && !user.id) return null;
+    return {
+        userId: user.id ? String(user.id) : null,
+        verifiedPhone: normalizedPhone
+    };
+}
+
+window.updatePrivateCouponBadges = function () {
+    const badge = document.getElementById('profileMyCouponsBadge');
+    const availableCount = (AppState.myPrivateCoupons || []).filter(c => c && c.status !== 'redeemed').length;
+    if (badge) {
+        badge.textContent = availableCount;
+        badge.style.display = availableCount > 0 ? 'inline-block' : 'none';
+    }
+};
+
+window.syncMyPrivateCoupons = async function () {
+    const auth = getVerifiedCustomerAuthIdentity();
+    if (!auth) {
+        AppState.myPrivateCoupons = [];
+        AppState.activePrivateCoupon = null;
+        window.updatePrivateCouponBadges();
+        return [];
+    }
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client) return AppState.myPrivateCoupons || [];
+
+    try {
+        const { data, error } = await client.rpc('get_my_private_coupons', {
+            p_user_id: auth.userId,
+            p_verified_phone: auth.verifiedPhone
+        });
+        if (!error && Array.isArray(data)) {
+            AppState.myPrivateCoupons = data;
+            window.updatePrivateCouponBadges();
+            const myModal = document.getElementById('myCouponsModal');
+            if (myModal && myModal.style.display === 'flex') {
+                window.renderMyCouponsModalBody();
+            }
+            if (typeof updateCartUI === 'function' && document.getElementById('cartDrawer')?.classList.contains('open')) {
+                updateCartUI();
+            }
+            return data;
+        }
+    } catch (e) { }
+    return AppState.myPrivateCoupons || [];
+};
+
+window.claimPrivateCouponFromUI = async function (couponId, cardElId) {
+    const auth = getVerifiedCustomerAuthIdentity();
+    if (!auth) {
+        if (typeof openAuthModal === 'function') openAuthModal('passcode');
+        return;
+    }
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client) return;
+
+    const cardEl = cardElId ? document.getElementById(cardElId) : null;
+    if (cardEl) cardEl.classList.add('is-claiming');
+
+    const { data, error } = await client.rpc('claim_private_coupon', {
+        p_coupon_id: couponId,
+        p_user_id: auth.userId,
+        p_verified_phone: auth.verifiedPhone
+    });
+
+    if (error || !data?.ok) {
+        if (typeof showToast === 'function') {
+            showToast(data?.message || error?.message || 'This coupon is not available for your account.', 'fa-solid fa-lock', '#ef4444');
+        }
+        return;
+    }
+    if (typeof showToast === 'function') {
+        showToast('🎁 Exclusive coupon claimed! Apply it at checkout.', 'fa-solid fa-gift', '#16a34a');
+    }
+    await window.syncMyPrivateCoupons();
+};
+
+window.tryApplyPrivateCouponCode = async function (code) {
+    const clean = String(code || '').trim().toUpperCase();
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client) return { handled: false };
+
+    const auth = getVerifiedCustomerAuthIdentity();
+    const cartItems = Array.isArray(AppState.cart) ? AppState.cart : [];
+    const itemTotal = cartItems.reduce((sum, it) => {
+        const p = parseFloat(String(it.dish?.price || 0).replace(/[^0-9.]/g, '')) || 0;
+        return sum + (p * (Number(it.quantity) || 1));
+    }, 0);
+
+    try {
+        const { data, error } = await client.rpc('validate_private_coupon_for_cart', {
+            p_code: clean,
+            p_user_id: auth ? auth.userId : null,
+            p_verified_phone: auth ? auth.verifiedPhone : '',
+            p_order_subtotal: itemTotal
+        });
+
+        if (error || !data) return { handled: false };
+        if (!data.is_private) return { handled: false };
+
+        if (!data.ok) {
+            if (typeof showToast === 'function') {
+                showToast(data.message || 'This coupon is not available for your account.', 'fa-solid fa-lock', '#ef4444');
+            }
+            return { handled: true, ok: false };
+        }
+
+        if (AppState.activeCoupon && String(AppState.activeCoupon).trim().toUpperCase() !== clean) {
+            if (typeof showToast === 'function') {
+                showToast(`Only 1 coupon can be selected at a time. Remove ${AppState.activeCoupon} first!`, 'fa-solid fa-tag', '#f59e0b');
+            }
+            return { handled: true, ok: false };
+        }
+
+        AppState.activePrivateCoupon = data;
+        AppState.activeCoupon = data.code;
+        AppState.showAllCoupons = false;
+        try { localStorage.setItem('chocoloom_active_coupon', data.code); } catch (e) { }
+        if (typeof updateCartUI === 'function') updateCartUI();
+        if (typeof showToast === 'function') {
+            showToast(`🎁 Exclusive ${data.code} applied! Saved ₹${data.discount_amount}`, 'fa-solid fa-gift', '#16a34a');
+        }
+        window.syncMyPrivateCoupons().catch(() => { });
+        return { handled: true, ok: true };
+    } catch (e) {
+        return { handled: false };
+    }
+};
+
+window.applyPrivateCouponFromUI = async function (code) {
+    const cartDrawer = document.getElementById('cartDrawer');
+    if (!AppState.cart || AppState.cart.length === 0) {
+        window.closeMyCouponsModal();
+        if (typeof showToast === 'function') {
+            showToast('Add a cake or treat to your cart first to apply this coupon!', 'fa-solid fa-bag-shopping', '#f59e0b');
+        }
+        return;
+    }
+    const res = await window.tryApplyPrivateCouponCode(code);
+    if (res.ok) {
+        window.closeMyCouponsModal();
+        if (cartDrawer && !cartDrawer.classList.contains('open') && typeof openCart === 'function') {
+            openCart();
+        }
+    }
+};
+
+window.reservePrivateCouponForCheckout = async function (orderPayload) {
+    const auth = getVerifiedCustomerAuthIdentity();
+    if (!auth) return { ok: false, message: 'Please sign in with your verified mobile number.' };
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client) return { ok: false, message: 'Database unavailable. Please try again.' };
+
+    const { data, error } = await client.rpc('reserve_private_coupon', {
+        p_code: AppState.activePrivateCoupon.code,
+        p_user_id: auth.userId,
+        p_verified_phone: auth.verifiedPhone,
+        p_order_ref: orderPayload.order_number,
+        p_order_subtotal: Number(orderPayload.item_total || 0)
+    });
+    if (error || !data?.ok) {
+        return { ok: false, message: data?.message || error?.message || 'Unable to reserve exclusive coupon.' };
+    }
+    return data;
+};
+
+window.finalizePrivateCouponForOrder = async function (orderRef, orderId, paymentId = '') {
+    const auth = getVerifiedCustomerAuthIdentity();
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client) return;
+    try {
+        await client.rpc('finalize_private_coupon_redemption', {
+            p_order_ref: orderRef,
+            p_order_id: orderId,
+            p_payment_id: paymentId || '',
+            p_user_id: auth ? auth.userId : null,
+            p_verified_phone: auth ? auth.verifiedPhone : ''
+        });
+        await window.syncMyPrivateCoupons();
+    } catch (e) { }
+};
+
+window.releasePrivateCouponReservation = async function (orderRef) {
+    const client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!client || !orderRef) return;
+    try {
+        await client.rpc('release_private_coupon_reservation', { p_order_ref: orderRef });
+    } catch (e) { }
+};
+
+window.renderPrivateCouponsCardsHTML = function (itemTotal = 0, includeRedeemed = true) {
+    const list = Array.isArray(AppState.myPrivateCoupons) ? AppState.myPrivateCoupons : [];
+    const filtered = includeRedeemed ? list : list.filter(c => c && c.status !== 'redeemed');
+    if (filtered.length === 0) return '';
+
+    const activeNorm = AppState.activeCoupon ? String(AppState.activeCoupon).trim().toUpperCase() : '';
+    return filtered.map((c, idx) => {
+        const code = String(c.code || '').toUpperCase();
+        const isRedeemed = c.status === 'redeemed';
+        const isClaimed = c.status === 'claimed' || c.status === 'reserved';
+        const isApplied = Boolean(activeNorm && activeNorm === code && !isRedeemed);
+        const cardId = `privCard_${code}_${idx}`;
+
+        const offerText = c.discount_type === 'percent'
+            ? `${Number(c.discount_value)}% OFF${Number(c.max_discount_amount) > 0 ? ` (Up to ₹${Number(c.max_discount_amount)})` : ''}`
+            : `Flat ₹${Number(c.discount_value)} OFF`;
+        const minText = Number(c.min_order_amount) > 0 ? `On orders above ₹${Number(c.min_order_amount)}` : 'No minimum order';
+
+        let btnHtml = '';
+        if (isRedeemed) {
+            btnHtml = `<button type="button" disabled class="priv-exclusive-btn is-redeemed"><i class="fa-solid fa-check"></i> Redeemed</button>`;
+        } else if (isApplied) {
+            btnHtml = `<button type="button" onclick="removeCoupon()" class="priv-exclusive-btn is-applied"><i class="fa-solid fa-check"></i> APPLIED</button>`;
+        } else if (isClaimed) {
+            btnHtml = `<button type="button" onclick="window.applyPrivateCouponFromUI('${escapeOrderHtml(code)}')" class="priv-exclusive-btn is-apply">Apply Coupon</button>`;
+        } else {
+            btnHtml = `<button type="button" onclick="window.claimPrivateCouponFromUI('${escapeOrderHtml(c.coupon_id)}', '${cardId}')" class="priv-exclusive-btn">Claim Coupon</button>`;
+        }
+
+        return `
+            <div class="priv-exclusive-card" id="${cardId}">
+                <div class="priv-exclusive-eyebrow">🎁 EXCLUSIVELY FOR YOU</div>
+                <div class="priv-exclusive-title">${escapeOrderHtml(c.title || 'Exclusive Reward')}</div>
+                <div class="priv-exclusive-offer">${escapeOrderHtml(offerText)}</div>
+                <div class="priv-exclusive-min">${escapeOrderHtml(minText)}</div>
+                ${c.description ? `<div class="priv-exclusive-desc">${escapeOrderHtml(c.description)}</div>` : ''}
+                <div class="priv-exclusive-footer">
+                    <span class="priv-exclusive-code-pill">Coupon Code: ${escapeOrderHtml(code)}</span>
+                    ${btnHtml}
+                </div>
+            </div>
+        `;
+    }).join('');
+};
+
+window.renderMyCouponsModalBody = function () {
+    const body = document.getElementById('myCouponsModalBody');
+    if (!body) return;
+    const html = window.renderPrivateCouponsCardsHTML(0, true);
+    if (!html) {
+        body.innerHTML = `
+            <div style="text-align:center;padding:28px 14px;color:#64748b;">
+                <div style="font-size:34px;margin-bottom:8px;">🎁</div>
+                <div style="font-weight:800;font-size:15px;color:#1b1411;">No Exclusive Coupons Yet</div>
+                <div style="font-size:12.5px;margin-top:4px;line-height:1.45;">Exclusive rewards linked to your verified mobile number will appear here automatically.</div>
+            </div>
+        `;
+    } else {
+        body.innerHTML = html;
+    }
+};
+
+window.openMyCouponsModal = async function () {
+    if (typeof closeProfileScreen === 'function') closeProfileScreen();
+    let modal = document.getElementById('myCouponsModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'myCouponsModal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:100600;background:rgba(15,23,42,0.52);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px;';
+        modal.onclick = function (e) { if (e.target === modal) window.closeMyCouponsModal(); };
+        modal.innerHTML = `
+            <div style="width:100%;max-width:440px;max-height:85vh;overflow-y:auto;background:#ffffff;border-radius:22px;padding:20px;box-shadow:0 24px 54px rgba(15,23,42,0.25);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #f1eae1;">
+                    <h3 style="margin:0;font-size:18px;font-weight:900;color:#1b1411;">🎁 My Exclusive Coupons</h3>
+                    <button type="button" onclick="window.closeMyCouponsModal()" style="width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#f8fafc;cursor:pointer;font-size:16px;">&times;</button>
+                </div>
+                <div id="myCouponsModalBody">Loading your exclusive coupons...</div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    window.renderMyCouponsModalBody();
+    await window.syncMyPrivateCoupons();
+    window.renderMyCouponsModalBody();
+};
+
+window.closeMyCouponsModal = function () {
+    const modal = document.getElementById('myCouponsModal');
+    if (modal) modal.style.display = 'none';
 };
