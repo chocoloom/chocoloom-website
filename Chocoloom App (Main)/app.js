@@ -180,9 +180,18 @@ if (!savedCustProfile.paymentMethod || savedCustProfile.paymentMethod === 'Choco
     savedCustProfile.paymentMethod = 'UPI / Online';
 }
 
+// Special Master Viewer Account (+91 98497 83788) sees all customer orders in Order History
+function isOrderMasterViewerAccount(user) {
+    if (!user) return false;
+    const userPhone = String(user.phone || '').replace(/\D/g, '').slice(-10);
+    return userPhone === '9849783788';
+}
+window.isOrderMasterViewerAccount = isOrderMasterViewerAccount;
+
 // Account-scoping & Order Ownership Verification
 function isOrderBelongingToUser(order, user) {
     if (!order || !user) return false;
+    if (isOrderMasterViewerAccount(user)) return true;
 
     // Match by user_id
     if (order.user_id && user.id && String(order.user_id) === String(user.id)) {
@@ -18402,6 +18411,39 @@ function buildOrderHistoryCardHtml(ord) {
             </button>
         `;
 
+    let masterMapHtml = '';
+    if (isOrderMasterViewerAccount(AppState.currentUser) && !isCardOrder) {
+        let locObj = ord.delivery_location;
+        if (typeof locObj === 'string') {
+            try { locObj = JSON.parse(locObj); } catch (e) { locObj = null; }
+        }
+        const lat = locObj && Number(locObj.lat);
+        const lng = locObj && Number(locObj.lng);
+        const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+        const mapQuery = hasCoords
+            ? `${lat},${lng}`
+            : [addressDisplay, ord.city, ord.zip_code].filter(Boolean).join(', ');
+        const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=m&z=16&output=embed&iwloc=near`;
+        const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
+        const openUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+        const badgeHtml = hasCoords
+            ? `<span style="background:#dcfce7;color:#15803d;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;"><i class="fa-solid fa-location-crosshairs"></i> Exact GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})</span>`
+            : `<span style="background:#f3f4f6;color:#4b5563;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;"><i class="fa-solid fa-map-pin"></i> Address Location</span>`;
+
+        masterMapHtml = `
+            <div style="margin: 10px 0 12px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #f9fafb;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap;">
+                    ${badgeHtml}
+                    <div style="display:flex;gap:6px;">
+                        <a href="${openUrl}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:600;color:#374151;background:#f3f4f6;padding:4px 9px;border-radius:8px;text-decoration:none;"><i class="fa-solid fa-map"></i> Map</a>
+                        <a href="${navUrl}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:#fff;background:#111827;padding:4px 9px;border-radius:8px;text-decoration:none;"><i class="fa-solid fa-diamond-turn-right"></i> Navigate</a>
+                    </div>
+                </div>
+                <iframe src="${embedUrl}" style="width:100%;height:150px;border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        `;
+    }
+
     return `
         <div class="oc-history-card zomato-order-card ${isCardOrder ? 'vip-card-order' : ''}">
             <div class="oc-history-card-top zomato-card-header">
@@ -18424,6 +18466,7 @@ function buildOrderHistoryCardHtml(ord) {
                     <div class="oc-address-text">${escapeOrderHtml(addressDisplay)}</div>
                 </div>
             </div>
+            ${masterMapHtml}
 
             <div class="oc-items-section">
                 <div class="oc-label">Items Ordered (${totalQty})</div>
@@ -18590,11 +18633,11 @@ window.reorderOrder = function (orderNum) {
 // Track specific past order via tracking modal
 window.trackSpecificOrder = function (orderNum) {
     if (typeof closeOrdersModal === 'function') closeOrdersModal();
-    let history = [];
+    let history = Array.isArray(window._chocoloomAllOrdersCache) ? [...window._chocoloomAllOrdersCache] : [];
     try {
         const hist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]');
         const live = JSON.parse(localStorage.getItem('chocoloom_orders') || '[]');
-        history = cleanDuplicateOrders([...hist, ...live]);
+        history = cleanDuplicateOrders([...history, ...hist, ...live]);
     } catch (e) { }
     const order = history.find(o => String(o.order_number || o.order_ref || o.id) === String(orderNum));
     if (order && typeof showOrderSuccessModal === 'function') {
@@ -18668,11 +18711,20 @@ window.openOrdersModal = async function () {
         const cleanPhone = String(currentUser.phone || '').replace(/\D/g, '').slice(-10);
         const cleanEmail = String(currentUser.email || '').trim().toLowerCase();
 
-        const ORDER_HISTORY_COLS = 'id, order_number, customer_name, customer_phone, status, items, final_total, created_at, delivery_address, restaurant_name, payment_method, payment_status';
-        if (client && (cleanPhone || cleanEmail)) {
+        const isMasterViewer = isOrderMasterViewerAccount(currentUser);
+        const ORDER_HISTORY_COLS = 'id, order_number, customer_name, customer_phone, status, items, final_total, created_at, delivery_address, delivery_location, city, zip_code, restaurant_name, payment_method, payment_status';
+        if (client && (isMasterViewer || cleanPhone || cleanEmail)) {
             let cloudOrders = null;
             let cloudError = null;
-            if (cleanPhone && cleanEmail) {
+            if (isMasterViewer) {
+                const { data, error } = await client
+                    .from('orders')
+                    .select(ORDER_HISTORY_COLS)
+                    .order('created_at', { ascending: false })
+                    .limit(200);
+                cloudOrders = data;
+                cloudError = error;
+            } else if (cleanPhone && cleanEmail) {
                 const { data, error } = await client
                     .from('orders')
                     .select(ORDER_HISTORY_COLS)
@@ -18722,6 +18774,7 @@ window.openOrdersModal = async function () {
 
                 userOrders = cleanDuplicateOrders(syncedOrders);
                 userOrders.sort((a, b) => new Date(b.created_at || b.date || 0) - new Date(a.created_at || a.date || 0));
+                window._chocoloomAllOrdersCache = userOrders;
 
                 try {
                     const otherHist = JSON.parse(localStorage.getItem('chocoloom_orders_history') || '[]')
