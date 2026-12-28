@@ -1746,11 +1746,14 @@ function renderOrders() {
         // Filter by search query
         if (AdminState.searchQuery) {
             const q = AdminState.searchQuery.toLowerCase();
+            const qDigits = q.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
             const orderNum = (order.order_number || '').toLowerCase();
             const custName = (order.customer_name || '').toLowerCase();
             const custPhone = (order.customer_phone || '').toLowerCase();
+            const custPhoneDigits = custPhone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
             const itemsStr = (order.items || []).map(i => i.name).join(' ').toLowerCase();
-            if (!orderNum.includes(q) && !custName.includes(q) && !custPhone.includes(q) && !itemsStr.includes(q)) {
+            const phoneMatches = custPhone.includes(q) || (qDigits.length >= 4 && custPhoneDigits.includes(qDigits));
+            if (!orderNum.includes(q) && !custName.includes(q) && !phoneMatches && !itemsStr.includes(q)) {
                 return false;
             }
         }
