@@ -1881,9 +1881,9 @@ function createOrderCardHTML(order) {
                 </div>
                 <div class="cust-map-bar">
                     <div class="cust-map-meta">
-                        <span class="cust-map-pin-badge">
-                            <i class="fa-solid fa-map-pin"></i>
-                            ${mapInfo.hasCoords ? `GPS Pin (${mapInfo.lat.toFixed(4)}, ${mapInfo.lng.toFixed(4)})` : 'Address Location'}
+                        <span class="cust-map-pin-badge" style="${mapInfo.hasCoords ? 'background:#dcfce7;color:#15803d;' : ''}">
+                            <i class="fa-solid ${mapInfo.hasCoords ? 'fa-crosshairs' : 'fa-map-pin'}"></i>
+                            ${mapInfo.hasCoords ? `Exact GPS (${mapInfo.lat.toFixed(5)}, ${mapInfo.lng.toFixed(5)})` : 'Address Location'}
                         </span>
                         ${distBadge ? `<span class="cust-dist-badge"><i class="fa-solid fa-route"></i> ${distBadge}</span>` : ''}
                     </div>

@@ -748,3 +748,6 @@ GRANT EXECUTE ON FUNCTION public.admin_toggle_private_coupon(UUID, BOOLEAN) TO a
 GRANT EXECUTE ON FUNCTION public.admin_delete_private_coupon(UUID) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_get_private_coupon_tracking(UUID) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_restore_private_coupon(UUID) TO anon, authenticated;
+
+-- Reload Supabase PostgREST schema cache immediately
+NOTIFY pgrst, 'reload schema';

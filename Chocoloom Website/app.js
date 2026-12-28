@@ -11349,6 +11349,11 @@ window.detectCartGPSPin = function () {
         (pos) => {
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
+            if (AppState.customerProfile) {
+                AppState.customerProfile.lat = lat;
+                AppState.customerProfile.lng = lng;
+                AppState.customerProfile.isGPS = true;
+            }
             if (CART_DELIVERY_MAP_STATE.map && CART_DELIVERY_MAP_STATE.marker) {
                 CART_DELIVERY_MAP_STATE.marker.setLatLng([lat, lng]);
                 CART_DELIVERY_MAP_STATE.map.flyTo([lat, lng], 17, { duration: 0.45 });
@@ -11359,7 +11364,7 @@ window.detectCartGPSPin = function () {
             if (badgeText) badgeText.textContent = 'Tap or drag pin to exact doorstep';
             if (typeof showToast === 'function') showToast('Unable to get GPS — tap on the map to pin your location.', 'fa-solid fa-location-dot', '#f59e0b');
         },
-        { enableHighAccuracy: true, timeout: 8000 }
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
 };
 
@@ -14287,8 +14292,35 @@ window.proceedToCheckout = async function () {
             console.warn('Pre-checkout live price check fallback:', e);
         }
 
-        // 2. Prepare Order Payload
+        // 2. Prepare Order Payload (auto-capture exact device GPS if not already pinned)
+        if ((!AppState.customerProfile?.lat || !AppState.customerProfile?.isGPS) && typeof navigator !== 'undefined' && navigator.geolocation) {
+            try {
+                const gpsPos = await new Promise((resolve) => {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+                        () => resolve(null),
+                        { enableHighAccuracy: true, timeout: 2800, maximumAge: 20000 }
+                    );
+                });
+                if (gpsPos && gpsPos.lat && gpsPos.lng) {
+                    if (!AppState.customerProfile) AppState.customerProfile = {};
+                    AppState.customerProfile.lat = gpsPos.lat;
+                    AppState.customerProfile.lng = gpsPos.lng;
+                    AppState.customerProfile.isGPS = true;
+                    AppState.customerProfile.gpsAccuracy = Math.round(gpsPos.accuracy || 0);
+                }
+            } catch (e) { }
+        }
         const orderPayload = createSupabaseOrderPayload();
+        if (AppState.customerProfile?.isGPS && AppState.customerProfile?.lat && AppState.customerProfile?.lng) {
+            orderPayload.delivery_location = {
+                ...(orderPayload.delivery_location || {}),
+                lat: Number(AppState.customerProfile.lat),
+                lng: Number(AppState.customerProfile.lng),
+                isGPS: true,
+                accuracy_m: AppState.customerProfile.gpsAccuracy || null
+            };
+        }
 
         // 2b. Reserve Private Exclusive Coupon atomically before payment / confirmation
         let reservedPrivateOrderRef = null;
