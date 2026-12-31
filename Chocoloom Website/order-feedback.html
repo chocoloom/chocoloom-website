@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#11071f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chocoloom">
+    <meta name="application-name" content="Chocoloom">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <title>Customer Feedback - Chocoloom Bakery &amp; Chocolaterie</title>
+    <meta name="description"
+        content="Share your Chocoloom order experience and tell us how you discovered us. Crafted with love in Bhimavaram.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="order-feedback.css">
+</head>
+
+<body>
+    <!-- Sticky Top Navigation Bar (Classic Chocoloom Patisserie Header) -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button type="button" class="back-btn" onclick="goBack()" aria-label="Back to Chocoloom">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <a href="https://chocoloom.com" class="brand-chip" title="Chocoloom Home">
+                    <img src="assets/logo.png" alt="Chocoloom" class="brand-logo-sm">
+                    <span class="topbar-divider" aria-hidden="true"></span>
+                    <span class="topbar-title">Feedback</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Card -->
+        <section class="hero-card">
+            <div class="hero-icon-wrap">
+                <img src="assets/logo-white.png" alt="Chocoloom Logo">
+            </div>
+            <div>
+                <div class="hero-eyebrow">
+                    <i class="fa-solid fa-sparkles"></i> Chocoloom Bhimavaram
+                </div>
+                <h1 class="hero-title">How was your Chocoloom treat?</h1>
+                <p class="hero-sub">
+                    Every cake &amp; chocolate box is handcrafted fresh. Tell us how you found us and how we did—it takes less than a minute!
+                </p>
+            </div>
+        </section>
+
+        <!-- Validation Error Banner -->
+        <div class="error-banner" id="formErrorBanner" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="formErrorText">Please complete the required fields before submitting.</span>
+        </div>
+
+        <!-- Feedback Form -->
+        <form id="feedbackForm" class="feedback-form" novalidate>
+
+            <!-- 1. How did you come to know about Chocoloom? -->
+            <section class="form-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-compass"></i>
+                        How did you come to know about us?
+                    </h2>
+                    <span class="section-tag required">Required</span>
+                </div>
+
+                <div class="form-group">
+                    <div class="source-grid" id="discoverySourceGrid" role="group" aria-label="Discovery source">
+                        <button type="button" class="source-card" data-source="Instagram / Reels" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-brands fa-instagram"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Instagram / Reels</span>
+                                <span class="source-desc">Posts, stories or ads</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Friends or Family" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-solid fa-user-group"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Friends or Family</span>
+                                <span class="source-desc">Word of mouth referral</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="WhatsApp Status" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-brands fa-whatsapp"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">WhatsApp</span>
+                                <span class="source-desc">Status or shared link</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Google Search / Maps" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-brands fa-google"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Google / Maps</span>
+                                <span class="source-desc">Searched cakes nearby</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Uni Chocoloom / Campus" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Uni Chocoloom</span>
+                                <span class="source-desc">College campus / fest</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Walk-in / Storefront" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-solid fa-store"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Walk-in / Store</span>
+                                <span class="source-desc">Visited in Bhimavaram</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Celebration / Event" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-solid fa-cake-candles"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Tasted at a Party</span>
+                                <span class="source-desc">Birthday or wedding</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+
+                        <button type="button" class="source-card" data-source="Other" onclick="toggleSource(this)">
+                            <span class="source-icon"><i class="fa-solid fa-ellipsis"></i></span>
+                            <span class="source-text">
+                                <span class="source-name">Other</span>
+                                <span class="source-desc">Tell us where</span>
+                            </span>
+                            <span class="source-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                    </div>
+
+                    <div class="other-source-wrap" id="otherSourceWrap">
+                        <input type="text" id="otherSourceInput" class="text-input"
+                            placeholder="Please tell us how you heard about Chocoloom...">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Overall & Detailed Experience Ratings -->
+            <section class="form-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-star"></i>
+                        Rate Your Experience
+                    </h2>
+                    <span class="section-tag required">Required</span>
+                </div>
+
+                <div class="overall-rating-box">
+                    <div class="form-label" style="justify-content: center;">
+                        <span>Overall Satisfaction</span>
+                    </div>
+                    <div class="stars-row" id="overallStarsRow" role="radiogroup" aria-label="Overall rating">
+                        <button type="button" class="star-btn" data-value="1" aria-label="1 star"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" class="star-btn" data-value="2" aria-label="2 stars"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" class="star-btn" data-value="3" aria-label="3 stars"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" class="star-btn" data-value="4" aria-label="4 stars"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" class="star-btn" data-value="5" aria-label="5 stars"><i class="fa-solid fa-star"></i></button>
+                    </div>
+                    <div class="rating-caption" id="overallRatingCaption">Tap a star to rate</div>
+                </div>
+
+                <div class="mini-rating-list">
+                    <div class="mini-rating-item">
+                        <span class="mini-rating-label"><i class="fa-solid fa-cookie-bite"></i> Taste &amp; Freshness</span>
+                        <div class="mini-stars" data-category="taste">
+                            <button type="button" class="mini-star-btn" data-value="1"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="2"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="3"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="4"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="5"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="mini-rating-item">
+                        <span class="mini-rating-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Design &amp; Look</span>
+                        <div class="mini-stars" data-category="design">
+                            <button type="button" class="mini-star-btn" data-value="1"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="2"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="3"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="4"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="5"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="mini-rating-item">
+                        <span class="mini-rating-label"><i class="fa-solid fa-box-open"></i> Packaging &amp; Delivery</span>
+                        <div class="mini-stars" data-category="delivery">
+                            <button type="button" class="mini-star-btn" data-value="1"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="2"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="3"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="4"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="mini-star-btn" data-value="5"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span><i class="fa-solid fa-thumbs-up"></i> Would you recommend Chocoloom?</span>
+                    </label>
+                    <div class="segment-row" id="recommendRow">
+                        <button type="button" class="segment-btn active" data-val="Definitely Yes!" onclick="setRecommend(this)">
+                            Definitely Yes!
+                        </button>
+                        <button type="button" class="segment-btn" data-val="Probably Yes" onclick="setRecommend(this)">
+                            Probably Yes
+                        </button>
+                        <button type="button" class="segment-btn" data-val="Maybe" onclick="setRecommend(this)">
+                            Maybe
+                        </button>
+                        <button type="button" class="segment-btn" data-val="Not Sure" onclick="setRecommend(this)">
+                            Not Sure
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Order & Customer Details -->
+            <section class="form-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        Your Order &amp; Details
+                    </h2>
+                    <span class="section-tag">Optional</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span><i class="fa-solid fa-cake-candles"></i> What did you order?</span>
+                        <span class="label-hint">Select all that apply</span>
+                    </label>
+                    <div class="segment-row" id="orderedItemsRow">
+                        <button type="button" class="segment-btn" data-item="Celebration Cake" onclick="toggleOrderItem(this)">Celebration Cake</button>
+                        <button type="button" class="segment-btn" data-item="Cooling Cake" onclick="toggleOrderItem(this)">Cooling Cake</button>
+                        <button type="button" class="segment-btn" data-item="Bento Cake" onclick="toggleOrderItem(this)">Bento Cake</button>
+                        <button type="button" class="segment-btn" data-item="Belgian Chocolates" onclick="toggleOrderItem(this)">Belgian Chocolates</button>
+                        <button type="button" class="segment-btn" data-item="Brownies & Desserts" onclick="toggleOrderItem(this)">Brownies &amp; Desserts</button>
+                        <button type="button" class="segment-btn" data-item="Custom Photo Cake" onclick="toggleOrderItem(this)">Custom Photo Cake</button>
+                        <button type="button" class="segment-btn" data-item="Baking Workshop" onclick="toggleOrderItem(this)">Workshop</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span><i class="fa-solid fa-motorcycle"></i> How did you receive your order?</span>
+                    </label>
+                    <div class="segment-row" id="orderModeRow">
+                        <button type="button" class="segment-btn active" data-mode="Home Delivery" onclick="setOrderMode(this)">
+                            <i class="fa-solid fa-motorcycle"></i> Delivery
+                        </button>
+                        <button type="button" class="segment-btn" data-mode="Store Pickup" onclick="setOrderMode(this)">
+                            <i class="fa-solid fa-store"></i> Store Pickup
+                        </button>
+                        <button type="button" class="segment-btn" data-mode="Uni Chocoloom" onclick="setOrderMode(this)">
+                            <i class="fa-solid fa-graduation-cap"></i> Uni Campus
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="customerNameInput">
+                            <span><i class="fa-solid fa-user"></i> Your Name</span>
+                        </label>
+                        <input type="text" id="customerNameInput" class="text-input" placeholder="e.g., Ananya Sharma">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="customerPhoneInput">
+                            <span><i class="fa-solid fa-phone"></i> Phone / WhatsApp</span>
+                        </label>
+                        <input type="tel" id="customerPhoneInput" class="text-input" placeholder="e.g., 98497 83788">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="orderIdInput">
+                            <span><i class="fa-solid fa-receipt"></i> Order ID</span>
+                            <span class="label-hint">If available</span>
+                        </label>
+                        <input type="text" id="orderIdInput" class="text-input" placeholder="e.g., #CHOC-1042">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="visitFrequencySelect">
+                            <span><i class="fa-solid fa-repeat"></i> First time ordering?</span>
+                        </label>
+                        <select id="visitFrequencySelect" class="select-input">
+                            <option value="First-time customer">Yes, my first order!</option>
+                            <option value="Ordered 2-3 times">Ordered 2–3 times</option>
+                            <option value="Regular Chocoloom fan">Regular Chocoloom fan</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Comments & Celebration Photo -->
+            <section class="form-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-message"></i>
+                        Tell Us More
+                    </h2>
+                    <span class="section-tag">Optional</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span><i class="fa-solid fa-sparkles"></i> What did you love most?</span>
+                    </label>
+                    <div class="segment-row" id="highlightsRow">
+                        <button type="button" class="segment-btn" data-hl="Fresh & Soft Sponge" onclick="toggleHighlight(this)">Freshness</button>
+                        <button type="button" class="segment-btn" data-hl="Rich Chocolate Taste" onclick="toggleHighlight(this)">Rich Taste</button>
+                        <button type="button" class="segment-btn" data-hl="Exact Custom Design" onclick="toggleHighlight(this)">Custom Design</button>
+                        <button type="button" class="segment-btn" data-hl="On-Time Delivery" onclick="toggleHighlight(this)">On-Time Delivery</button>
+                        <button type="button" class="segment-btn" data-hl="Premium Packaging" onclick="toggleHighlight(this)">Packaging</button>
+                        <button type="button" class="segment-btn" data-hl="Helpful Support" onclick="toggleHighlight(this)">Friendly Support</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="feedbackNotesInput">
+                        <span><i class="fa-solid fa-pen-to-square"></i> Your Review or Suggestions</span>
+                    </label>
+                    <textarea id="feedbackNotesInput" class="textarea-input" rows="3"
+                        placeholder="Share what made your celebration special, or anything we can improve..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span><i class="fa-solid fa-camera"></i> Share a Celebration Photo</span>
+                        <span class="label-hint">Optional</span>
+                    </label>
+                    <input type="file" id="feedbackPhotoInput" accept="image/*" hidden onchange="handlePhotoSelect(event)">
+                    <div class="upload-box" id="feedbackUploadDropzone"
+                        onclick="document.getElementById('feedbackPhotoInput').click()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <div class="upload-box-title">Tap to upload a photo of your cake or box</div>
+                        <div class="upload-box-sub">JPG, PNG or WEBP — we love seeing your celebrations!</div>
+                    </div>
+                    <div class="preview-wrap" id="feedbackPhotoPreviewWrap" style="display: none;">
+                        <img id="feedbackPhotoPreviewImg" src="" alt="Uploaded celebration photo">
+                        <button type="button" class="remove-photo-btn" onclick="removePhotoPreview()" aria-label="Remove photo">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </form>
+
+        <!-- Thank You / Confirmation Card (Shown after Submit) -->
+        <section class="success-card" id="feedbackSuccessCard" aria-live="polite">
+            <div class="success-icon-circle">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 class="success-title">Thank you for your feedback!</h2>
+            <p class="success-sub">
+                Your response has been saved. Every note helps our Bhimavaram pastry kitchen craft even sweeter celebrations for you.
+            </p>
+            <div class="summary-box" id="feedbackSummaryBox"></div>
+            <div class="success-actions">
+                <button type="button" class="whatsapp-btn" onclick="sendFeedbackToWhatsApp()">
+                    <i class="fa-brands fa-whatsapp"></i> Send Copy on WhatsApp
+                </button>
+                <button type="button" class="secondary-pill-btn" onclick="resetFeedbackForm()">
+                    <i class="fa-solid fa-rotate-left"></i> Submit Another
+                </button>
+            </div>
+        </section>
+
+        <!-- Brand Watermark Footer (Exact Match to Chocoloom Website) -->
+        <footer class="chocoloom-brand-watermark-footer" aria-label="Chocoloom Footer">
+            <div class="watermark-inner">
+                <img src="assets/logo.png" alt="Chocoloom" class="brand-watermark-logo">
+                <p class="watermark-crafted-line">
+                    <span>Crafted with</span>
+                    <svg class="watermark-heart-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="love">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                    <span>in Bhimavaram, India</span>
+                </p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="bottom-bar" id="feedbackBottomBar">
+        <div class="bottom-inner">
+            <button type="button" class="submit-btn" onclick="submitFeedback()">
+                <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+            </button>
+            <button type="button" class="whatsapp-btn" onclick="sendFeedbackToWhatsApp(true)" title="Send directly via WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script src="order-feedback.js"></script>
+</body>
+
+</html>
