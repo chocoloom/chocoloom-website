@@ -22349,7 +22349,24 @@ window.sendCustomerOrderNotification = async function (title, body, orderNum = '
     const btn = document.getElementById('floatingSpinDhamakaBtn');
     const badge = document.getElementById('floatingPromoBadge');
     if (btn) btn.setAttribute('data-mode', 'deals');
-    if (badge) badge.textContent = 'NEW YEAR';
+    if (badge) badge.textContent = 'TODAY ONLY';
+
+    const shouldAutoOpenCart = () => {
+        try {
+            if (window.location.search.includes('openCart=1')) return true;
+            if (sessionStorage.getItem('chocoloom_auto_open_cart') === '1') return true;
+        } catch (e) { }
+        return false;
+    };
+
+    if (shouldAutoOpenCart()) {
+        document.addEventListener('DOMContentLoaded', () => {
+            try { sessionStorage.removeItem('chocoloom_auto_open_cart'); } catch (e) { }
+            setTimeout(() => {
+                if (typeof openCart === 'function') openCart();
+            }, 450);
+        });
+    }
 })();
 
 window.handleFloatingPromoClick = function () {

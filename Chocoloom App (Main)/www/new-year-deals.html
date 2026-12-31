@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,10 +8,16 @@
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background: #ffffff;
@@ -19,6 +26,7 @@
             padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
             -webkit-font-smoothing: antialiased;
         }
+
         .topbar {
             position: sticky;
             top: 0;
@@ -31,11 +39,13 @@
             background: #ffffff;
             border-bottom: 1px solid #f1f5f9;
         }
+
         .topbar-left {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         .back-btn {
             width: 36px;
             height: 36px;
@@ -49,11 +59,13 @@
             align-items: center;
             justify-content: center;
         }
+
         .topbar-title {
             font-size: 16px;
             font-weight: 800;
             color: #0f172a;
         }
+
         .topbar-timer {
             display: inline-flex;
             align-items: center;
@@ -67,11 +79,13 @@
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
+
         .wrap {
             max-width: 520px;
             margin: 0 auto;
             padding: 16px;
         }
+
         .hero-media {
             position: relative;
             background: #f8fafc;
@@ -84,12 +98,14 @@
             overflow: hidden;
             margin-bottom: 18px;
         }
+
         .hero-cake-img {
             width: 78%;
             height: 82%;
             object-fit: contain;
             filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.14));
         }
+
         .hero-dhamaka-corner {
             position: absolute;
             top: 12px;
@@ -98,6 +114,7 @@
             height: 58px;
             object-fit: contain;
         }
+
         .bogo-corner-pill {
             position: absolute;
             top: 14px;
@@ -111,6 +128,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
         }
+
         .flash-tag {
             display: inline-flex;
             align-items: center;
@@ -121,6 +139,7 @@
             letter-spacing: 0.5px;
             margin-bottom: 6px;
         }
+
         .deal-heading {
             font-size: 24px;
             font-weight: 900;
@@ -128,6 +147,7 @@
             line-height: 1.2;
             margin-bottom: 10px;
         }
+
         .price-line {
             display: flex;
             align-items: center;
@@ -135,18 +155,21 @@
             margin-bottom: 14px;
             flex-wrap: wrap;
         }
+
         .price-now {
             font-size: 30px;
             font-weight: 900;
             color: #0f172a;
             line-height: 1;
         }
+
         .price-mrp {
             font-size: 16px;
             font-weight: 600;
             color: #94a3b8;
             text-decoration: line-through;
         }
+
         .bogo-tag {
             background: #dcfce7;
             color: #15803d;
@@ -155,6 +178,7 @@
             padding: 5px 10px;
             border-radius: 8px;
         }
+
         .timer-strip {
             display: flex;
             align-items: center;
@@ -165,6 +189,7 @@
             padding: 11px 14px;
             margin-bottom: 18px;
         }
+
         .timer-strip-lbl {
             font-size: 12px;
             font-weight: 700;
@@ -173,23 +198,27 @@
             align-items: center;
             gap: 6px;
         }
+
         .timer-strip-val {
             font-size: 13.5px;
             font-weight: 900;
             color: #0f172a;
             font-variant-numeric: tabular-nums;
         }
+
         .divider {
             height: 1px;
             background: #f1f5f9;
             margin: 16px 0;
         }
+
         .details-title {
             font-size: 14px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 12px;
         }
+
         .detail-row {
             display: flex;
             align-items: flex-start;
@@ -200,11 +229,13 @@
             line-height: 1.45;
             margin-bottom: 10px;
         }
+
         .detail-row i {
             color: #16a34a;
             margin-top: 3px;
             font-size: 13px;
         }
+
         .reminder-note {
             font-size: 12.5px;
             font-weight: 700;
@@ -212,6 +243,7 @@
             margin-top: 8px;
             min-height: 18px;
         }
+
         .sticky-bar {
             position: fixed;
             left: 0;
@@ -225,6 +257,7 @@
             align-items: center;
             gap: 10px;
         }
+
         .sticky-bar-inner {
             max-width: 520px;
             width: 100%;
@@ -233,6 +266,7 @@
             align-items: center;
             gap: 10px;
         }
+
         .menu-icon-btn {
             height: 48px;
             padding: 0 14px;
@@ -248,6 +282,7 @@
             gap: 6px;
             flex-shrink: 0;
         }
+
         .reminder-cta {
             flex: 1;
             height: 48px;
@@ -264,15 +299,19 @@
             gap: 8px;
             font-family: inherit;
         }
+
         .reminder-cta.active {
             background: #16a34a;
         }
     </style>
 </head>
+
 <body>
     <header class="topbar">
         <div class="topbar-left">
-            <button type="button" class="back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='order.html')" aria-label="Go Back">
+            <button type="button" class="back-btn"
+                onclick="history.length > 1 ? history.back() : (window.location.href='order.html')"
+                aria-label="Go Back">
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
             <span class="topbar-title">New Year Dhamaka</span>
@@ -289,7 +328,7 @@
 
         <div class="flash-tag">
             <i class="fa-solid fa-bolt"></i>
-            <span>LIMITED TIME FLASH DEAL</span>
+            <span>TODAY ONLY FLASH DEAL • LIVE NOW</span>
         </div>
         <h1 class="deal-heading">1/2 kg Fresh Cake</h1>
 
@@ -300,8 +339,8 @@
         </div>
 
         <div class="timer-strip">
-            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Offer ends in</span>
-            <span class="timer-strip-val" id="inlineCountdown">00d : 00h : 00m : 00s</span>
+            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Today only — ends in</span>
+            <span class="timer-strip-val" id="inlineCountdown">00h : 00m : 00s</span>
         </div>
 
         <div class="divider"></div>
@@ -313,14 +352,14 @@
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Valid only during the New Year Dhamaka limited-time window while stocks last.</span>
+            <span>Valid <strong>TODAY ONLY (31 Dec, until 11:59 PM)</strong> while stocks last.</span>
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Tap <strong>Remind Me</strong> below to get an instant notification when the deal drops.</span>
+            <span>Tap <strong>Order Now • ₹199 BOGO</strong> below to add this deal straight to your cart.</span>
         </div>
 
-        <div id="nyReminderStatus" class="reminder-note"></div>
+        <div id="nyDealStatus" class="reminder-note"></div>
     </main>
 
     <div class="sticky-bar">
@@ -329,80 +368,100 @@
                 <i class="fa-solid fa-cake-candles"></i>
                 <span>Menu</span>
             </a>
-            <button type="button" id="nyReminderBtn" class="reminder-cta" onclick="toggleOfferReminder()">
-                <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
-                <span id="nyReminderText">Remind Me • ₹199 BOGO</span>
+            <button type="button" id="nyOrderBtn" class="reminder-cta" onclick="claimNewYearDhamakaDeal()">
+                <i class="fa-solid fa-bag-shopping" id="nyOrderIcon"></i>
+                <span id="nyOrderText">Order Now • ₹199 BOGO</span>
             </button>
         </div>
     </div>
 
     <script>
+        const DEAL_END_TIME = new Date('2026-12-31T23:59:59+05:30').getTime();
+
         (function initCountdown() {
-            const targetTime = new Date('2027-01-01T23:59:59+05:30').getTime();
             function update() {
-                const diff = Math.max(0, targetTime - Date.now());
-                const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
-                const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                const diff = Math.max(0, DEAL_END_TIME - Date.now());
+                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
                 const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
                 const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                document.getElementById('inlineCountdown').textContent = `${d}d : ${h}h : ${m}m : ${s}s`;
-                document.getElementById('headerTimer').innerHTML = `<i class="fa-regular fa-clock"></i> ${d}d : ${h}h`;
+                document.getElementById('inlineCountdown').textContent = `${h}h : ${m}m : ${s}s`;
+                document.getElementById('headerTimer').innerHTML = diff > 0
+                    ? `<i class="fa-regular fa-clock"></i> ${h}h : ${m}m left`
+                    : `<i class="fa-regular fa-clock"></i> Ended`;
+
+                const btn = document.getElementById('nyOrderBtn');
+                const txt = document.getElementById('nyOrderText');
+                if (diff <= 0 && btn && txt) {
+                    btn.disabled = true;
+                    btn.style.background = '#94a3b8';
+                    btn.style.cursor = 'not-allowed';
+                    txt.textContent = 'Offer Ended (31 Dec Only)';
+                }
             }
             update();
             setInterval(update, 1000);
         })();
 
-        function renderReminderState() {
-            const saved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
-            const btn = document.getElementById('nyReminderBtn');
-            const icon = document.getElementById('nyReminderIcon');
-            const txt = document.getElementById('nyReminderText');
-            const status = document.getElementById('nyReminderStatus');
-            if (saved) {
-                btn.classList.add('active');
-                icon.className = 'fa-solid fa-check';
-                txt.textContent = 'Reminder Set • ₹199 BOGO';
-                status.textContent = '✓ Reminder active! We will notify you for the ₹199 Buy 1 Get 1 Cake offer.';
-            } else {
-                btn.classList.remove('active');
-                icon.className = 'fa-solid fa-bell';
-                txt.textContent = 'Remind Me • ₹199 BOGO';
-                status.textContent = '';
-            }
-        }
+        function claimNewYearDhamakaDeal() {
+            if (Date.now() > DEAL_END_TIME) return;
 
-        async function toggleOfferReminder() {
-            const currentlySaved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
-            if (currentlySaved) {
-                localStorage.removeItem('chocoloom_ny_49_reminder');
-                renderReminderState();
-                return;
+            const dealId = 'ny_dhamaka_bogo_199';
+            let cart = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem('swiggy_cart') || '[]');
+                if (Array.isArray(raw)) cart = raw.filter(i => i && i.dish);
+            } catch (e) { cart = []; }
+
+            const existing = cart.find(i => i.dish && i.dish.id === dealId);
+            if (existing) {
+                existing.quantity = (Number(existing.quantity) || 1) + 1;
+            } else {
+                cart.push({
+                    cartItemId: `${dealId}_${Date.now()}`,
+                    dish: {
+                        id: dealId,
+                        name: 'New Year Dhamaka: 1/2 kg Fresh Cake (Buy 1 Get 1 Free)',
+                        price: 199,
+                        originalPrice: 399,
+                        image: 'assets/categories/truffle_cakes.webp',
+                        category: 'New Year Dhamaka',
+                        selectedWeight: '0.5 kg (Buy 1 Get 1 Free)',
+                        selectedWeightKey: 'half_kg_bogo',
+                        selectedWeightLabel: '1/2 kg Fresh Cake (BOGO)',
+                        weightPrice: 199,
+                        isEggless: true,
+                        isVeg: true,
+                        flavour: 'Chocolate Truffle',
+                        cakeMessage: ''
+                    },
+                    quantity: 1,
+                    restaurant: {
+                        id: 'rest_chocoloom_flagship',
+                        name: 'Chocoloom Flagship Bakery & Confectionery',
+                        distance: '1.2 km'
+                    }
+                });
             }
-            localStorage.setItem('chocoloom_ny_49_reminder', '1');
-            renderReminderState();
 
             try {
-                const cap = window.Capacitor;
-                const LocalNotifs = cap && cap.Plugins && cap.Plugins.LocalNotifications;
-                if (LocalNotifs && typeof LocalNotifs.schedule === 'function') {
-                    await LocalNotifs.requestPermissions().catch(() => {});
-                    await LocalNotifs.schedule({
-                        notifications: [{
-                            id: 20270149,
-                            title: 'New Year Dhamaka Reminder! 🎂',
-                            body: '1/2 kg Cake is ₹199 Buy 1 Get 1 for a limited time. Grab yours on Chocoloom!',
-                            schedule: { at: new Date(Date.now() + 5000) }
-                        }]
-                    }).catch(() => {});
-                    return;
-                }
-                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-                    await Notification.requestPermission().catch(() => {});
-                }
-            } catch (e) {}
-        }
+                localStorage.setItem('swiggy_cart', JSON.stringify(cart));
+                sessionStorage.setItem('chocoloom_auto_open_cart', '1');
+            } catch (e) { }
 
-        renderReminderState();
+            const btn = document.getElementById('nyOrderBtn');
+            const icon = document.getElementById('nyOrderIcon');
+            const txt = document.getElementById('nyOrderText');
+            const status = document.getElementById('nyDealStatus');
+            if (btn) btn.classList.add('active');
+            if (icon) icon.className = 'fa-solid fa-check';
+            if (txt) txt.textContent = 'Added! Opening Cart...';
+            if (status) status.textContent = '✓ New Year Dhamaka ₹199 BOGO Cake added to your cart!';
+
+            setTimeout(() => {
+                window.location.href = 'order.html?openCart=1';
+            }, 300);
+        }
     </script>
 </body>
+
 </html>

@@ -328,7 +328,7 @@
 
         <div class="flash-tag">
             <i class="fa-solid fa-bolt"></i>
-            <span>LIMITED TIME FLASH DEAL</span>
+            <span>TODAY ONLY FLASH DEAL • LIVE NOW</span>
         </div>
         <h1 class="deal-heading">1/2 kg Fresh Cake</h1>
 
@@ -339,9 +339,8 @@
         </div>
 
         <div class="timer-strip">
-            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Offer ends
-                in</span>
-            <span class="timer-strip-val" id="inlineCountdown">00d : 00h : 00m : 00s</span>
+            <span class="timer-strip-lbl"><i class="fa-regular fa-hourglass-half" style="color:#dc2626;"></i> Today only — ends in</span>
+            <span class="timer-strip-val" id="inlineCountdown">00h : 00m : 00s</span>
         </div>
 
         <div class="divider"></div>
@@ -353,14 +352,14 @@
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Valid only during the New Year Dhamaka limited-time window while stocks last.</span>
+            <span>Valid <strong>TODAY ONLY (31 Dec, until 11:59 PM)</strong> while stocks last.</span>
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Tap <strong>Remind Me</strong> below to get an instant notification when the deal drops.</span>
+            <span>Tap <strong>Order Now • ₹199 BOGO</strong> below to add this deal straight to your cart.</span>
         </div>
 
-        <div id="nyReminderStatus" class="reminder-note"></div>
+        <div id="nyDealStatus" class="reminder-note"></div>
     </main>
 
     <div class="sticky-bar">
@@ -369,80 +368,99 @@
                 <i class="fa-solid fa-cake-candles"></i>
                 <span>Menu</span>
             </a>
-            <button type="button" id="nyReminderBtn" class="reminder-cta" onclick="toggleOfferReminder()">
-                <i class="fa-solid fa-bell" id="nyReminderIcon"></i>
-                <span id="nyReminderText">Remind Me • ₹199 BOGO</span>
+            <button type="button" id="nyOrderBtn" class="reminder-cta" onclick="claimNewYearDhamakaDeal()">
+                <i class="fa-solid fa-bag-shopping" id="nyOrderIcon"></i>
+                <span id="nyOrderText">Order Now • ₹199 BOGO</span>
             </button>
         </div>
     </div>
 
     <script>
+        const DEAL_END_TIME = new Date('2026-12-31T23:59:59+05:30').getTime();
+
         (function initCountdown() {
-            const targetTime = new Date('2027-01-01T23:59:59+05:30').getTime();
             function update() {
-                const diff = Math.max(0, targetTime - Date.now());
-                const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
-                const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                const diff = Math.max(0, DEAL_END_TIME - Date.now());
+                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
                 const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
                 const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                document.getElementById('inlineCountdown').textContent = `${d}d : ${h}h : ${m}m : ${s}s`;
-                document.getElementById('headerTimer').innerHTML = `<i class="fa-regular fa-clock"></i> ${d}d : ${h}h`;
+                document.getElementById('inlineCountdown').textContent = `${h}h : ${m}m : ${s}s`;
+                document.getElementById('headerTimer').innerHTML = diff > 0
+                    ? `<i class="fa-regular fa-clock"></i> ${h}h : ${m}m left`
+                    : `<i class="fa-regular fa-clock"></i> Ended`;
+
+                const btn = document.getElementById('nyOrderBtn');
+                const txt = document.getElementById('nyOrderText');
+                if (diff <= 0 && btn && txt) {
+                    btn.disabled = true;
+                    btn.style.background = '#94a3b8';
+                    btn.style.cursor = 'not-allowed';
+                    txt.textContent = 'Offer Ended (31 Dec Only)';
+                }
             }
             update();
             setInterval(update, 1000);
         })();
 
-        function renderReminderState() {
-            const saved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
-            const btn = document.getElementById('nyReminderBtn');
-            const icon = document.getElementById('nyReminderIcon');
-            const txt = document.getElementById('nyReminderText');
-            const status = document.getElementById('nyReminderStatus');
-            if (saved) {
-                btn.classList.add('active');
-                icon.className = 'fa-solid fa-check';
-                txt.textContent = 'Reminder Set • ₹199 BOGO';
-                status.textContent = '✓ Reminder active! We will notify you for the ₹199 Buy 1 Get 1 Cake offer.';
-            } else {
-                btn.classList.remove('active');
-                icon.className = 'fa-solid fa-bell';
-                txt.textContent = 'Remind Me • ₹199 BOGO';
-                status.textContent = '';
-            }
-        }
+        function claimNewYearDhamakaDeal() {
+            if (Date.now() > DEAL_END_TIME) return;
 
-        async function toggleOfferReminder() {
-            const currentlySaved = localStorage.getItem('chocoloom_ny_49_reminder') === '1';
-            if (currentlySaved) {
-                localStorage.removeItem('chocoloom_ny_49_reminder');
-                renderReminderState();
-                return;
+            const dealId = 'ny_dhamaka_bogo_199';
+            let cart = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem('swiggy_cart') || '[]');
+                if (Array.isArray(raw)) cart = raw.filter(i => i && i.dish);
+            } catch (e) { cart = []; }
+
+            const existing = cart.find(i => i.dish && i.dish.id === dealId);
+            if (existing) {
+                existing.quantity = (Number(existing.quantity) || 1) + 1;
+            } else {
+                cart.push({
+                    cartItemId: `${dealId}_${Date.now()}`,
+                    dish: {
+                        id: dealId,
+                        name: 'New Year Dhamaka: 1/2 kg Fresh Cake (Buy 1 Get 1 Free)',
+                        price: 199,
+                        originalPrice: 399,
+                        image: 'assets/categories/truffle_cakes.webp',
+                        category: 'New Year Dhamaka',
+                        selectedWeight: '0.5 kg (Buy 1 Get 1 Free)',
+                        selectedWeightKey: 'half_kg_bogo',
+                        selectedWeightLabel: '1/2 kg Fresh Cake (BOGO)',
+                        weightPrice: 199,
+                        isEggless: true,
+                        isVeg: true,
+                        flavour: 'Chocolate Truffle',
+                        cakeMessage: ''
+                    },
+                    quantity: 1,
+                    restaurant: {
+                        id: 'rest_chocoloom_flagship',
+                        name: 'Chocoloom Flagship Bakery & Confectionery',
+                        distance: '1.2 km'
+                    }
+                });
             }
-            localStorage.setItem('chocoloom_ny_49_reminder', '1');
-            renderReminderState();
 
             try {
-                const cap = window.Capacitor;
-                const LocalNotifs = cap && cap.Plugins && cap.Plugins.LocalNotifications;
-                if (LocalNotifs && typeof LocalNotifs.schedule === 'function') {
-                    await LocalNotifs.requestPermissions().catch(() => { });
-                    await LocalNotifs.schedule({
-                        notifications: [{
-                            id: 20270149,
-                            title: 'New Year Dhamaka Reminder! 🎂',
-                            body: '1/2 kg Cake is ₹199 Buy 1 Get 1 for a limited time. Grab yours on Chocoloom!',
-                            schedule: { at: new Date(Date.now() + 5000) }
-                        }]
-                    }).catch(() => { });
-                    return;
-                }
-                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-                    await Notification.requestPermission().catch(() => { });
-                }
+                localStorage.setItem('swiggy_cart', JSON.stringify(cart));
+                sessionStorage.setItem('chocoloom_auto_open_cart', '1');
             } catch (e) { }
-        }
 
-        renderReminderState();
+            const btn = document.getElementById('nyOrderBtn');
+            const icon = document.getElementById('nyOrderIcon');
+            const txt = document.getElementById('nyOrderText');
+            const status = document.getElementById('nyDealStatus');
+            if (btn) btn.classList.add('active');
+            if (icon) icon.className = 'fa-solid fa-check';
+            if (txt) txt.textContent = 'Added! Opening Cart...';
+            if (status) status.textContent = '✓ New Year Dhamaka ₹199 BOGO Cake added to your cart!';
+
+            setTimeout(() => {
+                window.location.href = 'order.html?openCart=1';
+            }, 300);
+        }
     </script>
 </body>
 
