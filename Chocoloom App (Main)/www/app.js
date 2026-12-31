@@ -2742,7 +2742,10 @@ function createSupabaseOrderPayload() {
         }
     }
 
-    const payMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
+    let payMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
+    if (cartHasNewYearDhamakaDeal() && payMethod === 'Cash on Delivery') {
+        payMethod = 'UPI / Online';
+    }
     const codFee = (payMethod === 'Cash on Delivery') ? 9 : 0;
     const finalPayable = Math.max(0, itemTotal - discount + deliveryFee + platformFee + secureCharges + codFee + (Number(AppState.tipAmount) || 0));
     const randNum = Math.floor(1000 + Math.random() * 9000);
@@ -8789,7 +8792,7 @@ function updateCartUI() {
     }
 
     let currentPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'UPI / Online';
-    if (currentPayMethod === 'Chocowallet Card') {
+    if (currentPayMethod === 'Chocowallet Card' || (cartHasNewYearDhamakaDeal() && currentPayMethod === 'Cash on Delivery')) {
         currentPayMethod = 'UPI / Online';
         if (AppState.customerProfile) AppState.customerProfile.paymentMethod = 'UPI / Online';
     }
@@ -10123,9 +10126,19 @@ window.toggleCartDeliveryDetails = function (forceOpen) {
     }
 };
 
+function cartHasNewYearDhamakaDeal() {
+    if (typeof AppState === 'undefined' || !Array.isArray(AppState.cart)) return false;
+    return AppState.cart.some(item => {
+        const d = item && item.dish;
+        if (!d) return false;
+        return d.id === 'ny_dhamaka_cake_99' || d.id === 'ny_dhamaka_bogo_199' || d.category === 'New Year Dhamaka';
+    });
+}
+
 window.syncCartPayFooterPill = function (payMethod, isStoreClosed) {
     if (typeof document === 'undefined') return;
-    const isCod = (payMethod === 'Cash on Delivery');
+    const codDisabledForDhamaka = cartHasNewYearDhamakaDeal();
+    const isCod = !codDisabledForDhamaka && (payMethod === 'Cash on Delivery');
     const labelEl = document.getElementById('cartPaySelectorLabel');
     if (labelEl) {
         labelEl.innerHTML = isCod
@@ -10142,6 +10155,9 @@ window.syncCartPayFooterPill = function (payMethod, isStoreClosed) {
         const activeVal = isCod ? 'Cash on Delivery' : 'UPI / Online';
         menuEl.querySelectorAll('.cart-pay-quick-option').forEach(btn => {
             const btnMethod = (btn.dataset && btn.dataset.payMethod) || (typeof btn.getAttribute === 'function' ? btn.getAttribute('data-pay-method') : '');
+            if (btnMethod === 'Cash on Delivery' && btn.style) {
+                btn.style.display = codDisabledForDhamaka ? 'none' : '';
+            }
             if (btn.classList) {
                 if (btnMethod === activeVal) btn.classList.add('is-selected');
                 else btn.classList.remove('is-selected');
@@ -10185,6 +10201,15 @@ window.selectCartPayMethod = function (method) {
             showToast('ChocoWallet is coming soon! Please pay via UPI / Online or Cash on Delivery.', 'fa-solid fa-clock', '#f59e0b');
         }
         window.closeCartPayQuickMenu();
+        return;
+    }
+    if (method === 'Cash on Delivery' && cartHasNewYearDhamakaDeal()) {
+        if (typeof showToast === 'function') {
+            showToast('Cash on Delivery is not available for the New Year Dhamaka deal. Please pay via Online / UPI.', 'fa-solid fa-bolt', '#dc2626');
+        }
+        if (typeof saveCustomerField === 'function') saveCustomerField('paymentMethod', 'UPI / Online');
+        window.closeCartPayQuickMenu();
+        if (typeof updateCartUI === 'function') updateCartUI();
         return;
     }
     const normalized = (method === 'Cash on Delivery') ? 'Cash on Delivery' : 'UPI / Online';
@@ -14278,7 +14303,11 @@ window.proceedToCheckout = async function () {
         }
 
         const payBtn = document.getElementById('proceedToPayBtn');
-        const selectedPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
+        let selectedPayMethod = (AppState.customerProfile && AppState.customerProfile.paymentMethod) ? AppState.customerProfile.paymentMethod : 'Chocowallet Card';
+        if (cartHasNewYearDhamakaDeal() && selectedPayMethod === 'Cash on Delivery') {
+            selectedPayMethod = 'UPI / Online';
+            if (typeof saveCustomerField === 'function') saveCustomerField('paymentMethod', 'UPI / Online');
+        }
 
         if (payBtn) {
             payBtn.disabled = true;
