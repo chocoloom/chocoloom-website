@@ -2208,10 +2208,46 @@ window.openPrintModal = function (orderNumber) {
     const printableContainer = document.getElementById('printableReceiptContainer');
     if (!printableContainer) return;
 
-    const items = Array.isArray(order.items) ? order.items : [];
+    let items = [];
+    if (Array.isArray(order.items)) {
+        items = order.items;
+    } else if (typeof order.items === 'string') {
+        try { items = JSON.parse(order.items); } catch (e) { items = []; }
+    }
+
+    const fmtAmt = (n) => {
+        const num = Number(n) || 0;
+        return Number.isInteger(num) ? String(num) : num.toFixed(2);
+    };
+
+    const itemsSumBase = items.reduce((s, it) => s + (Number(it.price) || 0) * (Number(it.quantity) || 1), 0);
+    const itemsSumWithCooling = items.reduce((s, it) => {
+        const base = Number(it.price) || 0;
+        const cool = Number(it.cooling_price ?? (it.is_cooling ? 50 : 0)) || 0;
+        return s + (base + cool) * (Number(it.quantity) || 1);
+    }, 0);
+    const storedItemTotal = Number(order.item_total ?? order.subtotal ?? 0) || 0;
+    const includeCoolingInLine = storedItemTotal > 0
+        ? (Math.abs(storedItemTotal - itemsSumWithCooling) < 0.01 && Math.abs(storedItemTotal - itemsSumBase) >= 0.01)
+        : true;
+
+    const renderedItemsSum = includeCoolingInLine ? itemsSumWithCooling : itemsSumBase;
+    const itemTotal = storedItemTotal > 0 ? storedItemTotal : renderedItemsSum;
+    const couponDisc = Number(order.discount_amount ?? order.coupon_discount ?? 0) || 0;
+    const couponCode = order.coupon_code || order.applied_coupon || '';
+    const deliveryFee = Number(order.delivery_fee ?? 0) || 0;
+    const platformFee = Number(order.platform_fee ?? 0) || 0;
+    const gstAndCharges = Number(order.gst_and_charges ?? 0) || 0;
+    const tipAmt = Number(order.tip_amount ?? 0) || 0;
+    const storedFinal = Number(order.final_total ?? order.total ?? 0) || 0;
+    const isCod = String(order.payment_method || '').toLowerCase().includes('cash on delivery');
+    const beforeCodTotal = Math.max(0, itemTotal - couponDisc + deliveryFee + platformFee + gstAndCharges + tipAmt);
+    const codFee = order.cod_fee != null
+        ? (Number(order.cod_fee) || 0)
+        : ((isCod && Math.round(storedFinal - beforeCodTotal) === 9) ? 9 : 0);
+    const finalTotal = storedFinal > 0 ? storedFinal : (beforeCodTotal + codFee);
+
     const dateFormatted = new Date(order.created_at).toLocaleString();
-    const couponDisc = Number(order.coupon_discount || 0);
-    const tipAmt = Number(order.tip_amount || 0);
 
     printableContainer.innerHTML = `
         <div style="text-align: center; margin-bottom: 12px; border-bottom: 1px dashed #000; padding-bottom: 8px;">
@@ -2236,32 +2272,40 @@ window.openPrintModal = function (orderNumber) {
                 <span>ITEM</span>
                 <span>QTY x PRICE</span>
             </div>
-            ${items.map(it => `
+            ${items.map(it => {
+                const qty = Number(it.quantity) || 1;
+                const basePrice = Number(it.price) || 0;
+                const coolUnit = includeCoolingInLine ? (Number(it.cooling_price ?? (it.is_cooling ? 50 : 0)) || 0) : 0;
+                const lineTotal = (basePrice + coolUnit) * qty;
+                return `
                 <div style="margin-bottom: 6px; font-size: 11px;">
                     <div style="display: flex; justify-content: space-between; font-weight: bold;">
-                        <span>${it.quantity || 1}x ${escapeHtml(it.name)}</span>
-                        <span>₹${(Number(it.price) || 0) * (Number(it.quantity) || 1)}</span>
+                        <span>${qty}x ${escapeHtml(it.name)}</span>
+                        <span>₹${fmtAmt(lineTotal)}</span>
                     </div>
                     <div style="font-size: 10px; padding-left: 10px;">
-                        Weight: ${it.selected_weight || '0.5 KG'} | ${it.is_cooling ? '❄️ COOLING CAKE' : 'NORMAL'}
+                        Weight: ${escapeHtml(it.selected_weight || it.weight || '0.5 KG')} | ${it.is_cooling ? `❄️ COOLING CAKE${coolUnit > 0 ? ` (+₹${fmtAmt(coolUnit)})` : ''}` : 'NORMAL'}
                         ${it.selected_flavour || it.flavour ? ` | Flavour: ${escapeHtml(it.selected_flavour || it.flavour)}` : ''}
                         ${it.custom_message ? `<br>✍️ TEXT: "${escapeHtml(it.custom_message)}"` : ''}
                     </div>
                 </div>
-            `).join('')}
+            `;
+            }).join('')}
         </div>
 
         <div style="font-size: 11px; line-height: 1.4; margin-bottom: 10px;">
-            <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹${order.item_total}</span></div>
-            ${couponDisc > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Discount${order.applied_coupon ? ` (${escapeHtml(order.applied_coupon)})` : ''}:</span><span>-₹${couponDisc}</span></div>` : ''}
-            <div style="display: flex; justify-content: space-between;"><span>Delivery Fee:</span><span>₹${order.delivery_fee}</span></div>
-            <div style="display: flex; justify-content: space-between;"><span>Taxes/Packaging:</span><span>₹${(order.platform_fee || 0) + (order.gst_and_charges || 0)}</span></div>
-            ${tipAmt > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Rider Tip:</span><span>₹${tipAmt}</span></div>` : ''}
+            <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹${fmtAmt(itemTotal)}</span></div>
+            ${couponDisc > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Discount${couponCode ? ` (${escapeHtml(couponCode)})` : ''}:</span><span>-₹${fmtAmt(couponDisc)}</span></div>` : ''}
+            <div style="display: flex; justify-content: space-between;"><span>Delivery Fee:</span><span>₹${fmtAmt(deliveryFee)}</span></div>
+            ${platformFee > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Platform Fee:</span><span>₹${fmtAmt(platformFee)}</span></div>` : ''}
+            ${gstAndCharges > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Packaging &amp; Taxes:</span><span>₹${fmtAmt(gstAndCharges)}</span></div>` : ''}
+            ${codFee > 0 ? `<div style="display: flex; justify-content: space-between;"><span>COD Fee:</span><span>₹${fmtAmt(codFee)}</span></div>` : ''}
+            ${tipAmt > 0 ? `<div style="display: flex; justify-content: space-between;"><span>Rider Tip:</span><span>₹${fmtAmt(tipAmt)}</span></div>` : ''}
             <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 13px; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px;">
                 <span>TOTAL PAYABLE:</span>
-                <span>₹${order.final_total}</span>
+                <span>₹${fmtAmt(finalTotal)}</span>
             </div>
-            <div style="font-size: 10px; margin-top: 2px;">Payment: ${escapeHtml(order.payment_method)} (${order.payment_status})</div>
+            <div style="font-size: 10px; margin-top: 2px;">Payment: ${escapeHtml(order.payment_method)} (${escapeHtml(order.payment_status || 'pending')})</div>
         </div>
 
         <div style="text-align: center; border-top: 1px dashed #000; padding-top: 8px; font-size: 10px;">
