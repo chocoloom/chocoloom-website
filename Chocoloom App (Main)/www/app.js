@@ -4939,6 +4939,7 @@ function renderBanners() {
         if (ban.isGraphicBanner) {
             const isCraft = ban.id === 'b_craft_happy_moments';
             const hideOverlay = isCraft || Boolean(ban.hideOverlayText);
+            const isNyDhamaka = ban.id === 'b_new_year_dhamaka_99';
             const isRoadtrip = ban.id === 'b_roadtrip_150' || ban.id === 'b_christmas_229' || ban.id === 'b_classic_cakes_500g' || ban.id === 'b_blackforest_1kg';
             const rawSrc = ban.image || ban.fallbackImage || (isCraft ? 'assets/craft_happy_moments.jpg' : 'assets/tombola-banner.png?v=3');
             const imgSrc = window.getThemeAssetUrl ? window.getThemeAssetUrl(rawSrc) : rawSrc;
@@ -4955,7 +4956,7 @@ function renderBanners() {
                 : 'position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;';
 
             return `
-        <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''} ${isRoadtrip ? 'hero-ad-roadtrip-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
+        <div class="hero-ad-slide ${index === 0 ? 'active' : ''} hero-ad-graphic-slide ${isCraft ? 'hero-ad-craft-slide' : ''} ${isRoadtrip ? 'hero-ad-roadtrip-slide' : ''} ${isNyDhamaka ? 'hero-ad-ny-dhamaka-slide' : ''}" data-slide-index="${index}" data-slide-id="${ban.id}" onclick="handleBannerClick('${ban.id}', event)" style="background-color: ${slideBg} !important; cursor: pointer;">
             <!-- Full-Bleed Graphic Poster Media with Responsive Desktop / Mobile Picture -->
             <div class="ad-bg-media graphic-ad-bg-media" style="background-color: ${slideBg} !important;">
                 <picture class="graphic-ad-picture" style="${pictureStyle}">

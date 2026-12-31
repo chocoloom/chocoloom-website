@@ -25329,6 +25329,88 @@ body.product-detail-page .pdp-floating-badges {
     }
 }
 
+/* New Year Dhamaka 1st Ad Banner — Full image fit below mobile header without clipping */
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide {
+    position: relative !important;
+    width: 100% !important;
+    height: clamp(320px, 30vw, 420px) !important;
+    min-height: clamp(320px, 30vw, 420px) !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: hidden !important;
+    background-color: #6b0f2b !important;
+}
+
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide .graphic-ad-bg-media {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    aspect-ratio: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #6b0f2b !important;
+}
+
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide .graphic-ad-picture {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide .graphic-ad-photo {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+}
+
+@media (max-width: 768px) {
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide {
+        height: auto !important;
+        min-height: calc(210px + 58vw + env(safe-area-inset-top, 0px)) !important;
+        max-height: none !important;
+        padding: 0 !important;
+        align-self: stretch !important;
+        background-color: #6b0f2b !important;
+    }
+
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide .graphic-ad-bg-media {
+        position: absolute !important;
+        top: calc(182px + env(safe-area-inset-top, 0px)) !important;
+        right: 10px !important;
+        bottom: 34px !important;
+        left: 10px !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+        background-color: #6b0f2b !important;
+    }
+
+    .hero-ad-slide.hero-ad-graphic-slide.hero-ad-ny-dhamaka-slide .graphic-ad-photo {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        object-position: center !important;
+        border-radius: 14px !important;
+        display: block !important;
+    }
+}
+
 #userOrdersModalBackdrop .oc-address-row,
 #userOrdersModalBackdrop .oc-item-row {
     background: #ffffff !important;
