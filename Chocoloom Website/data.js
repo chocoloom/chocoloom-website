@@ -521,6 +521,25 @@ window.SWIGGY_DATA = {
     ],
     "banners": [
         {
+            "id": "b_new_year_dhamaka_99",
+            "tag": "TODAY ONLY",
+            "tagIcon": "",
+            "title": "New Year Dhamaka - 1/2 kg Cake at ₹99",
+            "subtitle": "Today Only (31 Dec)",
+            "discountText": "₹99 ONLY",
+            "code": "",
+            "image": "assets/new-year-dhamaka-ad.jpg",
+            "fallbackImage": "assets/new-year-dhamaka-ad.jpg",
+            "bgColor": "#6b0f2b",
+            "isGraphicBanner": true,
+            "hideOverlayText": true,
+            "redirectUrl": "new-year-deals.html",
+            "cta": "Order Now",
+            "ctaAction": "redirect",
+            "category": "All",
+            "isActive": true
+        },
+        {
             "id": "b_roadtrip_150",
             "tag": "",
             "tagIcon": "",

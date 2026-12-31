@@ -4522,6 +4522,13 @@ function getActiveHeroBanners() {
     if (roadtripDefault && !banners.some(b => b && b.id === 'b_roadtrip_150')) {
         banners.unshift({ ...roadtripDefault });
     }
+    const newYearDhamakaDefault = (window.SWIGGY_DATA && Array.isArray(SWIGGY_DATA.banners))
+        ? SWIGGY_DATA.banners.find(b => b && b.id === 'b_new_year_dhamaka_99')
+        : null;
+    if (newYearDhamakaDefault) {
+        banners = banners.filter(b => b && b.id !== 'b_new_year_dhamaka_99');
+        banners.unshift({ ...newYearDhamakaDefault });
+    }
     if (!banners.length) {
         banners = (window.SWIGGY_DATA && SWIGGY_DATA.banners) ? SWIGGY_DATA.banners : [];
         banners = banners.filter(b => b && b.isActive !== false && !removedBannerIds.has(b.id));
