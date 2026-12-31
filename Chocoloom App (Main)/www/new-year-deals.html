@@ -322,7 +322,7 @@
     <main class="wrap">
         <div class="hero-media">
             <img src="assets/new_year_dhamaka_icon.webp?v=2" alt="" class="hero-dhamaka-corner">
-            <span class="bogo-corner-pill">BUY 1 GET 1</span>
+            <span class="bogo-corner-pill">₹99 ONLY</span>
             <img src="assets/categories/truffle_cakes.webp" alt="1/2 kg Cake" class="hero-cake-img">
         </div>
 
@@ -333,9 +333,9 @@
         <h1 class="deal-heading">1/2 kg Fresh Cake</h1>
 
         <div class="price-line">
-            <span class="price-now">₹199</span>
+            <span class="price-now">₹99</span>
             <span class="price-mrp">₹399</span>
-            <span class="bogo-tag">BUY 1 GET 1 FREE</span>
+            <span class="bogo-tag">1 CAKE ONLY</span>
         </div>
 
         <div class="timer-strip">
@@ -348,7 +348,7 @@
         <div class="details-title">Offer Highlights</div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Get a freshly baked <strong>1/2 kg cake at ₹199</strong> with <strong>Buy 1 Get 1 Free</strong> (2 cakes total).</span>
+            <span>Get <strong>1 freshly baked 1/2 kg cake at ₹99 only</strong> (limited to 1 cake per order).</span>
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
@@ -356,7 +356,7 @@
         </div>
         <div class="detail-row">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Tap <strong>Order Now • ₹199 BOGO</strong> below to add this deal straight to your cart.</span>
+            <span>Tap <strong>Order Now • ₹99 Only</strong> below to add this deal straight to your cart.</span>
         </div>
 
         <div id="nyDealStatus" class="reminder-note"></div>
@@ -370,7 +370,7 @@
             </a>
             <button type="button" id="nyOrderBtn" class="reminder-cta" onclick="claimNewYearDhamakaDeal()">
                 <i class="fa-solid fa-bag-shopping" id="nyOrderIcon"></i>
-                <span id="nyOrderText">Order Now • ₹199 BOGO</span>
+                <span id="nyOrderText">Order Now • ₹99 Only</span>
             </button>
         </div>
     </div>
@@ -405,30 +405,30 @@
         function claimNewYearDhamakaDeal() {
             if (Date.now() > DEAL_END_TIME) return;
 
-            const dealId = 'ny_dhamaka_bogo_199';
+            const dealId = 'ny_dhamaka_cake_99';
             let cart = [];
             try {
                 const raw = JSON.parse(localStorage.getItem('swiggy_cart') || '[]');
-                if (Array.isArray(raw)) cart = raw.filter(i => i && i.dish);
+                if (Array.isArray(raw)) cart = raw.filter(i => i && i.dish && i.dish.id !== 'ny_dhamaka_bogo_199');
             } catch (e) { cart = []; }
 
             const existing = cart.find(i => i.dish && i.dish.id === dealId);
             if (existing) {
-                existing.quantity = (Number(existing.quantity) || 1) + 1;
+                existing.quantity = 1;
             } else {
                 cart.push({
                     cartItemId: `${dealId}_${Date.now()}`,
                     dish: {
                         id: dealId,
-                        name: 'New Year Dhamaka: 1/2 kg Fresh Cake (Buy 1 Get 1 Free)',
-                        price: 199,
+                        name: 'New Year Dhamaka: 1/2 kg Fresh Cake',
+                        price: 99,
                         originalPrice: 399,
                         image: 'assets/categories/truffle_cakes.webp',
                         category: 'New Year Dhamaka',
-                        selectedWeight: '0.5 kg (Buy 1 Get 1 Free)',
-                        selectedWeightKey: 'half_kg_bogo',
-                        selectedWeightLabel: '1/2 kg Fresh Cake (BOGO)',
-                        weightPrice: 199,
+                        selectedWeight: '0.5 kg (1 Cake)',
+                        selectedWeightKey: 'half_kg_99',
+                        selectedWeightLabel: '1/2 kg Fresh Cake (₹99 Deal)',
+                        weightPrice: 99,
                         isEggless: true,
                         isVeg: true,
                         flavour: 'Chocolate Truffle',
@@ -454,8 +454,8 @@
             const status = document.getElementById('nyDealStatus');
             if (btn) btn.classList.add('active');
             if (icon) icon.className = 'fa-solid fa-check';
-            if (txt) txt.textContent = 'Added! Opening Cart...';
-            if (status) status.textContent = '✓ New Year Dhamaka ₹199 BOGO Cake added to your cart!';
+            if (txt) txt.textContent = existing ? 'Already in Cart! Opening...' : 'Added! Opening Cart...';
+            if (status) status.textContent = '✓ New Year Dhamaka 1/2 kg Cake (₹99) added to your cart!';
 
             setTimeout(() => {
                 window.location.href = 'order.html?openCart=1';
