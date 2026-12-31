@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1b1411">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <title>Feedback Admin Viewer - Chocoloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="order-feedback.css">
+    <style>
+        body {
+            padding-bottom: 48px;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 18px 16px 40px;
+        }
+
+        .topbar-inner.wide {
+            max-width: 1080px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--stone);
+            background: #ffffff;
+            color: var(--espresso);
+            font-size: 12px;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+
+        .icon-action-btn:hover {
+            border-color: var(--gold);
+            background: var(--gold-light);
+        }
+
+        .icon-action-btn.primary {
+            background: linear-gradient(135deg, var(--espresso), var(--espresso-mid));
+            color: #ffffff;
+            border-color: var(--espresso);
+        }
+
+        .icon-action-btn.primary i {
+            color: var(--gold-bright);
+        }
+
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(21, 128, 61, 0.2);
+        }
+
+        .sync-badge.offline {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+            border-color: rgba(200, 155, 82, 0.3);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 780px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 16px;
+            padding: 15px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--taupe);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .kpi-label i {
+            color: var(--gold-dark);
+        }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--espresso);
+            line-height: 1.15;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--taupe-light);
+            margin-top: 4px;
+        }
+
+        /* Discovery Breakdown */
+        .breakdown-card {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .breakdown-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .breakdown-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--espresso);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breakdown-title i {
+            color: var(--gold-dark);
+        }
+
+        .source-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .source-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--stone);
+            background: var(--ivory);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--espresso);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .source-stat-pill:hover,
+        .source-stat-pill.active {
+            background: var(--espresso);
+            color: #ffffff;
+            border-color: var(--espresso);
+        }
+
+        .source-stat-pill .count-badge {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .source-stat-pill.active .count-badge {
+            background: rgba(230, 190, 120, 0.22);
+            color: var(--gold-bright);
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 780px) {
+            .filter-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--taupe-light);
+            font-size: 13px;
+        }
+
+        .search-wrap .text-input {
+            padding-left: 36px;
+        }
+
+        /* Reviews Grid */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 780px) {
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .review-card {
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .review-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .reviewer-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--espresso), var(--espresso-mid));
+            color: var(--gold-bright);
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .reviewer-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--espresso);
+            line-height: 1.25;
+        }
+
+        .reviewer-meta {
+            font-size: 11.5px;
+            color: var(--taupe);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .star-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--espresso);
+            color: var(--gold-bright);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .review-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--ivory);
+            border: 1px solid var(--stone);
+            color: var(--espresso);
+        }
+
+        .tag-chip.gold {
+            background: var(--gold-light);
+            border-color: rgba(200, 155, 82, 0.35);
+            color: var(--gold-dark);
+        }
+
+        .tag-chip.green {
+            background: var(--success-bg);
+            border-color: rgba(21, 128, 61, 0.22);
+            color: var(--success);
+        }
+
+        .review-notes {
+            font-size: 13px;
+            color: var(--ink);
+            background: var(--ivory);
+            border-left: 3px solid var(--gold);
+            padding: 9px 12px;
+            border-radius: 0 10px 10px 0;
+            line-height: 1.5;
+        }
+
+        .sub-ratings-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--taupe);
+        }
+
+        .sub-ratings-row span i {
+            color: var(--gold);
+            margin-right: 3px;
+        }
+
+        .review-photo-thumb {
+            width: 100%;
+            max-height: 170px;
+            object-fit: cover;
+            border-radius: 11px;
+            border: 1px solid var(--stone);
+            cursor: pointer;
+        }
+
+        .review-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--stone-soft);
+            font-size: 11px;
+            color: var(--taupe-light);
+            font-weight: 600;
+        }
+
+        .phone-link {
+            color: var(--gold-dark);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: #ffffff;
+            border: 1px solid var(--stone);
+            border-radius: 16px;
+            color: var(--taupe);
+        }
+
+        .empty-state i {
+            font-size: 32px;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(27, 20, 17, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 88vh;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner wide">
+            <div class="topbar-left">
+                <a href="order-feedback" class="back-btn" title="Open Feedback Form">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div class="brand-chip">
+                    <img src="assets/logo.png" alt="Chocoloom" class="brand-logo-sm">
+                    <span class="topbar-divider" aria-hidden="true"></span>
+                    <span class="topbar-title">Reviews Admin</span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span class="sync-badge" id="syncStatusBadge">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading...
+                </span>
+                <button type="button" class="icon-action-btn" onclick="loadFeedbacks()" title="Refresh reviews">
+                    <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+                <button type="button" class="icon-action-btn primary" onclick="exportCsv()" title="Export filtered reviews">
+                    <i class="fa-solid fa-download"></i> CSV
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <!-- KPI Summary -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fa-solid fa-comments"></i> Total Reviews</div>
+                <div class="kpi-value" id="kpiTotal">0</div>
+                <div class="kpi-sub" id="kpiFilteredSub">All submissions</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fa-solid fa-star"></i> Average Rating</div>
+                <div class="kpi-value" id="kpiAvg">0.0 ★</div>
+                <div class="kpi-sub">Out of 5.0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fa-solid fa-compass"></i> Top Discovery</div>
+                <div class="kpi-value" id="kpiTopSource" style="font-size: 17px;">—</div>
+                <div class="kpi-sub" id="kpiTopSourceSub">How customers found us</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><i class="fa-solid fa-heart"></i> Recommend Rate</div>
+                <div class="kpi-value" id="kpiRecommend">0%</div>
+                <div class="kpi-sub">Definitely / Probably Yes</div>
+            </div>
+        </section>
+
+        <!-- Discovery Source Breakdown -->
+        <section class="breakdown-card">
+            <div class="breakdown-head">
+                <h2 class="breakdown-title">
+                    <i class="fa-solid fa-bullhorn"></i> How Customers Came to Know About Chocoloom
+                </h2>
+            </div>
+            <div class="source-chips-wrap" id="sourceBreakdownChips"></div>
+        </section>
+
+        <!-- Search & Filters -->
+        <section class="filter-bar">
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="text-input"
+                    placeholder="Search name, phone, order ID, or review..." oninput="applyFilters()">
+            </div>
+            <select id="ratingFilter" class="select-input" onchange="applyFilters()">
+                <option value="all">All Ratings</option>
+                <option value="5">5 ★ Only</option>
+                <option value="4">4 ★ &amp; Above</option>
+                <option value="3">3 ★ &amp; Below</option>
+            </select>
+            <select id="sourceFilter" class="select-input" onchange="applyFilters()">
+                <option value="all">All Discovery Sources</option>
+            </select>
+            <select id="modeFilter" class="select-input" onchange="applyFilters()">
+                <option value="all">All Order Modes</option>
+                <option value="Home Delivery">Home Delivery</option>
+                <option value="Store Pickup">Store Pickup</option>
+                <option value="Uni Chocoloom">Uni Chocoloom</option>
+            </select>
+        </section>
+
+        <!-- Reviews List -->
+        <section id="reviewsContainer" class="reviews-grid"></section>
+    </main>
+
+    <!-- Photo Lightbox -->
+    <div class="lightbox" id="photoLightbox" onclick="this.classList.remove('open')">
+        <img id="lightboxImg" src="" alt="Customer celebration photo">
+    </div>
+
+    <script src="order-feedback-admin.js"></script>
+</body>
+
+</html>
