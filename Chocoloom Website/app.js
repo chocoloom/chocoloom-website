@@ -17004,7 +17004,7 @@ window.fillPasscodeDemo = function (phone, pin = '2026') {
 };
 
 // Main Passcode Login Submission Handler
-const OPENWA_DEFAULT_KEY = 'ow_live_fd9122c3219dbcb15764e605e74c94a3e547380f0cb2202b';
+const OPENWA_DEFAULT_KEY = 'ow_live_b32b3a69c082dd06a73a434ffcd7e905416310574483bd55';
 const OPENWA_DEFAULT_BASE_URL = 'https://check-otp.onrender.com';
 
 function getOpenWaOtpConfig() {
