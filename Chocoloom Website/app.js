@@ -17010,13 +17010,14 @@ window.fillPasscodeDemo = function (phone, pin = '2026') {
 
 // Main Passcode Login Submission Handler
 const OPENWA_DEFAULT_KEY = 'ow_live_fd9122c3219dbcb15764e605e74c94a3e547380f0cb2202b';
+const OPENWA_DEFAULT_BASE_URL = 'https://check-otp.onrender.com';
 
 function getOpenWaOtpConfig() {
     const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
     const isLocal = host === 'localhost' || host === '127.0.0.1';
     let customBase = '';
     try { customBase = (window.OPENWA_OTP_BASE_URL || localStorage.getItem('chocoloom_otp_api_base') || '').trim().replace(/\/+$/, ''); } catch (e) { }
-    const baseUrl = customBase || (isLocal ? 'http://localhost:5173' : '');
+    const baseUrl = customBase || OPENWA_DEFAULT_BASE_URL;
     return {
         isLocal,
         baseUrl,
@@ -17028,7 +17029,7 @@ async function callOpenWaOtpApi(action, rawPhone, otp = '') {
     const clean10 = String(rawPhone || '').replace(/\D/g, '').slice(-10);
     const formattedPhone = `+91${clean10}`;
     const cfg = getOpenWaOtpConfig();
-    const targetBase = cfg.baseUrl || 'http://localhost:5173';
+    const targetBase = cfg.baseUrl || OPENWA_DEFAULT_BASE_URL;
 
     const res = await fetch(`${targetBase}/api/v1/apps/chocoloom/${action}`, {
         method: 'POST',
