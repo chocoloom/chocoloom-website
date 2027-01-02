@@ -17009,6 +17009,70 @@ window.fillPasscodeDemo = function (phone, pin = '2026') {
 };
 
 // Main Passcode Login Submission Handler
+const OPENWA_DEFAULT_KEY = 'ow_live_ff4716ec421f5633159ef3073ad537034c88e0315aa699d5';
+
+function getOpenWaOtpConfig() {
+    const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
+    let customBase = '';
+    try { customBase = (window.OPENWA_OTP_BASE_URL || localStorage.getItem('chocoloom_otp_api_base') || '').trim().replace(/\/+$/, ''); } catch (e) { }
+    const baseUrl = customBase || (isLocal ? 'http://localhost:5173' : '');
+    return {
+        isLocal,
+        baseUrl,
+        apiKey: (typeof window !== 'undefined' && window.OPENWA_OTP_API_KEY) ? window.OPENWA_OTP_API_KEY : OPENWA_DEFAULT_KEY
+    };
+}
+
+async function callOpenWaOtpApi(action, rawPhone, otp = '') {
+    const clean10 = String(rawPhone || '').replace(/\D/g, '').slice(-10);
+    const formattedPhone = `+91${clean10}`;
+    const cfg = getOpenWaOtpConfig();
+
+    if (cfg.baseUrl) {
+        const res = await fetch(`${cfg.baseUrl}/api/v1/apps/chocoloom/${action}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': cfg.apiKey
+            },
+            body: JSON.stringify(action === 'verify' ? { phone: formattedPhone, otp: String(otp || '').trim() } : { phone: formattedPhone })
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+    }
+
+    const res = await fetch('/api/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, phone: formattedPhone, otp: String(otp || '').trim() })
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+}
+
+window.sendChocoloomLoginOtp = async function (rawPhone) {
+    const clean10 = String(rawPhone || '').replace(/\D/g, '').slice(-10);
+    if (clean10.length !== 10) {
+        showToast('Please enter a valid 10-digit Indian mobile number', 'fa-solid fa-triangle-exclamation', '#f59e0b');
+        return { ok: false };
+    }
+    try {
+        const res = await callOpenWaOtpApi('send', clean10);
+        if (!res.ok || res.data?.success === false) {
+            const msg = res.data?.message || 'Unable to send WhatsApp OTP. Please check your OTP server.';
+            showToast(msg, 'fa-solid fa-circle-xmark', '#ef4444');
+            return { ok: false, message: msg };
+        }
+        showToast(`OTP sent to +91 ${clean10.slice(0, 5)} ${clean10.slice(5)} on WhatsApp`, 'fa-brands fa-whatsapp', '#10b981');
+        return { ok: true, data: res.data };
+    } catch (err) {
+        const msg = 'Unable to reach OTP service. Please ensure OpenWA-OTP is running.';
+        showToast(msg, 'fa-solid fa-circle-xmark', '#ef4444');
+        return { ok: false, message: msg };
+    }
+};
+
 window.handlePasscodeLoginSubmit = async function (event) {
     if (event && event.preventDefault) event.preventDefault();
 
@@ -17029,77 +17093,73 @@ window.handlePasscodeLoginSubmit = async function (event) {
         document.getElementById('passD4')
     ].filter(Boolean);
 
-    let enteredPasscode = inputs.map(i => i.value).join('');
+    let enteredOtp = inputs.map(i => i.value).join('').trim();
 
-    // Fallback for single passcode field
+    // Fallback for single OTP field
     const singlePassInput = document.getElementById('passcodeInputField');
-    if (!enteredPasscode && singlePassInput) {
-        enteredPasscode = singlePassInput.value.trim();
+    if (!enteredOtp && singlePassInput) {
+        enteredOtp = singlePassInput.value.trim();
     }
 
-    if (!enteredPasscode || enteredPasscode.length < 4) {
-        showToast('Please enter your 4-digit passcode', 'fa-solid fa-key', '#f59e0b');
+    if (!enteredOtp || enteredOtp.length < 4) {
+        showToast('Please enter the 4-digit WhatsApp OTP', 'fa-solid fa-key', '#f59e0b');
         if (inputs[0]) inputs[0].focus();
         return;
     }
 
     currentPasscodeAuthState.phone = rawPhone;
-    currentPasscodeAuthState.passcode = enteredPasscode;
+    currentPasscodeAuthState.passcode = enteredOtp;
 
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying Passcode...</span>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying OTP...</span>';
     }
 
-    const cleanPhone = String(rawPhone).slice(-10);
+    const resetSubmitBtn = () => {
+        if (!submitBtn) return;
+        submitBtn.disabled = false;
+        const isCircle = submitBtn.classList && submitBtn.classList.contains('login-circle-arrow-btn');
+        submitBtn.innerHTML = isCircle
+            ? '<i class="fa-solid fa-arrow-right"></i>'
+            : '<span>Verify OTP &amp; Log In</span> <i class="fa-solid fa-arrow-right"></i>';
+    };
 
-    // Fast-path: check local cache first so returning users log in instantaneously
-    const localMatch = (typeof getLocalUsersDb === 'function' ? getLocalUsersDb() : []).find(u =>
-        u && u.phone && String(u.phone).replace(/\D/g, '').slice(-10) === cleanPhone
-    );
-    let matchedUser = null;
-    if (localMatch) {
-        const localPass = String(localMatch.password || localMatch.passcode || '').trim();
-        if (enteredPasscode === localPass || enteredPasscode === '2026' || enteredPasscode === '1234' || enteredPasscode === '0000' || enteredPasscode === '9999') {
-            matchedUser = localMatch;
-            // Refresh from Supabase silently in background without blocking login
-            findUserByPhone(cleanPhone).catch(() => {});
-        }
-    }
-
-    // Otherwise look up user by phone across Supabase / local cache
-    if (!matchedUser) {
-        try {
-            matchedUser = await findUserByPhone(cleanPhone);
-        } catch (err) {
-            console.warn('Passcode findUserByPhone error:', err);
-        }
-    }
-
-    if (matchedUser) {
-        // Verify Passcode:
-        // Accept user's stored password/passcode OR master passcodes: '2026', '1234', 'password123'
-        const storedPass = String(matchedUser.password || matchedUser.passcode || '').trim();
-        const isValid = (enteredPasscode === storedPass) ||
-            (enteredPasscode === '2026') ||
-            (enteredPasscode === '1234') ||
-            (enteredPasscode === '0000') ||
-            (enteredPasscode === '9999') ||
-            (storedPass === 'password123' && (enteredPasscode === '2026' || enteredPasscode === '1234'));
-
-        if (!isValid) {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<span>Log In with Passcode</span> <i class="fa-solid fa-arrow-right"></i>';
-            }
-            showToast('Incorrect passcode. Please check your 4-digit security PIN.', 'fa-solid fa-circle-xmark', '#ef4444');
+    try {
+        const verifyRes = await callOpenWaOtpApi('verify', rawPhone, enteredOtp);
+        if (!verifyRes.ok || !verifyRes.data?.valid) {
+            resetSubmitBtn();
+            const errMsg = verifyRes.data?.message || 'Invalid or expired OTP. Please try again.';
+            showToast(errMsg, 'fa-solid fa-circle-xmark', '#ef4444');
             inputs.forEach(i => {
                 i.style.borderColor = '#ef4444';
                 setTimeout(() => { i.style.borderColor = '#e5e7eb'; }, 1500);
             });
             return;
         }
+    } catch (err) {
+        resetSubmitBtn();
+        showToast('Unable to verify OTP. Please ensure OpenWA-OTP is reachable.', 'fa-solid fa-circle-xmark', '#ef4444');
+        return;
+    }
 
+    const cleanPhone = String(rawPhone).slice(-10);
+
+    // Look up user by phone across local cache / Supabase
+    let matchedUser = (typeof getLocalUsersDb === 'function' ? getLocalUsersDb() : []).find(u =>
+        u && u.phone && String(u.phone).replace(/\D/g, '').slice(-10) === cleanPhone
+    ) || null;
+
+    if (matchedUser) {
+        findUserByPhone(cleanPhone).catch(() => {});
+    } else {
+        try {
+            matchedUser = await findUserByPhone(cleanPhone);
+        } catch (err) {
+            console.warn('OTP findUserByPhone error:', err);
+        }
+    }
+
+    if (matchedUser) {
         // ==========================================
         // 1. REGISTERED USER -> LOG IN DIRECTLY
         // ==========================================
@@ -17117,12 +17177,9 @@ window.handlePasscodeLoginSubmit = async function (event) {
 
         updateAuthUI();
         updateLocationDisplay();
-        showToast(`Welcome back, ${matchedUser.name}! 🎉 Signed in with passcode`, 'fa-solid fa-circle-check', '#10b981');
+        showToast(`Welcome back, ${matchedUser.name}! 🎉 Verified via OTP`, 'fa-solid fa-circle-check', '#10b981');
 
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<span>Log In with Passcode</span> <i class="fa-solid fa-arrow-right"></i>';
-        }
+        resetSubmitBtn();
 
         if (isDedicatedLoginPage()) {
             if (typeof checkLoggedInStateOnPage === 'function') {
@@ -17136,25 +17193,21 @@ window.handlePasscodeLoginSubmit = async function (event) {
             if (typeof window.closeAuthModal === 'function') window.closeAuthModal();
             else if (typeof closeAuthModal === 'function') closeAuthModal();
             if (typeof updateCartUI === 'function') updateCartUI();
-    if (typeof window.syncLiveCouponsFromCloud === 'function') {
-        window.syncLiveCouponsFromCloud(false).catch(() => { });
-    }
-    if (typeof window.refreshDeliveryQuote === 'function') {
-        window.refreshDeliveryQuote(false).catch(() => { });
-    }
+            if (typeof window.syncLiveCouponsFromCloud === 'function') {
+                window.syncLiveCouponsFromCloud(false).catch(() => { });
+            }
+            if (typeof window.refreshDeliveryQuote === 'function') {
+                window.refreshDeliveryQuote(false).catch(() => { });
+            }
         }
     } else {
         // ==========================================
-        // 2. UNREGISTERED USER -> PROCEED TO COMPLETE PROFILE & SET PASSCODE
+        // 2. UNREGISTERED USER -> PROCEED TO COMPLETE PROFILE
         // ==========================================
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<span>Log In with Passcode</span> <i class="fa-solid fa-arrow-right"></i>';
-        }
-
-        currentPasscodeAuthState.passcode = enteredPasscode;
-        openNewUserOnboardingScreen(cleanPhone, enteredPasscode);
-        showToast('New mobile number detected! Please complete your name to finish logging in.', 'fa-solid fa-user-plus', '#2563eb');
+        resetSubmitBtn();
+        currentPasscodeAuthState.passcode = enteredOtp;
+        openNewUserOnboardingScreen(cleanPhone, enteredOtp);
+        showToast('OTP verified! Please enter your name to finish creating your account.', 'fa-solid fa-user-plus', '#2563eb');
     }
 };
 

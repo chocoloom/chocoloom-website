@@ -695,54 +695,50 @@
                                 <span class="login-dot"></span>
                             </div>
                             <div class="login-circle-cta">
-                                <span class="login-circle-cta-label" onclick="advanceLoginToPasscodeStep()">Next</span>
-                                <button type="button" class="login-circle-arrow-btn"
-                                    onclick="advanceLoginToPasscodeStep()" aria-label="Next">
+                                <span class="login-circle-cta-label" id="sendOtpStepLabel" onclick="advanceLoginToPasscodeStep()">Send OTP</span>
+                                <button type="button" class="login-circle-arrow-btn" id="sendOtpStepBtn"
+                                    onclick="advanceLoginToPasscodeStep()" aria-label="Send OTP">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Sub-step 2: 4-Digit Passcode & Forgot Passcode -->
+                    <!-- Sub-step 2: 4-Digit WhatsApp OTP -->
                     <div id="loginPasscodeStep" style="display: none;">
                         <button type="button" class="login-phone-chip-btn" onclick="backToLoginPhoneSubstep()">
                             <i class="fa-solid fa-arrow-left"></i>
                             <span id="loginEnteredPhonePreview">+91 98765 43210</span>
                         </button>
 
-                        <h1 class="uber-title">Enter your passcode</h1>
-                        <p class="uber-sub">Enter your 4-digit security PIN to sign in</p>
+                        <h1 class="uber-title">Enter WhatsApp OTP</h1>
+                        <p class="uber-sub">Enter the 4-digit OTP sent to your WhatsApp</p>
 
                         <div class="passcode-header-row">
                             <label class="passcode-label">
-                                <i class="fa-solid fa-shield-halved" style="color: #111111;"></i>
-                                <span>4-Digit Passcode *</span>
+                                <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i>
+                                <span>4-Digit OTP *</span>
                             </label>
-                            <a href="https://wa.link/gejgjd" target="_blank" rel="noopener noreferrer"
-                                class="passcode-forgot-link">
-                                <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 13px;"></i>
-                                <span>Forgot Passcode?</span>
-                            </a>
+                            <button type="button" onclick="resendChocoloomLoginOtp()" class="passcode-forgot-link"
+                                style="background: none; border: none; cursor: pointer; padding: 0;">
+                                <i class="fa-solid fa-rotate-right" style="color: #7c5cfc; font-size: 12px;"></i>
+                                <span>Resend OTP</span>
+                            </button>
                         </div>
 
                         <div class="uber-otp-row">
-                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD1"
+                            <input type="tel" maxlength="1" class="uber-otp-box passcode-box" id="passD1"
+                                inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+                            <input type="tel" maxlength="1" class="uber-otp-box passcode-box" id="passD2"
                                 inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD2"
+                            <input type="tel" maxlength="1" class="uber-otp-box passcode-box" id="passD3"
                                 inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD3"
-                                inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                            <input type="password" maxlength="1" class="uber-otp-box passcode-box" id="passD4"
+                            <input type="tel" maxlength="1" class="uber-otp-box passcode-box" id="passD4"
                                 inputmode="numeric" pattern="[0-9]*" autocomplete="off">
                         </div>
 
                         <div class="passcode-meta-row">
-                            <span class="passcode-meta-hint">4-digit security PIN</span>
-                            <button type="button" onclick="togglePasscodeMask()" class="passcode-mask-btn"
-                                id="passcodeMaskToggleBtn">
-                                <i class="fa-regular fa-eye"></i> <span>Show Passcode</span>
-                            </button>
+                            <span class="passcode-meta-hint">4-digit WhatsApp verification code</span>
                         </div>
 
                         <div class="login-step-footer">
@@ -752,9 +748,9 @@
                             </div>
                             <div class="login-circle-cta">
                                 <span class="login-circle-cta-label"
-                                    onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Sign In</span>
+                                    onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Verify &amp; Sign In</span>
                                 <button type="submit" class="login-circle-arrow-btn" id="passcodeLoginSubmitBtn"
-                                    aria-label="Sign In">
+                                    aria-label="Verify OTP and Sign In">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             </div>
@@ -765,7 +761,7 @@
                 <!-- Create Account Link -->
                 <div style="text-align: center; margin-top: 18px;">
                     <button type="button" onclick="openScreen('passcodeStepOnboarding')" class="create-acc-link-btn">
-                        New to Chocoloom? Create Account & Set Passcode
+                        New to Chocoloom? Create Account
                     </button>
                 </div>
 
@@ -915,7 +911,7 @@
     <!-- Supabase SDK & Core Engine (deferred so login UI renders instantly) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="data.js?v=16.0" defer></script>
-    <script src="app.js?v=17.2" defer></script>
+    <script src="app.js?v=20270102a" defer></script>
 
     <script>
         // Screen Navigation Controller
@@ -979,7 +975,7 @@
             openScreen('passcodeStepLogin');
         };
 
-        window.advanceLoginToPasscodeStep = function () {
+        window.advanceLoginToPasscodeStep = async function () {
             const phoneInput = document.getElementById('passcodePhoneNumber');
             const digits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
             if (digits.length !== 10) {
@@ -989,6 +985,20 @@
                 }
                 return;
             }
+            const sendBtn = document.getElementById('sendOtpStepBtn');
+            const sendLbl = document.getElementById('sendOtpStepLabel');
+            if (sendBtn) sendBtn.disabled = true;
+            if (sendLbl) sendLbl.textContent = 'Sending...';
+            try {
+                if (typeof window.sendChocoloomLoginOtp === 'function') {
+                    const res = await window.sendChocoloomLoginOtp(digits);
+                    if (!res || !res.ok) return;
+                }
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+                if (sendLbl) sendLbl.textContent = 'Send OTP';
+            }
+
             const preview = document.getElementById('loginEnteredPhonePreview');
             if (preview) preview.textContent = `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
             const adHero = document.getElementById('loginAdHero');
@@ -999,8 +1009,20 @@
             const passStep = document.getElementById('loginPasscodeStep');
             if (phoneStep) phoneStep.style.display = 'none';
             if (passStep) passStep.style.display = 'block';
+            ['passD1', 'passD2', 'passD3', 'passD4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             const d1 = document.getElementById('passD1');
             if (d1) setTimeout(() => d1.focus(), 60);
+        };
+
+        window.resendChocoloomLoginOtp = async function () {
+            const phoneInput = document.getElementById('passcodePhoneNumber');
+            const digits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+            if (typeof window.sendChocoloomLoginOtp === 'function') {
+                await window.sendChocoloomLoginOtp(digits);
+            }
         };
 
         window.backToLoginPhoneSubstep = function () {
