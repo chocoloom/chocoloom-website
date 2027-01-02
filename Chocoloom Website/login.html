@@ -578,12 +578,15 @@
 
     <!-- Full-Screen Video Hero (Step 1) -->
     <div class="login-fullscreen-ad-hero" id="loginAdHero">
-        <video id="loginHeroVideo" class="login-fullscreen-ad-img" src="assets/login-hero.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" onerror="if(this.dataset.r2Tried!=='1'){this.dataset.r2Tried='1';this.src='https://pub-8dca8280b2e84668a16a3c8b3042a731.r2.dev/login-hero.mp4';this.load();this.play().catch(function(){});}">
+        <video id="loginHeroVideo" class="login-fullscreen-ad-img" src="assets/login-hero.mp4" autoplay muted loop
+            playsinline webkit-playsinline preload="auto" disableRemotePlayback
+            controlsList="nodownload nofullscreen noremoteplayback"
+            onerror="if(this.dataset.r2Tried!=='1'){this.dataset.r2Tried='1';this.src='https://pub-8dca8280b2e84668a16a3c8b3042a731.r2.dev/login-hero.mp4';this.load();this.play().catch(function(){});}">
         </video>
         <div class="login-fullscreen-ad-fade"></div>
     </div>
     <script>
-        (function() {
+        (function () {
             var v = document.getElementById('loginHeroVideo');
             if (!v) return;
             v.muted = true;
@@ -591,7 +594,7 @@
             v.playsInline = true;
             v.controls = false;
             var p = v.play();
-            if (p && p.catch) p.catch(function(){});
+            if (p && p.catch) p.catch(function () { });
         })();
     </script>
 
@@ -696,7 +699,8 @@
                                 <span class="login-dot"></span>
                             </div>
                             <div class="login-circle-cta">
-                                <span class="login-circle-cta-label" id="sendOtpStepLabel" onclick="advanceLoginToPasscodeStep()">Send OTP</span>
+                                <span class="login-circle-cta-label" id="sendOtpStepLabel"
+                                    onclick="advanceLoginToPasscodeStep()">Send OTP</span>
                                 <button type="button" class="login-circle-arrow-btn" id="sendOtpStepBtn"
                                     onclick="advanceLoginToPasscodeStep()" aria-label="Send OTP">
                                     <i class="fa-solid fa-arrow-right"></i>
@@ -749,7 +753,8 @@
                             </div>
                             <div class="login-circle-cta">
                                 <span class="login-circle-cta-label"
-                                    onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Verify &amp; Sign In</span>
+                                    onclick="document.getElementById('passcodeLoginSubmitBtn').click()">Verify &amp;
+                                    Sign In</span>
                                 <button type="submit" class="login-circle-arrow-btn" id="passcodeLoginSubmitBtn"
                                     aria-label="Verify OTP and Sign In">
                                     <i class="fa-solid fa-arrow-right"></i>
@@ -800,26 +805,6 @@
                         </div>
                         <div id="onboardingPhoneNotice"
                             style="display: none; font-size: 11.5px; margin-top: 5px; font-weight: 700;"></div>
-                    </div>
-
-                    <!-- Set 4-Digit Passcode -->
-                    <div style="margin-bottom: 12px;">
-                        <label
-                            style="font-size: 12px; font-weight: 700; color: #374151; display: block; margin-bottom: 4px;">Set
-                            4-Digit Passcode *</label>
-                        <div class="uber-phone-box"
-                            style="height: 48px; padding: 0 14px; margin-bottom: 0; position: relative;">
-                            <input type="password" id="otpNewUserPassword" class="uber-phone-input"
-                                style="font-size: 15px; padding-right: 32px; letter-spacing: 2px;"
-                                placeholder="Create 4-digit PIN" maxlength="4" inputmode="numeric" pattern="[0-9]*"
-                                required autocomplete="new-password"
-                                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4)">
-                            <button type="button" class="auth-pw-toggle"
-                                onclick="togglePasswordVisibility('otpNewUserPassword', this)"
-                                style="position: absolute; right: 12px; background: none; border: none; color: #9ca3af; cursor: pointer;">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
                     </div>
 
                     <!-- Full Name -->
@@ -898,7 +883,7 @@
                 <!-- Switch back to Login -->
                 <div style="text-align: center; margin-top: 18px;">
                     <button type="button" onclick="openScreen('passcodeStepLogin')" class="create-acc-link-btn">
-                        Already have an account? Log In with Passcode
+                        Already have an account? Log In with OTP
                     </button>
                 </div>
             </div>
@@ -912,7 +897,7 @@
     <!-- Supabase SDK & Core Engine (deferred so login UI renders instantly) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="data.js?v=16.0" defer></script>
-    <script src="app.js?v=20270102b" defer></script>
+    <script src="app.js?v=20270102c" defer></script>
 
     <script>
         // Screen Navigation Controller

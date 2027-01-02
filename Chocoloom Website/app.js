@@ -17447,9 +17447,9 @@ window.checkOnboardingPhoneRegistered = async function (inputEl) {
                 if (noticeEl) {
                     noticeEl.style.display = 'block';
                     noticeEl.style.color = '#dc2626';
-                    noticeEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Your number is already registered user (${existing.name || 'Member'})! <a href="javascript:void(0)" onclick="backToPhoneStep()" style="color: #7c5cfc; font-weight: 800; text-decoration: underline; margin-left: 4px;">Log in with Passcode →</a>`;
+                    noticeEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Your number is already registered user (${existing.name || 'Member'})! <a href="javascript:void(0)" onclick="backToPhoneStep()" style="color: #7c5cfc; font-weight: 800; text-decoration: underline; margin-left: 4px;">Log in with OTP →</a>`;
                 }
-                showToast('Your number is already registered user! Please log in with your passcode.', 'fa-solid fa-user-check', '#f59e0b');
+                showToast('Your number is already registered user! Please log in with OTP.', 'fa-solid fa-user-check', '#f59e0b');
 
                 // Sync phone to login input
                 const loginPhone = document.getElementById('passcodePhoneNumber') || document.getElementById('otpPhoneNumber');
@@ -17486,7 +17486,7 @@ window.completePasscodeOnboarding = async function (event) {
 
     const name = (nameInput ? nameInput.value : '').trim();
     const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
-    const passcode = (passwordInput ? passwordInput.value : '').trim();
+    const passcode = (passwordInput ? passwordInput.value : '').trim() || currentPasscodeAuthState.passcode || 'otp_auth';
     const address = (addressInput ? addressInput.value : '').trim();
     const isStudent = isStudentCheckbox ? isStudentCheckbox.checked : false;
     const collegeId = isStudent ? (collegeSelect && collegeSelect.value ? collegeSelect.value : null) : null;
@@ -17503,12 +17503,6 @@ window.completePasscodeOnboarding = async function (event) {
         showToast('Please enter a valid 10-digit mobile number', 'fa-solid fa-mobile-screen', '#ef4444');
         if (onboardingPhoneInput && typeof onboardingPhoneInput.focus === 'function') onboardingPhoneInput.focus();
         else backToPhoneStep();
-        return;
-    }
-
-    if (!passcode || passcode.length < 4) {
-        showToast('Please set your 4-digit passcode', 'fa-solid fa-lock', '#f59e0b');
-        if (passwordInput && typeof passwordInput.focus === 'function') passwordInput.focus();
         return;
     }
 
