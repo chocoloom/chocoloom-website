@@ -16274,25 +16274,28 @@ async function syncUsersFromSupabase() {
 
         let userData = null;
         const USER_COLS = 'id, name, email, phone, role, is_student, college_id, college_name, addresses, created_at';
+        const isUuid = Boolean(curId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(curId)));
 
         if (client) {
-            let q = client.from('users').select(USER_COLS);
-            if (curId) {
-                q = q.eq('id', curId);
-            } else if (curPhone) {
-                q = q.eq('phone', curPhone);
-            } else if (curEmail) {
-                q = q.eq('email', curEmail);
+            if (isUuid) {
+                const { data, error } = await client.from('users').select(USER_COLS).eq('id', curId).maybeSingle();
+                if (!error && data) userData = data;
             }
-            const { data, error } = await q.maybeSingle();
-            if (!error && data) {
-                userData = data;
+            if (!userData && curPhone) {
+                const { data, error } = await client.from('users').select(USER_COLS).ilike('phone', `%${curPhone}%`).limit(1);
+                if (!error && Array.isArray(data) && data.length > 0) userData = data[0];
+            }
+            if (!userData && curEmail) {
+                const { data, error } = await client.from('users').select(USER_COLS).ilike('email', curEmail).limit(1);
+                if (!error && Array.isArray(data) && data.length > 0) userData = data[0];
             }
         }
 
-        if (!userData && (curId || curPhone || curEmail)) {
+        if (!userData && (isUuid || curPhone || curEmail)) {
             // Direct REST fallback for single user
-            let filter = curId ? `id=eq.${encodeURIComponent(curId)}` : (curPhone ? `phone=eq.${encodeURIComponent(curPhone)}` : `email=eq.${encodeURIComponent(curEmail)}`);
+            let filter = isUuid
+                ? `id=eq.${encodeURIComponent(curId)}`
+                : (curPhone ? `phone=ilike.*${encodeURIComponent(curPhone)}*` : `email=ilike.${encodeURIComponent(curEmail)}`);
             const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/users?select=${encodeURIComponent(USER_COLS)}&${filter}&limit=1`, {
                 headers: {
                     'apikey': SUPABASE_CONFIG.anonKey,
@@ -16330,16 +16333,8 @@ async function syncUsersFromSupabase() {
 
             console.log(`✅ Verified active user session for ${mappedUser.name || 'User'} (Egress Optimized: 1 record)`);
             return true;
-        } else if (curId || curPhone) {
-            // User was removed from cloud database - safely clear session
-            console.warn('⚠️ User account not found in Supabase. Clearing stale session.');
-            try {
-                localStorage.removeItem('chocoloom_user_session');
-                localStorage.removeItem('chocoloom_customer_profile');
-            } catch (e) { }
-            AppState.currentUser = null;
-            if (typeof updateAuthUI === 'function') updateAuthUI();
         }
+        // Keep existing persisted local session intact if cloud record isn't matched (do not auto-logout on reopen)
     } catch (e) {
         console.warn('Supabase user sync fallback:', e);
     }

@@ -1,5 +1,5 @@
 // Chocoloom Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'chocoloom-cache-v1.9.00';
+const CACHE_NAME = 'chocoloom-cache-v1.9.01';
 const PRECACHE_ASSETS = [
     './',
     './order.html',
