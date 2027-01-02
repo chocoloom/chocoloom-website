@@ -17048,6 +17048,20 @@ async function callOpenWaOtpApi(action, rawPhone, otp = '') {
         body: JSON.stringify({ action, phone: formattedPhone, otp: String(otp || '').trim() })
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 503 && data && data.error === 'OTP_GATEWAY_NOT_CONFIGURED') {
+        try {
+            const localRes = await fetch(`http://localhost:5173/api/v1/apps/chocoloom/${action}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': cfg.apiKey
+                },
+                body: JSON.stringify(action === 'verify' ? { phone: formattedPhone, otp: String(otp || '').trim() } : { phone: formattedPhone })
+            });
+            const localData = await localRes.json().catch(() => ({}));
+            return { ok: localRes.ok, status: localRes.status, data: localData };
+        } catch (localErr) { }
+    }
     return { ok: res.ok, status: res.status, data };
 }
 

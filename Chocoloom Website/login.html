@@ -688,6 +688,7 @@
                                 placeholder="98765 43210" maxlength="10" required autocomplete="tel" autofocus
                                 onkeydown="if(event.key==='Enter'){event.preventDefault();advanceLoginToPasscodeStep();}">
                         </div>
+                        <div id="loginOtpErrorMsg" style="display:none;margin:8px 0 4px;padding:8px 11px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;"></div>
 
                         <div class="login-step-footer">
                             <div class="login-step-dots" aria-hidden="true">
@@ -911,7 +912,7 @@
     <!-- Supabase SDK & Core Engine (deferred so login UI renders instantly) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="data.js?v=16.0" defer></script>
-    <script src="app.js?v=20270102a" defer></script>
+    <script src="app.js?v=20270102b" defer></script>
 
     <script>
         // Screen Navigation Controller
@@ -975,14 +976,25 @@
             openScreen('passcodeStepLogin');
         };
 
+        function setLoginOtpError(msg) {
+            const errEl = document.getElementById('loginOtpErrorMsg');
+            if (!errEl) return;
+            if (!msg) {
+                errEl.style.display = 'none';
+                errEl.textContent = '';
+            } else {
+                errEl.style.display = 'block';
+                errEl.textContent = msg;
+            }
+        }
+
         window.advanceLoginToPasscodeStep = async function () {
+            setLoginOtpError('');
             const phoneInput = document.getElementById('passcodePhoneNumber');
             const digits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
             if (digits.length !== 10) {
                 if (phoneInput) phoneInput.focus();
-                if (typeof showToast === 'function') {
-                    showToast('Please enter a valid 10-digit mobile number', 'fa-solid fa-circle-exclamation', '#ef4444');
-                }
+                setLoginOtpError('Please enter a valid 10-digit mobile number.');
                 return;
             }
             const sendBtn = document.getElementById('sendOtpStepBtn');
@@ -990,9 +1002,14 @@
             if (sendBtn) sendBtn.disabled = true;
             if (sendLbl) sendLbl.textContent = 'Sending...';
             try {
-                if (typeof window.sendChocoloomLoginOtp === 'function') {
-                    const res = await window.sendChocoloomLoginOtp(digits);
-                    if (!res || !res.ok) return;
+                if (typeof window.sendChocoloomLoginOtp !== 'function') {
+                    setLoginOtpError('Login engine is still loading. Please tap Send OTP again.');
+                    return;
+                }
+                const res = await window.sendChocoloomLoginOtp(digits);
+                if (!res || !res.ok) {
+                    setLoginOtpError((res && res.message) || 'Could not send OTP. Please check your OpenWA-OTP server.');
+                    return;
                 }
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
