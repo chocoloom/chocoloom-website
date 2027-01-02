@@ -17009,7 +17009,7 @@ window.fillPasscodeDemo = function (phone, pin = '2026') {
 };
 
 // Main Passcode Login Submission Handler
-const OPENWA_DEFAULT_KEY = 'ow_live_ff4716ec421f5633159ef3073ad537034c88e0315aa699d5';
+const OPENWA_DEFAULT_KEY = 'ow_live_fd9122c3219dbcb15764e605e74c94a3e547380f0cb2202b';
 
 function getOpenWaOtpConfig() {
     const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
